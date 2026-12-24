@@ -8,6 +8,7 @@
 - **Speaker button:** in the title bar as in MT02A05_L01_S01, in the blue card of T1 to T3 as in MT03A03_L03_S03.
 - **Options coming in:** the four cards move and sound as in MT03A01_L03_S11, the number keys as in MT02A05_L01_S01.
 - **Page P4, the claw machine:** the Figma frames 492:2253 (the machine), 490:2020 (the game), 492:2446 and 494:2692 (its two questions). The bird screen before it and the bird's entrance are those of HI02H12_L01_S01.
+- **Background music:** that of HI02H12_L01_S01, the same file at the same levels. It starts with the tap on the cover's play button, drops while any voice or sound effect plays, and fades out on the end screen.
 - **Cover and end screen:** as before (MT03A01_L03_S11).
 
 Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.html?slide=3` jumps to a page, counting from 0.
@@ -68,6 +69,8 @@ On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swi
 - The lesson's own code is marked `[L4S04]` in `app.js` and `style.css`; the rest is the shared shell.
 - `AUDIO_RECORDING_LIST.md` lists every voice line with its file name and length, and says how to replace one.
 - The machine's sounds are `assets/sfx/cm_*.ogg`, made for this lesson. To use another sound, save it under the same name and run `python3 tools/sync.py`.
+- The background music is `assets/sfx/standard_background_music_2.ogg`. Its levels are at the top of the block "the background music" in `app.js`: `BASE` 0.13 on its own, `DUCK` 0.03 under a voice or a sound. Safari on iPad and iPhone does not let a page change the volume, so `assets/sfx/bgm.ogg` plays there: the same music, made quiet in the file.
+- `_backup_2026-12-24_before_bg_music/` holds the pages and `app.js` from before this music. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_claw_game/` holds the pages, `card.json` and the lists from before page P4. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_review_changes/` holds the pages, pictures and sounds from before the 32 review points of 24 December. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_art_src/replaced_2026-12-24/` holds the six files those changes put out of use.

@@ -296,7 +296,6 @@ function setPlaying(on){
   clearTimeout(setPlaying._spkT);
   if(on){ document.body.classList.add("spk-busy"); navHold(true); }
   else setPlaying._spkT = setTimeout(()=>{ if(!isPlaying){ document.body.classList.remove("spk-busy"); navHold(false); } }, 700);
-  bgmDuck();
   /* [QA 05] only the chip the audio is actually coming FROM animates, and only one at a time.
      It used to pulse every chip for every sound - option words, feedback, the count-aloud. */
   const src = on && currentAudio ? srcOf(currentAudio) : null;
@@ -432,8 +431,7 @@ function optPulser(list, inner){
 }
 /* ===== QA checklist 2026-10-05: the STANDARD SFX + background music, as files in assets/sfx/ =====
    sfx_correct / sfx_wrong (correct + incorrect feedback), sfx_confetti (with every confetti burst), sfx_play (the play
-   button), sfx_nudge (a soft, encouraging chime with each nudge hand), bgm (the lesson's background track, from the play
-   tap on) and bgm_game (the practice game's track - the lesson track carries on if it is not shipped). A file that
+   button), sfx_nudge (a soft, encouraging chime with each nudge hand); the background music: BGM, below. A file that
    is missing or blocked is silent; correct / wrong fall back to the old procedural tones so feedback is never mute. */
 const SFX_DIR = "assets/sfx/";
 function playSfxFile(name, vol, fallback){
@@ -456,42 +454,70 @@ const sfxPlay      = ()=> playSfxFile("sfx_play", 0.9);
 const sfxNext      = ()=> playSfxFile("sfx_next", 0.9);   // the आगे tap (a disabled आगे fires no click, so no sound)
 let _nudgeAt = 0;   // (one chime for a pulse of many blocks - it was one per block, all at once)
 const sfxNudge     = ()=>{ const t = performance.now(); if(t - _nudgeAt < 400) return; _nudgeAt = t; playSfxFile("sfx_nudge", 0.45); };
-/* background music: one looping element, started by the play tap (never before it), ducked under every VO clip,
-   paused while the app is in the background. bgmFor(phase) picks the track: the practice game has its own. */
-/* 2026-10-07: bgm.ogg is the team's "Standard Background Music 2" (bouncy, seamless 4-min loop; "1" is an 18s lo-fi loop
-   that would repeat ~30x a lesson). Its quietness is BAKED INTO THE FILE (-33 LUFS, ~14.5dB under the VO's -18.5): iOS
-   Safari ignores media .volume, so a loud file would play at full VO level there. VOL/DUCK only add the dip under VO
-   (0.35 = -9dB, ~24dB under the voice); the dip is a short fade, not a jump, so the bed never pumps. */
-var BGM = { el: null, track: "", VOL: 0.3, DUCK: 0.1, raf: 0 };   // user 2026-10-23: the music at 30 % (was 100 %); under the voice 0.1 (was .35 of 1 - the same dip)   // (var: setPlaying, above, may reach it)
-function bgmDuck(){
-  if(!BGM || !BGM.el) return;
-  const el = BGM.el, from = el.volume, to = isPlaying ? BGM.DUCK : BGM.VOL, ms = to < from ? 180 : 600, t0 = performance.now();
-  cancelAnimationFrame(BGM.raf);
-  const step = now =>{ if(BGM.el !== el) return; const k = Math.max(0, Math.min(1, (now - t0) / ms));   // (a frame's timestamp can be a little BEFORE t0: k < 0 set volume > 1 and threw - BGM duck clamp
-    el.volume = from + (to - from) * k; if(k < 1) BGM.raf = requestAnimationFrame(step); };
-  BGM.raf = requestAnimationFrame(step);
-}
-function bgmFor(phase){
-  const want = phase === "practice" ? "bgm_game" : "bgm";
-  if(!BGM.el || BGM.track === want) return;
-  bgmPlay(want, ()=>{ if(want !== "bgm" && BGM.track !== "bgm") bgmPlay("bgm"); });          // no game track shipped: keep the lesson one
-}
-function bgmPlay(track, onMissing){
-  /* only a track that ships (ASSET_SIZES = the files on disk): bgm.ogg / bgm_game.ogg are not in this lesson yet, and
-     asking for them was a 404 on every play tap. Drop a file into assets/sfx/ and run tools/gen_asset_sizes.js. */
-  if(!Object.prototype.hasOwnProperty.call(ASSET_SIZES, SFX_DIR + track + "." + AUDIO_EXT)){ if(onMissing) onMissing(); return; }
-  try{
-    const old = BGM.el; if(old){ old.pause(); old.onerror = null; }
-    const a = new Audio(); a.loop = true; a.preload = "auto";
-    a.onerror = ()=>{ a.onerror = null; if(BGM.el === a && onMissing) onMissing(); };
-    a.src = Assets.url(SFX_DIR + track + "." + AUDIO_EXT);
-    a.volume = isPlaying ? BGM.DUCK : BGM.VOL;   // start at the right level - a new track never fades in from 1
-    BGM.el = a; BGM.track = track; bgmDuck();
-    a.play().catch(()=>{});
-  }catch(e){}
-}
-function bgmStart(){ if(!BGM.el) bgmPlay("bgm"); }
-/* (the music pauses / resumes with the rest of the game while the page is hidden: GamePause, at the top) */
+/* [L4S04] the background music: HI02H12_L01_S01's, as it is there (hi02h12l01s01-omega.vercel.app, its [BGM-DUCK]) - user 2026-12-24. Its own
+   file (the team's "Standard Background Music 2", 4:00, looped, -16 LUFS) at its own levels: BASE .13, some 14 dB under the voice, and DUCK .03,
+   a whisper, while ANY voice line or sound effect sounds: down in 180 ms, up again in 600 ms once nothing has sounded for 150 ms (two lines back
+   to back never let it swell between them). It comes in from silence on the title page's play tap, never before it, carries on through every
+   page and fades out (600 ms) as the end screen comes. Opened straight on a page (?slide=N, the dev menu) it starts with that page, or, where
+   the browser wants a tap first, on the first tap.
+   - What sounds is heard at the two doors every sound goes through, so no caller knows of it: a media element from its play() until it is
+     still, a WebAudio note until its stop, a decoded sound until its end. "Still" is asked of the element itself, not taken from the event: the
+     one voice element goes straight from a cut line to the next, and the cut line's late "pause" would lift the music under the new line.
+   - iOS ignores an element's volume (always 1): there bgm.ogg plays instead - the same music made quiet in the file itself (-33 LUFS, what BASE
+     gives) - and cannot dip. Each browser fetches only the file it plays (Assets.init leaves BGM.spare out).
+   - While the page is hidden it pauses with everything else (GamePause, at the top). */
+var BGM = (function(){   // (var: GamePause and the dev menu's mute look for it by name)
+  const BASE = .13, DUCK = .03, DOWN_MS = 180, UP_MS = 600, OUT_MS = 600, HOLD_MS = 150;
+  let fixed = false; try{ const a = new Audio(); a.volume = .5; fixed = a.volume !== .5; }catch(e){}
+  const LOUD = SFX_DIR + "standard_background_music_2.ogg", QUIET = SFX_DIR + "bgm.ogg", FILE = fixed ? QUIET : LOUD;
+  const M = { el: null, spare: fixed ? LOUD : QUIET, wanted: false, level: 0, target: 0 };
+  const media = new Set(), notes = new Map(), now = ()=> performance.now(), own = (o, k)=> Object.prototype.hasOwnProperty.call(o, k);   // the elements sounding; a WebAudio node -> when it is over
+  let from = 0, t0 = 0, len = 0, rampT = 0, checkT = 0, hold = 0, armed = false;
+  /* the level */
+  function step(){
+    rampT = 0; const k = Math.min(1, (now() - t0) / len);
+    M.level = from + (M.target - from) * k; if(M.el) M.el.volume = M.level;
+    if(k < 1) rampT = setTimeout(step, 16); else if(!M.wanted && M.el) M.el.pause(); }
+  function go(v, ms){ if(v === M.target) return; M.target = v; from = M.level; t0 = now(); len = ms; if(!rampT) step(); }
+  /* until when something sounds, the 150 ms after it included (0: nothing does) */
+  function until(){ const n = now(); let t = hold; notes.forEach((end, k)=>{ if(end <= n) notes.delete(k); else t = Math.max(t, end); }); return t > n ? t : 0; }
+  function update(){
+    clearTimeout(checkT); const t = until(); if(!M.wanted) return;
+    const on = media.size > 0 || t > 0; go(on ? DUCK : BASE, on ? DOWN_MS : UP_MS);
+    if(t) checkT = setTimeout(update, t - now() + 1); }
+  /* door 1: media elements */
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function(){
+    const a = this, r = play.apply(a, arguments); if(a === M.el) return r;
+    if(!a._still){ a._still = ()=>{ if(media.has(a) && (a.paused || a.ended || a.error)){ media.delete(a); hold = now() + HOLD_MS; update(); } };
+      ["pause", "ended", "error", "emptied"].forEach(e => a.addEventListener(e, a._still)); }
+    if(!a.paused){ media.add(a); update(); }
+    if(r && r.then) r.then(null, a._still);   // (refused: nothing sounds)
+    return r; };
+  /* door 2: WebAudio - the tones, and the sounds decoded ahead (a buffer source has a start() of its own) */
+  const at = (n, when)=> now() + Math.max(0, (+when || 0) - n.context.currentTime) * 1000;
+  const note = (n, end)=>{ notes.set(n, end + HOLD_MS); update(); };
+  [window.AudioScheduledSourceNode, window.AudioBufferSourceNode, window.OscillatorNode].forEach(C =>{
+    const P = C && C.prototype; if(!P) return;
+    if(own(P, "start")){ const start = P.start; P.start = function(when, offset, dur){ const r = start.apply(this, arguments);
+      try{ note(this, at(this, when) + (this.buffer ? (dur || this.buffer.duration - (offset || 0)) / this.playbackRate.value : .8) * 1000); }catch(e){} return r; }; }
+    if(own(P, "stop")){ const stop = P.stop; P.stop = function(when){ const r = stop.apply(this, arguments);
+      try{ if(notes.has(this)){ const end = at(this, when); note(this, this.buffer ? Math.min(end, notes.get(this) - HOLD_MS) : end); } }catch(e){} return r; }; } });
+  /* the browser wants a tap first (a page opened directly): the first one starts it */
+  function arm(){ if(armed) return; armed = true;
+    const tap = ()=>{ armed = false; ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, tap, true)); if(M.wanted) M.start(); };
+    ["pointerup", "keydown"].forEach(e => document.addEventListener(e, tap, true)); }
+  M.start = ()=>{
+    M.wanted = true;
+    if(!M.el){ if(!own(ASSET_SIZES, FILE)) return;   // (not shipped: never asked for)
+      const a = M.el = new Audio(); a.loop = true; a.preload = "auto"; a.volume = 0;
+      a.onerror = ()=>{ a.onerror = null; if(/^blob:/.test(a.src)){ a.src = FILE; a.play().catch(()=>{}); } };   // its blob: copy failed: the file, once
+      a.src = Assets.url(FILE); }
+    if(M.el.paused) M.el.play().catch(arm);
+    update(); };
+  M.page = on =>{ if(on) M.start(); else if(M.wanted){ M.wanted = false; go(0, OUT_MS); } };
+  return M;
+})();
 /* dynamic Swiftie buddy: swap pose + a little pop on every reaction (correct/wrong/explain/celebrate) */
 // [20a mascot-01] moods -> production EXPRESSIONS (head webp), not idle-gif basenames.
 //   Ported verbatim from HI01H01_L02_S04_dist (its app lines 2474-2493) together with the
@@ -5733,8 +5759,7 @@ function mountSlideNow(idx){
   state.ownsAudio = false;    // a module that drives its OWN audio sequence sets this → skip autoPlayChain
                               // (else the auto prompt-chain stomps/truncates the module's timed VO)
   const slide = CARD.slides[idx];
-  bgmFor(slide.type === "CELEBRATION" ? "end" : slide.phase);   // QA checklist 2026-10-05: the practice game gets its own music (when shipped);
-                              // (SME 2026-12-09, point 14: the end screen is the lesson's - its music, not the game's)
+  BGM.page(slide.type !== "CELEBRATION");   // [L4S04] the background music: on every page, out as the end screen comes
   /* [14] question_started - only on slides that actually ask something */
   try{ if(XAPI_ANSWERABLE.indexOf(slide.type) >= 0)
          XAPI.send("question_started", { slide_id: slide.id, type: slide.type, phase: slide.phase }); }catch(e){}
@@ -6411,6 +6436,7 @@ const ASSET_SIZES = {
  "assets/sfx/sfx_whoosh.ogg": 3670,
  "assets/sfx/sfx_wrong.ogg": 6095,
  "assets/sfx/sfx_wrong_new.ogg": 6659,
+ "assets/sfx/standard_background_music_2.ogg": 2377336,
  "assets/start_card.webp": 1024,
  "assets/start_mascot.webp": 18020,
  "assets/startnew_bg_plain.webp": 24446,
@@ -6596,7 +6622,7 @@ const Assets = (function(){
     });
     ["hint","tryagain","cheer","idle"].forEach(k=>add("assets/swifty/"+k+"-cutout.webp", UI));
     /* ...and EVERY other shipped file: the bar reaches 100% only when the whole lesson is local */
-    Object.keys(ASSET_SIZES).forEach(src => add(src, REST));
+    Object.keys(ASSET_SIZES).forEach(src =>{ if(src !== BGM.spare) add(src, REST); });   // (BGM.spare: the music file this browser does not play)
   }
   /* the spinner: a slide that is still waiting for its own files */
   let waiting = 0;
@@ -6880,7 +6906,7 @@ function boot(){
     disarmStartPulse(); clearTimeout(_startWatchT);
     stopAudio();          // silence the landing greeting BEFORE slide 0 speaks (no VO overlap)
     sfxPlay();            // QA checklist 2026-10-05: the standard play button SFX
-    bgmStart();           // ...and the background music starts on this tap (never before it)
+    BGM.start();          // ...and the background music starts on this tap (never before it)
     _ac();                // unlock/resume WebAudio on the start gesture so the first clip never clips
     Screen.fullscreen();  // [responsive] a phone/tablet browser: the whole screen, held in landscape (Android)
     // [engine JS] r4/P1: peek gate into the tutorial. The landing stays visible-and-BLURRED behind the
