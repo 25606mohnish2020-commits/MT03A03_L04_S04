@@ -1,0 +1,80 @@
+# MT03A03_L04_S04: चित्रालेख और स्तम्भ आरेख
+
+**Grade:** G3 · **LO:** MT03A03_L04 · **Attribute:** A03 (Time, Money & Data)
+
+- **Content, voice lines and what moves when:** `Pictograph and Bargraph.pptx` (review of 10-Dec-2026), up to slide 17.
+- **Layout and pictures of pages T1 to P3:** the Figma file "FLN by MJ - G3", slides 3 to 17. Its frames are 1333 x 750, the size of the lesson's stage.
+- **Bird screens, counting with the hand, button sounds:** the reference lesson MT02A05_L01_S01. The bird screens speak this lesson's own recordings.
+- **Speaker button:** in the title bar as in MT02A05_L01_S01, in the blue card of T1 to T3 as in MT03A03_L03_S03.
+- **Options coming in:** the four cards move and sound as in MT03A01_L03_S11, the number keys as in MT02A05_L01_S01.
+- **Page P4, the claw machine:** the Figma frames 492:2253 (the machine), 490:2020 (the game), 492:2446 and 494:2692 (its two questions). The bird screen before it and the bird's entrance are those of HI02H12_L01_S01.
+- **Cover and end screen:** as before (MT03A01_L03_S11).
+
+Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.html?slide=3` jumps to a page, counting from 0.
+
+## Pages
+
+| # | Page | What happens |
+|---|---|---|
+| - | Cover | Bird pictograph and bar graph build up on the board, looping |
+| 0 | T1 | Story: माधव takes three pictures at home, then photographs 16 birds from the window and loses count |
+| 1 | T2 | Photo to pictograph: कबूतर counted with the hand on +, then the child adds stars for तोता 3, कोयल 6, मोर 2 |
+| 2 | T3 | Pictograph to bar graph: कबूतर shown, then the child colours तोता 3, कोयल 6, मोर 2 |
+| 3 | G1 | Most birds (कोयल) |
+| 4 | G2 | तोते + मोर (5), number keys 0 to 9 |
+| 5 | G3 | Fewest birds (मोर) |
+| 6 | G4 | कबूतर − मोर (3), number keys 0 to 9 |
+| 7 | G5 | Table to bar graph, games: खो-खो shown, child does टेनिस 4 |
+| 8 | G6 | Table to bar graph, sweets: child does बर्फी 6 |
+| 9 | G7 | Picture of 14 children to pictograph: 4, 5, 3, 2 |
+| 10 | P1 | Table to bar graph, breakfast: all four columns |
+| 11 | P2 | Most-liked breakfast (पराठा) |
+| 12 | P3 | Least-liked breakfast (इडली) |
+| 13 | P4 | Claw machine: the child catches 14 toys and each one raises its bar (जोकर 5, गाड़ी 3, गेंद 4, टेडी 2). Then two questions: fewest (टेडी), most (जोकर) |
+| 14 | End | Swiftee celebrates |
+
+Every question has three wrong-answer hints and a prompt after 12 seconds of no activity. On G1 to G4, P2, P3 and P4 the question is said again and the options pulse with it, from its first sound to its last.
+
+On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swiping up or by tapping block by block, and each block plays the chime. The height needed is not shown. Only after 12 seconds of no activity does a dashed outline show it, together with the swiping hand; a touch takes both away. On T3, which has no ✓, the bar stops by itself at the right number.
+
+**Highlights** (review of 24-Dec-2026): what the voice speaks of pops slightly and stays up until its part is over. Names turn orange, birds and plates get a white rim, and nothing gets a box, ring, number or tick. G5 keeps its earlier highlights (`"marks": "box"` in `card.json`).
+
+**Page changes:** T1 to T3, G1 to G2, G3 to G4 and G7 to P3 run on as one screen. The options and the question go together, the chart and title bar stay, and the next question comes in with its voice. In `card.json`, `"runs_on": true` marks a page that runs on into the next.
+
+**Claw machine (P4):**
+
+1. The screen "अब आपकी बारी!" comes once more (`"gate_to": "practice"` in P3's data in `card.json`). Then the bird comes in, says what to do and leaves.
+2. The machine's screen lights up with a play button. A tap starts the machine: its lamps come on, the claw wakes up and the camera moves in.
+3. ← and → move the claw. A tap takes it to the next toy, holding the button drives it on. पकड़ो lets it down on the toy under it, the one with the white rim. With no toy under it, it comes up empty. On a keyboard, ←, → and the space bar do the same.
+4. After the 14th toy the claw folds up into the machine, the buttons turn grey, and the two questions come up in the glass. The first two hints are spoken. On the third wrong answer only the right option is left, and the hand taps on it.
+5. After 12 seconds of no activity the hand shows which button to press.
+
+## Open points for the SME
+
+1. The word for bar: the PPT uses स्तम्भ almost everywhere, but the G3 and G4 voice lines say दण्ड. The voice is recorded as written, so changing the word means recording those seven lines again. The speaker note on slide 5 asks to replace दण्ड with पट्टी. One word should be chosen.
+2. Slides 18 (travel) and 19 (toy-shop game) are hidden in the PPT and are not built.
+3. The PPT has G6 before G5. The build follows the numbers.
+4. टेनिस is 4 in the PPT and in the table, but its bar is drawn at 5 in Figma. The lesson uses 4.
+5. The fourth sweet is रसगुल्ला in the PPT and गुलाब जामुन in Figma. The lesson shows गुलाब जामुन. No voice line names it.
+6. Figma writes चित्रलेख and पुरी. The lesson keeps the PPT's चित्रालेख and पूरी.
+7. P4: Figma shows two cars in the first frame and three in the game. The lesson shows three from the start.
+8. P4: in Figma the lines of the toy graph are up to 5 px unevenly spaced. The lesson spaces them evenly, so that every bar is as high as its number.
+9. P4 has no recorded line for the completed graph, the right answers or the third hint. These have a sound and a movement only.
+10. "अब आपकी बारी!" now comes twice: before P1 and before P4.
+
+## Changing things
+
+- `card.json` holds the text, answers and voice list. After editing it, or replacing any file in `assets/`, run `python3 tools/sync.py`.
+- The lesson's own code is marked `[L4S04]` in `app.js` and `style.css`; the rest is the shared shell.
+- `AUDIO_RECORDING_LIST.md` lists every voice line with its file name and length, and says how to replace one.
+- The machine's sounds are `assets/sfx/cm_*.ogg`, made for this lesson. To use another sound, save it under the same name and run `python3 tools/sync.py`.
+- `_backup_2026-12-24_before_claw_game/` holds the pages, `card.json` and the lists from before page P4. To go back, copy them over the current ones and run `python3 tools/sync.py`.
+- `_backup_2026-12-24_before_review_changes/` holds the pages, pictures and sounds from before the 32 review points of 24 December. To go back, copy them over the current ones and run `python3 tools/sync.py`.
+- `_art_src/replaced_2026-12-24/` holds the six files those changes put out of use.
+- `_backup_2026-12-24_before_new_voice/` holds the pages and all 105 clips from before the new voice, including the reference lesson's three bird-screen clips. To go back, copy them over the current ones.
+- `_backup_2026-12-23_before_figma_layout/` holds the files this layout replaced, with the seven voice clips it changed. To go back, copy them over the current ones.
+- `_backup_2026-12-23_before_reference_layout/` is an earlier version, complete and playable.
+
+## Status
+
+Review build. All 112 voice lines are in: 105 from the recordings of 23 December 2026, and P4's seven from `Game Vos/`.
