@@ -6,7 +6,7 @@
 - **Layout and pictures of pages T1 to P3:** the Figma file "FLN by MJ - G3", slides 3 to 17. Its frames are 1333 x 750, the size of the lesson's stage.
 - **Bird screens, counting with the hand, button sounds:** the reference lesson MT02A05_L01_S01. The bird screens speak this lesson's own recordings.
 - **Speaker button:** in the title bar as in MT02A05_L01_S01, in the blue card of T1 to T3 as in MT03A03_L03_S03.
-- **Options coming in:** the four cards move and sound as in MT03A01_L03_S11, the number keys as in MT02A05_L01_S01.
+- **Options:** the four cards come in and sound as in MT03A01_L03_S11. The three number cards of G2 and G4 look like those on page 12 of MT03A03_L03_S03, in turquoise to go with these pages. They come in one after another with the cards' pop.
 - **Page P4, the claw machine:** the Figma frames 492:2253 (the machine), 490:2020 (the game), 492:2446 and 494:2692 (its two questions). The bird screen before it and the bird's entrance are those of HI02H12_L01_S01.
 - **Background music:** that of HI02H12_L01_S01, the same file at the same levels. It starts with the tap on the cover's play button, drops while any voice or sound effect plays, and fades out on the end screen.
 - **Title page:** the white frame is the Figma frame 684:5. The standing bird and its speaker are those of MT03A01_L01_S05. The title's lettering, and the stars that fly into the table after the greeting with their chime, are those of MT02A05_L01_S01 (its smileys). The boy blinks every 10 seconds.
@@ -20,12 +20,12 @@ Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.ht
 |---|---|---|
 | - | Title page | The greeting, with the table on the easel empty. Then ten stars fly from the boy's blocks into the table, row by row, with a chime for each row. Then the play button comes. The boy blinks every 10 seconds |
 | 0 | T1 | Story: माधव takes three pictures at home, then photographs 16 birds from the window and loses count |
-| 1 | T2 | Photo to pictograph: कबूतर counted with the hand on +, then the child adds stars for तोता 3, कोयल 6, मोर 2 |
-| 2 | T3 | Pictograph to bar graph: कबूतर shown, then the child colours तोता 3, कोयल 6, मोर 2 |
-| 3 | G1 | Most birds (कोयल) |
-| 4 | G2 | तोते + मोर (5), number keys 0 to 9 |
+| 1 | T2 | Photo to pictograph, one star in each box of the squared paper: कबूतर counted with the hand on +, then the child adds stars for तोता 3, कोयल 6, मोर 2 |
+| 2 | T3 | Pictograph to bar graph: कबूतर shown, one box filled with each number the voice counts, then the child colours तोता 3, कोयल 6, मोर 2 |
+| 3 | G1 | Most birds (कोयल). The stars come in row by row while the voice says "चित्रालेख देखिए और बताइए". The title bar and its text come in with the question |
+| 4 | G2 | तोते + मोर (5), three number cards: 9, 7, 5. तोता, मोर and their stars are held up while the question names them |
 | 5 | G3 | Fewest birds (मोर) |
-| 6 | G4 | कबूतर − मोर (3), number keys 0 to 9 |
+| 6 | G4 | कबूतर − मोर (3), three number cards: 5, 2, 3 |
 | 7 | G5 | Table to bar graph, games: खो-खो shown, child does टेनिस 4 |
 | 8 | G6 | Table to bar graph, sweets: child does बर्फी 6 |
 | 9 | G7 | Picture of 14 children to pictograph: 4, 5, 3, 2 |
@@ -35,11 +35,16 @@ Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.ht
 | 13 | P4 | Claw machine: the child catches 14 toys and each one raises its bar (जोकर 5, गाड़ी 3, गेंद 4, टेडी 2). Then two questions: fewest (टेडी), most (जोकर) |
 | 14 | End | Swiftee celebrates |
 
+In the charts of T2 to G4 कबूतर stands first, then तोता, कोयल and मोर, in the order T2's recording names them. The PPT and Figma have तोता, कोयल, कबूतर, मोर.
+
 Every question has three wrong-answer hints and a prompt after 12 seconds of no activity. On G1 to G4, P2, P3 and P4 the question is said again and the options pulse with it, from its first sound to its last.
 
-On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swiping up or by tapping block by block, and each block plays the chime. The height needed is not shown. Only after 12 seconds of no activity does a dashed outline show it, together with the swiping hand; a touch takes both away. On T3, which has no ✓, the bar stops by itself at the right number.
+On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swiping up or by tapping block by block, and each block plays the chime. Every bar has one colour. The height needed is not shown. On T3, which has no ✓, the bar stops by itself at the right number. After 12 seconds of no activity:
 
-**Highlights** (review of 24-Dec-2026): what the voice speaks of pops slightly and stays up until its part is over. Names turn orange, birds and plates get a white rim, and nothing gets a box, ring, number or tick. G5 keeps its earlier highlights (`"marks": "box"` in `card.json`).
+- **T3, G6 and P1:** a dashed outline shows the height, with a hand swiping up to it. A touch takes both away.
+- **G5:** the prompt shows how to colour, never how high. On an empty column a hand swipes up all the way and fades. If the bar has changed since the last ✓, the ✓ button pulses, whether the bar is right or not. If a bar was marked wrong and left as it is, the hand moves up and down at its top. This is `"nudge": "how"` in G5's data in `card.json`; the same entry works for G6 and P1.
+
+**Highlights** (review of 24-Dec-2026): what the voice speaks of pops slightly and stays up until its part is over. Names turn orange, birds and plates get a white rim, and nothing gets a box, ring, number or tick. G5 has frames and fills instead (`"marks": "box"` in `card.json`), in a violet that stands out from its four bars, and a cream ground in place of Figma's orange clay. The violet is `--hl`, `--hs` and `--hg` in the rule `.hi-box` in `style.css`; the ground is `assets/l4/bg_track_light.webp`.
 
 **Page changes:** T1 to T3, G1 to G2, G3 to G4 and G7 to P3 run on as one screen. The options and the question go together, the chart and title bar stay, and the next question comes in with its voice. In `card.json`, `"runs_on": true` marks a page that runs on into the next.
 
@@ -53,7 +58,7 @@ On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swi
 
 ## Open points for the SME
 
-1. The word for bar: the PPT uses स्तम्भ almost everywhere, but the G3 and G4 voice lines say दण्ड. The voice is recorded as written, so changing the word means recording those seven lines again. The speaker note on slide 5 asks to replace दण्ड with पट्टी. One word should be chosen.
+1. The word for bar: the voice now says स्तम्भ everywhere except in vo_g4_wa1, G4's first hint, which still says दण्डों. To match the rest, that one line has to be recorded again. The speaker note on slide 5 asks for पट्टी; T3 uses it once, to explain the word स्तम्भ.
 2. Slides 18 (travel) and 19 (toy-shop game) are hidden in the PPT and are not built.
 3. The PPT has G6 before G5. The build follows the numbers.
 4. टेनिस is 4 in the PPT and in the table, but its bar is drawn at 5 in Figma. The lesson uses 4.
@@ -73,8 +78,9 @@ On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swi
 - The background music is `assets/sfx/standard_background_music_2.ogg`. Its levels are at the top of the block "the background music" in `app.js`: `BASE` 0.13 on its own, `DUCK` 0.03 under a voice or a sound. Safari on iPad and iPhone does not let a page change the volume, so `assets/sfx/bgm.ogg` plays there: the same music, made quiet in the file.
 - The title page's pictures are `assets/l4/cover_*`. `cover_board.webp` is Figma's easel with its ten stars lifted off, `cover_stars.webp` holds those stars in the order they come. The block each star leaves, its place in the table and all the timings are at the top of the block "THE TITLE PAGE" in `app.js` (`ROWS`, `T`). So are the places of the boy, the easel and the room (`PICS`), in px of the white frame as in Figma. If you move the boy or the easel there, the stars' flight and the blink move along; each shadow has its own entry (`sh-boy`, `sh-board`). The chime is `assets/sfx/l4_title_star.ogg`.
 - The boy's blink is `assets/l4/cover_lids.webp`, a strip of 25 lid positions made for this picture of him, and `l4tBlink` in `style.css`. The first blink comes 3 seconds after the page shows (`3s`), the next ones every 10 seconds (`10s`). The steps in `l4tBlink` are parts of those 10 seconds: with another interval, change them in proportion, or the blink itself gets faster or slower.
+- `_backup_2026-12-28_before_page_changes/` holds the pages, `app.js`, `style.css`, `card.json`, the lists, the eleven replaced recordings and two pictures from before the changes to pages 2 to 8 (T2 to G5). To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-28_before_blink/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the boy and the easel moved and the blink came in. To go back, copy them over the current ones and run `python3 tools/sync.py`.
-- `_backup_2026-12-28_before_title_page/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the new title page. `_art_src/replaced_2026-12-28/` holds the seven files it put out of use, in the folders they had in `assets/`. To go back, copy the first over the current ones and the second into `assets/`, then run `python3 tools/sync.py`.
+- `_backup_2026-12-28_before_title_page/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the new title page. `_art_src/replaced_2026-12-28/` holds the seven files it put out of use, in the folders they had in `assets/`, and two more that the changes to pages 5, 7 and 8 put out of use (`l4/keypad.webp`, `l4/bg_track.webp`). To go back, copy the first over the current ones and the second into `assets/`, then run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_bg_music/` holds the pages and `app.js` from before this music. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_claw_game/` holds the pages, `card.json` and the lists from before page P4. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_review_changes/` holds the pages, pictures and sounds from before the 32 review points of 24 December. To go back, copy them over the current ones and run `python3 tools/sync.py`.
@@ -85,4 +91,4 @@ On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swi
 
 ## Status
 
-Review build. All 112 voice lines are in: 105 from the recordings of 23 December 2026, and P4's seven from `Game Vos/`.
+Review build. All 113 voice lines are in: 94 from the recordings of 23 December 2026, P4's seven from `Game Vos/`, and twelve given on 28 December 2026 (eleven replaced, and vo_t3_s4b, which is new).

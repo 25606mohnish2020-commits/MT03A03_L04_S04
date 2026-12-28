@@ -3860,7 +3860,7 @@ body.l4-page.tut-page{background:#F6FBFF;}
 /* the pages' backdrops (Figma) */
 .stage[data-bg="l4_ground"]{background:url("assets/l4/bg_ground.webp") center / 100% 100% no-repeat,#BFE9FC;}
 .stage[data-bg="l4_yard"]{background:url("assets/l4/bg_yard.webp") center / 100% 100% no-repeat,#FBB79B;}
-.stage[data-bg="l4_track"]{background:url("assets/l4/bg_track.webp") center / 100% 100% no-repeat,#F39A7B;}
+.stage[data-bg="l4_track"]{background:url("assets/l4/bg_track_light.webp") center / 100% 100% no-repeat,#FAEEDB;}   /* (page 8: the clay in front of the track made a light, quiet ground - user 2026-12-28) */
 .stage[data-bg="l4_canteen"]{background:url("assets/l4/bg_canteen.webp") center / 100% 100% no-repeat,#FCE0AC;}
 .l4-bgx{position:absolute;inset:0;z-index:0;pointer-events:none;animation:l4BgOut .55s ease-in-out forwards;}
 .stage-bleed[data-bg^="l4_"] i{transition:background-image .55s ease-in-out;}
@@ -3877,6 +3877,7 @@ body.l4-page.tut-page{background:#F6FBFF;}
 .l4-bar{left:0;top:0;width:1333px;height:170px;opacity:0;pointer-events:none;}
 /* (once आगे is live the shell stops every animation on the page: what an animation brought in stays by its own style) */
 .l4.in .l4-bar{opacity:1;animation:l4In .6s cubic-bezier(.2,.8,.3,1) both;}
+.l4.hold .l4-bar,.l4.in.hold .l4-bar{opacity:0;animation:none;}   /* (page 4: it waits for its question - app.js, rows) */
 @keyframes l4In{0%{opacity:0;transform:translateY(14px) scale(.97);}60%{opacity:1;transform:translateY(-2px) scale(1.005);}100%{opacity:1;transform:none;}}
 .l4-bar > *{position:absolute;}
 .l4-msh{left:31px;top:28px;width:119px;height:120px;border-radius:9999px;box-shadow:0 4px 2px rgba(0,0,0,.25);}
@@ -3911,6 +3912,7 @@ body.vo-busy .l4-spk.in-card .wv2{animation-delay:.25s;}
 @keyframes l4Wv{0%,100%{opacity:1;}50%{opacity:.15;}}
 /* ---- pages 1 - 3: the blue card, its squared paper, Swiftee at its corner ---- */
 .l4-card{left:52px;top:52px;width:1229px;height:646px;box-sizing:border-box;border:12px solid #5A8FEE;border-radius:34px;background:#F6FBFF;box-shadow:0 8px 8.8px rgba(0,0,0,.25);overflow:hidden;}
+.l4-board{position:absolute;inset:0;}
 .l4-paper{position:absolute;width:913.679px;height:811.611px;background:url("assets/l4/paper_grid.svg") 0 0 / 100% 100% no-repeat;transform-origin:0 0;transform:rotate(90deg);}
 .l4-clip{left:64px;top:64px;width:1205px;height:622px;border-radius:22px;overflow:hidden;}
 .l4-lay{position:absolute;left:-64px;top:-64px;width:1333px;height:750px;}
@@ -3921,7 +3923,9 @@ body.vo-busy .l4-spk.in-card .wv2{animation-delay:.25s;}
 .l4-fill{position:absolute;left:0;top:0;width:100%;height:100%;}
 .l4-img{position:absolute;left:0;top:0;width:100%;height:100%;background-repeat:no-repeat;transform-origin:50% 92%;}
 /* ---- names, and the light on what is being spoken of. The one highlight of the lesson: a slight pop, held as long as it is spoken of - names turn orange,
-   pictures get a soft light; no boxes, rings, numbers or ticks. (.hi-box: G5 keeps the highlights it had) ---- */
+   pictures get a soft light; no boxes, rings, numbers or ticks. (.hi-box, page 8: frames and fills, in a violet that stands out from its light ground, the white of table
+   and graph, their navy lines and all four bars - user 2026-12-28. --hl: line, --hs: fill, --hg: glow) ---- */
+.hi-box{--hl:#7A2FF0;--hs:#E9DDFF;--hg:rgba(122,47,240,.4);}
 .l4-name{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:40px;line-height:1;white-space:nowrap;opacity:0;color:#002F76;}
 .l4-name span{display:inline-block;padding:5px 12px;border-radius:14px;transition:color .2s ease,text-shadow .25s ease,transform .36s cubic-bezier(.3,1.6,.5,1),background .3s ease,box-shadow .3s ease;}
 .names .l4-name,.ready .l4-name,.l4-name.in{opacity:1;}
@@ -3929,7 +3933,7 @@ body.vo-busy .l4-spk.in-card .wv2{animation-delay:.25s;}
 .l4-name.hi span,.l4-pic.ph .l4-name span,.l4-graph.ph .l4-name span{color:#DE4F00;transform:scale(1.1);text-shadow:0 0 2px #FFFFFF,0 0 7px rgba(255,255,255,.95),0 0 13px rgba(255,255,255,.85);}
 .l4-name.again span{animation:l4Again .5s cubic-bezier(.3,1.3,.5,1);}
 @keyframes l4Again{0%,100%{transform:scale(1.1);}45%{transform:scale(1.22);}}
-.hi-box .l4-name.hi span{color:inherit;transform:none;text-shadow:none;background:#FFE08A;box-shadow:0 0 0 3px rgba(255,196,46,.55);}
+.hi-box .l4-name.hi span{color:inherit;transform:none;text-shadow:none;background:var(--hs);box-shadow:0 0 0 3px var(--hl);}
 .hi-box .l4-graph.ph .l4-name:not(.hi) span{color:inherit;transform:none;text-shadow:none;}
 @keyframes l4Ph{0%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,246,194,0)) drop-shadow(0 0 0 rgba(255,150,0,0));}55%{transform:scale(1.22);filter:drop-shadow(0 0 5px rgba(255,246,194,1)) drop-shadow(0 0 11px rgba(255,150,0,.95));}100%{transform:scale(1.14);filter:drop-shadow(0 0 3px rgba(255,246,194,1)) drop-shadow(0 0 7px rgba(255,150,0,.85));}}
 @keyframes l4Rel{from{transform:scale(1.14);filter:drop-shadow(0 0 3px rgba(255,246,194,1)) drop-shadow(0 0 7px rgba(255,150,0,.85));}to{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,246,194,0)) drop-shadow(0 0 0 rgba(255,150,0,0));}}
@@ -3940,7 +3944,13 @@ body.vo-busy .l4-spk.in-card .wv2{animation-delay:.25s;}
 .l4-key.big{transform:scale(1.34);animation:l4KeyIn .55s cubic-bezier(.2,.7,.3,1) backwards;}
 @keyframes l4KeyIn{0%{opacity:0;transform:scale(.4);}45%{opacity:1;transform:scale(1.48);}72%{transform:scale(1.3);}100%{transform:scale(1.34);}}
 .l4-key.high{transform:translateY(-15px);}
+/* (pages 2, 3: shown large in the middle of the free half, then smaller over the two short columns: the cuckoos' six stars, one in each box of the paper, go up beside it) */
+.l4-key.sm{transform:scale(.86);}
+.l4-key.sm.big{transform:translateX(99.6px) scale(1.34);animation-name:l4KeyInMid;}
+.l4-key.sm.pre{animation-name:l4Fade;}
+@keyframes l4KeyInMid{0%{opacity:0;transform:translateX(99.6px) scale(.4);}45%{opacity:1;transform:translateX(99.6px) scale(1.48);}72%{transform:translateX(99.6px) scale(1.3);}100%{transform:translateX(99.6px) scale(1.34);}}
 .l4-key.leave{opacity:0;transform:translateX(60px) scale(.9);}
+.l4-key.sm.leave{opacity:0;transform:translateX(60px) scale(.75);}
 .l4-kstar{left:7px;top:9px;width:62px;height:57px;}
 .l4-keq{left:71px;top:43px;width:40px;margin-top:-30px;text-align:center;font-weight:700;font-size:40px;line-height:60px;}
 .l4-kt{left:109.5px;top:41.5px;width:100px;margin-top:-30px;display:flex;justify-content:center;gap:16px;white-space:nowrap;font-weight:600;font-size:38px;line-height:60px;border-radius:12px;transition:color .3s ease;}
@@ -3949,6 +3959,7 @@ body.vo-busy .l4-spk.in-card .wv2{animation-delay:.25s;}
 .l4-kstar.rel,.l4-star.rel{animation:l4Rel .4s ease-out both;}
 .l4-kt.ph{color:#D9480F;animation:l4Pulse2 .5s ease-in-out 1;}
 .l4-key.ph{box-shadow:0 3px 0 rgba(0,0,0,.3),0 0 22px 7px rgba(255,170,20,.5);transform:scale(1.08);}
+.l4-key.sm.ph{transform:scale(.93);}
 @keyframes l4Pulse2{0%,100%{transform:scale(1);}45%{transform:scale(1.18);}}
 /* ---- the pictograph ---- */
 .l4-pic > *{position:absolute;}
@@ -3961,6 +3972,15 @@ body.vo-busy .l4-spk.in-card .wv2{animation-delay:.25s;}
 .l4-pic.ph .l4-star{transform:scale(1.07);filter:drop-shadow(0 0 2px #FFFDF0) drop-shadow(0 0 7px rgba(255,176,0,.95));}
 .l4-star.pop{animation:l4Pop .5s cubic-bezier(.2,.7,.3,1) both;}
 @keyframes l4Pop{0%{opacity:0;transform:scale(.3);}40%{opacity:1;transform:scale(1.14);}72%{transform:scale(.96);}100%{opacity:1;transform:scale(1);}}
+/* page 4: they come in row after row while the voice asks to look, each one settling softly into its place */
+.l4-star.wait{opacity:0;}
+.l4-star.rise{animation:l4RiseIn .6s cubic-bezier(.2,.7,.3,1) backwards;}
+@keyframes l4RiseIn{0%{opacity:0;transform:translateY(-12px) scale(.7);}60%{opacity:1;}100%{opacity:1;transform:none;}}
+/* page 5: the stars of the two birds that are asked for - a very slight pop, held */
+.l4-pic.soft .l4-star.ph{animation-name:l4PhSoft;}
+.l4-pic.soft .l4-star.rel{animation-name:l4RelSoft;}
+@keyframes l4PhSoft{0%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,246,194,0)) drop-shadow(0 0 0 rgba(255,150,0,0));}55%{transform:scale(1.15);filter:drop-shadow(0 0 4px rgba(255,246,194,1)) drop-shadow(0 0 8px rgba(255,150,0,.85));}100%{transform:scale(1.1);filter:drop-shadow(0 0 3px rgba(255,246,194,1)) drop-shadow(0 0 6px rgba(255,150,0,.75));}}
+@keyframes l4RelSoft{from{transform:scale(1.1);filter:drop-shadow(0 0 3px rgba(255,246,194,1)) drop-shadow(0 0 6px rgba(255,150,0,.75));}to{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,246,194,0)) drop-shadow(0 0 0 rgba(255,150,0,0));}}
 .l4-star.gone{animation:l4Gone .28s ease-in forwards;}
 @keyframes l4Gone{to{opacity:0;transform:scale(.3);}}
 .l4-slot{opacity:0;pointer-events:none;}
@@ -4024,6 +4044,7 @@ body.vo-busy .l4-btn{pointer-events:none;}
 .l4-graph{left:0;top:0;width:0;height:0;}
 .l4-graph > *{position:absolute;}
 .l4-gglow{border-radius:24px;background:rgba(255,240,186,.5);box-shadow:0 0 0 5px rgba(255,196,46,.85),0 0 26px 4px rgba(255,170,20,.45);opacity:0;transition:opacity .35s ease;}
+.hi-box .l4-gglow{background:rgba(255,255,255,.6);box-shadow:0 0 0 5px var(--hl),0 0 26px 6px var(--hg);}
 .hi-box .l4-graph.ph > .l4-gglow{opacity:1;}   /* (G5; on the other pages the whole graph pops a little: app.js, Bar's _pop) */
 .l4-field{background:#FFFFFF;opacity:0;}
 .field > .l4-field{opacity:1;animation:l4Field .6s cubic-bezier(.2,.8,.3,1) backwards;}
@@ -4038,6 +4059,7 @@ body.vo-busy .l4-btn{pointer-events:none;}
 .ready .l4-num,.l4-num.in{opacity:1;}
 .l4-num.in{animation:l4WordIn .4s cubic-bezier(.2,.8,.3,1) backwards;}
 .l4-num.ph{color:#E8590C;transform:scale(1.45);text-shadow:0 0 8px rgba(255,196,46,.95),0 0 2px #FFF;}
+.hi-box .l4-num.ph,.hi-box .l4-tv.ph{color:var(--hl);text-shadow:0 0 2px #FFF,0 0 8px #FFF;}
 .l4-axx,.l4-axy{background:#002F76;border-radius:3px;z-index:3;transition:transform .85s cubic-bezier(.45,0,.2,1),background .3s ease,box-shadow .3s ease;}
 .l4-axx{transform:scaleX(0);transform-origin:0 50%;}
 .l4-axy{transform:scaleY(0);transform-origin:50% 100%;}
@@ -4046,28 +4068,34 @@ body.vo-busy .l4-btn{pointer-events:none;}
 .l4-bcol{pointer-events:none;z-index:1;}
 .l4-cell{position:absolute;left:0;width:100%;}
 .l4-cell i{position:absolute;inset:1.5px 0;border-radius:7px;box-sizing:border-box;transition:box-shadow .3s ease,transform .3s ease;}
-.l4-cell.on i{background:var(--b);}
+.l4-cell.on i{background:var(--c);}
 .l4-cell.pop i{animation:l4CellPop .34s cubic-bezier(.3,1.3,.5,1) backwards;}
 @keyframes l4CellPop{0%{transform:scale(.45);filter:brightness(1.7);}45%{transform:scale(1.16);filter:brightness(1.25);}72%{transform:scale(.96);}100%{transform:none;filter:none;}}
+.hi-box .l4-cell.pop i{animation-name:l4CellPopOne;}   /* page 8: one colour in a bar at every moment, so no flash of a lighter one */
+@keyframes l4CellPopOne{0%{transform:scale(.45);}45%{transform:scale(1.16);}72%{transform:scale(.96);}100%{transform:none;}}
 .l4-cell.ph{z-index:2;}
 .l4-cell.ph i{box-shadow:0 0 0 4px rgba(255,196,46,.95),0 0 14px rgba(255,170,20,.9);transform:scale(1.06);}
+.hi-box .l4-cell.ph i{box-shadow:0 0 0 4px var(--hl),0 0 14px var(--hg);}
 .l4-cell.need i{animation:l4Need var(--pt,1.4s) ease-in-out var(--pd,0s) infinite;}
 .l4-cell.on.need i{animation-name:l4NeedOn;}   /* (a block already coloured keeps its colour: only a light round it) */
 @keyframes l4NeedOn{0%,46%,100%{box-shadow:0 0 0 0 rgba(255,196,46,0);transform:none;}20%{box-shadow:0 0 0 5px rgba(255,196,46,.95),0 0 14px 2px rgba(255,170,20,.9);transform:scale(1.07);}}
 @keyframes l4Need{0%,46%,100%{background-color:rgba(255,196,46,0);transform:scale(.86);}20%{background-color:rgba(255,196,46,.62);transform:scale(1);}}
 .l4-bcol.bar .l4-cell{display:none;}
-.l4-rect{position:absolute;left:0;bottom:0;width:100%;height:0;display:none;background:var(--b);border-radius:10px 10px 0 0;overflow:hidden;transform-origin:50% 100%;transition:transform .38s cubic-bezier(.3,1.6,.5,1),box-shadow .3s ease,filter .3s ease;}
+.l4-rect{position:absolute;left:0;bottom:0;width:100%;height:0;display:none;background:var(--c);border-radius:10px 10px 0 0;overflow:hidden;transform-origin:50% 100%;transition:transform .38s cubic-bezier(.3,1.6,.5,1),box-shadow .3s ease,filter .3s ease;}
 .thin .l4-rect{border-radius:7px 7px 0 0;}
 .l4-bcol.bar .l4-rect{display:block;}
 .l4-rect.mg{animation:l4Merge .6s cubic-bezier(.3,1.3,.5,1);}
 @keyframes l4Merge{0%{filter:brightness(1.7);transform:scaleX(1.18);}50%{transform:scaleX(.95);}100%{filter:none;transform:none;}}
 .l4-rect.ph{transform:scale(1.14,1.035);box-shadow:0 0 15px 3px rgba(255,170,20,.7);filter:brightness(1.08) saturate(1.08);}
-.hi-box .l4-rect.ph{transform:none;box-shadow:0 0 0 5px rgba(255,196,46,.95),0 0 20px rgba(255,170,20,.85);filter:brightness(1.1);}
+.hi-box .l4-rect.ph{transform:none;box-shadow:0 0 0 5px var(--hl),0 0 20px var(--hg);filter:brightness(1.06);}
 /* "here": a soft light goes up the whole column (it does not stop where the bar has to end) */
 .l4-call{z-index:2;overflow:hidden;border-radius:8px;opacity:0;transition:opacity .35s ease;pointer-events:none;}
 .l4-call.on{opacity:1;}
 .l4-call i{position:absolute;left:0;right:0;bottom:-36%;height:36%;background:linear-gradient(0deg,rgba(255,186,40,0),rgba(255,176,30,.5) 62%,rgba(255,196,60,0));}
+.hi-box .l4-call i{background:linear-gradient(0deg,rgba(122,47,240,0),rgba(122,47,240,.42) 62%,rgba(122,47,240,0));}
 .l4-call.on i{animation:l4Call 1.9s ease-in-out infinite;}
+.l4-call.how i{animation:none;bottom:-56%;height:56%;background:linear-gradient(0deg,rgba(255,176,30,0),rgba(255,166,20,.6) 92%,rgba(255,176,30,0));}   /* (a finger's trail: app.js moves it) */
+.hi-box .l4-call.how i{background:linear-gradient(0deg,rgba(122,47,240,0),rgba(122,47,240,.5) 92%,rgba(122,47,240,0));}
 @keyframes l4Call{from{transform:translateY(0);}to{transform:translateY(-378%);}}
 .l4-sweep{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(0deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));opacity:0;}
 .l4-sweep.go{animation:l4Sweep .62s ease-in-out;}
@@ -4075,12 +4103,14 @@ body.vo-busy .l4-btn{pointer-events:none;}
 /* "up to here": dashes run round the outline, a soft light rises in it (the bars that are shown to the child; on the child's own, only with the hand after 12 s of stillness) */
 .l4-guide{z-index:5;pointer-events:none;opacity:0;transition:opacity .35s ease;overflow:hidden;}
 .l4-guide.on{opacity:1;}
+.l4-guide.calm .l4-rise{display:none;}
 .l4-guide svg{position:absolute;left:0;top:0;overflow:visible;}
 .l4-guide path{fill:none;stroke:var(--c);stroke-width:3.6px;stroke-dasharray:10 7;stroke-linecap:round;animation:l4Dash .9s linear infinite,l4Deep 1.4s ease-in-out infinite;}
 .l4-guide.over path{stroke:#002F76;}   /* (a bar too high: "only up to here", on its colour) */
 @keyframes l4Dash{to{stroke-dashoffset:-34;}}
 @keyframes l4Deep{0%,100%{filter:brightness(1);stroke-width:3.6px;}50%{filter:brightness(.86) saturate(1.4);stroke-width:5px;}}
 .l4-rise{position:absolute;left:6px;right:6px;bottom:0;height:70px;background:linear-gradient(0deg,rgba(255,196,46,0),rgba(255,196,46,.42),rgba(255,196,46,0));animation:l4Rise 1.7s ease-in-out infinite;}
+.hi-box .l4-rise{background:linear-gradient(0deg,rgba(122,47,240,0),rgba(122,47,240,.32),rgba(122,47,240,0));}
 @keyframes l4Rise{0%{bottom:-70px;opacity:0;}25%{opacity:1;}100%{bottom:100%;opacity:.6;}}
 .l4-tip{height:11px;border-radius:6px;background:#FFC62B;border:2px solid #E08A00;box-sizing:border-box;opacity:0;transition:opacity .3s ease;box-shadow:0 0 12px rgba(255,170,20,.95);z-index:4;}
 .l4-tip.on{opacity:1;animation:l4Pop .4s cubic-bezier(.2,.7,.3,1) backwards;}
@@ -4094,7 +4124,7 @@ body.vo-busy .l4-hit{pointer-events:none;}
 /* ---- the table ---- */
 .l4-table{box-sizing:border-box;border:3px solid #002F76;border-radius:20px;background:#FFFFFF;box-shadow:0 3px 0 rgba(0,0,0,.3);transition:box-shadow .35s ease,transform .42s cubic-bezier(.3,1.6,.5,1);}
 .l4-table.ph{transform:scale(1.035);box-shadow:0 3px 0 rgba(0,0,0,.3),0 4px 26px 8px rgba(255,170,20,.5);}
-.hi-box .l4-table.ph{transform:none;box-shadow:0 3px 0 rgba(0,0,0,.3),0 0 0 7px rgba(255,196,46,.9),0 0 30px 8px rgba(255,170,20,.6);}
+.hi-box .l4-table.ph{transform:none;box-shadow:0 3px 0 rgba(0,0,0,.3),0 0 0 6px var(--hl),0 0 28px 10px var(--hg);}
 .l4-tin{position:absolute;inset:0;border-radius:16px;overflow:hidden;}
 .l4-tin *{position:absolute;}
 .l4-th{background:#002F76;}
@@ -4106,6 +4136,8 @@ body.vo-busy .l4-hit{pointer-events:none;}
 .l4-tn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-weight:600;line-height:1;white-space:nowrap;transition:color .2s ease,transform .36s cubic-bezier(.3,1.6,.5,1);}
 .l4-tt{background:#FFF1B6;border-radius:5px;}
 .l4-tr.hi .l4-tt{background:#FFFBE8;}
+.hi-box .l4-tr.hi{background:var(--hs);box-shadow:inset 0 0 0 4px var(--hl);}
+.hi-box .l4-tr.hi .l4-tt{background:#FFFFFF;}
 .l4-tv{display:flex;align-items:center;justify-content:center;box-sizing:border-box;font-weight:700;font-size:44px;line-height:1;transition:transform .3s cubic-bezier(.3,1.5,.5,1),color .3s ease;}
 .l4-tv.ph{transform:scale(1.32);color:#E8590C;}
 .l4-tp{transition:transform .3s cubic-bezier(.3,1.5,.5,1);}
@@ -4113,14 +4145,23 @@ body.vo-busy .l4-hit{pointer-events:none;}
 /* what is spoken of in it: its picture and its name */
 .l4-tr.say .l4-tp{transform:scale(1.18);}
 .l4-tr.say .l4-tn{color:#DE4F00;transform:scale(1.1);}
-/* ---- the options: white cards on a coloured lip; the number keys ---- */
+/* ---- the options: white cards on a coloured lip; three numbers ---- */
 .l4-opt{pointer-events:none;}
 .l4-up{position:absolute;inset:0;opacity:0;}
-/* the cards come in as MT03A01_L03_S11's options do, each on its own pop of that lesson's sound; the keys as MT02A05_L01_S01's number pad, each on its note */
+/* the cards come in as MT03A01_L03_S11's options do, each on its own pop of that lesson's sound */
 .opts .l4-up{opacity:1;animation:l4OptIn .5s cubic-bezier(.2,.7,.3,1) calc(8ms + var(--i) * .12s) backwards;}
 @keyframes l4OptIn{0%{opacity:0;transform:scale(.3);}40%{opacity:1;transform:scale(1.08);}70%{transform:scale(.97);}100%{opacity:1;transform:scale(1);}}
-.opts .key .l4-up{animation:l4KeyPop .45s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .12s) backwards;}
-@keyframes l4KeyPop{from{opacity:0;transform:scale(.3);}to{opacity:1;transform:scale(1);}}
+/* the numbers of pages 5 and 7: MT03A03_L03_S03's page 12 (.ck-opt), value for value - white, a 4 px line, round corners, the lip under it, its way in, pressed, right and wrong -
+   its blue changed for the turquoise these pages had on their number keys (user 2026-12-28); --d: when its turn is */
+.opts .no .l4-up{animation:l4NoIn .62s cubic-bezier(.3,1.45,.5,1) var(--d) backwards,l4NoFade .3s ease var(--d) backwards;}
+@keyframes l4NoIn{from{transform:translateY(46px) scale(.5);}to{transform:none;}}
+@keyframes l4NoFade{from{opacity:0;}to{opacity:1;}}
+.l4-no{--ln:#17A9BD;--lp:#0C7C8C;position:absolute;inset:0;box-sizing:border-box;border:4px solid var(--ln);border-radius:24px;background:#FFFFFF;box-shadow:0 8px 0 var(--lp),0 14px 20px rgba(18,48,122,.18);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:64px;line-height:1;letter-spacing:1px;color:#012F76;transition:transform .12s ease,box-shadow .12s ease,border-color .2s ease,background .2s ease;}
+.l4-no span{display:block;padding:5px 0 0 1px;}
+.tapping .l4-opt.no:active .l4-no{transform:translateY(4px);box-shadow:0 4px 0 var(--lp),0 8px 12px rgba(18,48,122,.18);}
+.l4-opt.no.wg .l4-no{--ln:#8D99B8;--lp:#66739A;}
+.l4-opt.no.tap .l4-no{--ln:#27A85C;--lp:#1E8449;background:#DFF7E7;}
 /* the options of the question before, on the page that goes on from it: still there, till they go */
 .l4-opt.old .l4-up{opacity:1;animation:none;}
 .l4-face{position:absolute;inset:0;}
@@ -4129,18 +4170,16 @@ body.vo-busy .l4-hit{pointer-events:none;}
 .l4-top{left:0;top:0;width:244px;height:106px;box-sizing:border-box;border:2.39px solid var(--c);border-radius:12px;background:#FFFFFF;transition:background .25s ease,border-color .25s ease;}
 .l4-oimg.fl{transform:scaleX(-1);}
 .l4-olab{width:0;height:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:600;font-size:44px;line-height:1;}
-.l4-kf{position:absolute;inset:0;background-size:459px 208px;background-repeat:no-repeat;}
 .tapping .l4-opt{pointer-events:auto;cursor:pointer;}
 body.vo-busy .l4 .l4-opt,.l4 .l4-opt.off{pointer-events:none !important;cursor:default;}
 .l4-opt.off{filter:grayscale(1) opacity(.42);transition:filter .3s ease;}
-.tapping .l4-opt:active .l4-face,.tapping .l4-opt:active .l4-kf{transform:translateY(3px) scale(.97);}
+.tapping .l4-opt:active .l4-face{transform:translateY(3px) scale(.97);}
 .l4-opt.tap .l4-top{background:#CCF8D8;border-color:#00B132;}
 .l4-opt.tap .l4-lip{background:#00B132;box-shadow:0 4px 2px rgba(0,0,0,.25),0 0 24px 4px rgba(0,177,50,.6);}
-.l4-opt.tap .l4-face,.l4-opt.tap .l4-kf{animation:l4OptTap .5s cubic-bezier(.3,1.3,.5,1);}
-.l4-opt.key.tap .l4-kf{filter:hue-rotate(-62deg) saturate(1.15) drop-shadow(0 0 9px rgba(0,177,50,.85));}
+.l4-opt.tap .l4-face,.l4-opt.tap .l4-no{animation:l4OptTap .5s cubic-bezier(.3,1.3,.5,1);}
 @keyframes l4OptTap{0%{transform:scale(1);}25%{transform:translateY(2px) scale(.93);}60%{transform:scale(1.08);}100%{transform:scale(1);}}
-.l4-opt.old .l4-face,.l4-opt.old .l4-kf{animation:none;}
-.l4-face.pulse,.l4-kf.pulse{animation:l4Pulse 1.1s ease-in-out infinite;}
+.l4-opt.old .l4-face{animation:none;}
+.l4-face.pulse,.l4-no.pulse{animation:l4Pulse 1.1s ease-in-out infinite;}
 @keyframes l4Pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,196,46,0));}50%{transform:scale(1.05);filter:drop-shadow(0 0 4px rgba(255,250,226,.95)) drop-shadow(0 0 11px rgba(255,170,20,.8));}}
 .wg{animation:l4WgNo .4s ease-in-out both !important;}
 @keyframes l4WgNo{0%{transform:translateX(0);}18%{transform:translateX(-9px);}38%{transform:translateX(8px);}60%{transform:translateX(-5.5px);}80%{transform:translateX(3px);}100%{transform:translateX(0);}}

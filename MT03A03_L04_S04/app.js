@@ -4003,7 +4003,7 @@ const SlideModules = PVModules;
    Layout: the Figma section "FLN by MJ - G3", slides 3 - 17, px for px (its frames are 1333 x 750 = the stage; pictures: assets/l4).
    What is said and what moves: the lesson's PPT. The counting with + and the hand, the sounds, the bird screens, wiggles and
    confetti: the reference lesson MT02A05_L01_S01's. The shell round the pages (cover, title bar, voice, आगे, end) is the lesson's.
-     L4_STORY  T1       the story (blue card)                   L4_PICK   G1-G4, P2, P3   a chart and options / number keys
+     L4_STORY  T1       the story (blue card)                   L4_PICK   G1-G4, P2, P3   a chart and options: cards, numbers
      L4_PICTO  T2       photograph -> pictograph                L4_BUILD  G5, G6, P1      table -> bar graph + ✓
      L4_BAR    T3       pictograph -> bar graph                 L4_SCENE  G7              picture -> pictograph + ✓
      L4_CLAW   P4       the claw machine: its toys -> a bar graph, two questions
@@ -4022,6 +4022,12 @@ const L4 = (function(){
                   p: { hi: "कबूतर", pic: ART + "pic_kabootar.webp", bar: "#225394" },
                   m: { hi: "मोर",   pic: ART + "pic_mor.webp",      bar: "#25D0D0", gl: "#0B9E9E" } };
   const ORDER = ["t", "k", "p", "m"], COUNT = { t: 3, k: 6, p: 5, m: 2 };
+  /* the birds in every chart from left to right, as the voice names them on page 2: the pigeon first (user 2026-12-28) */
+  const COLS = ["p", "t", "k", "m"];
+  /* pages 2 and 3 on the squared paper (user 2026-12-28). SQ: one box of it. The paper (page(): .l4-board) has the middles of its boxes at 867.5 + 50.625 n across and at
+     452.35 - 56.992 n down. One star in the middle of one box, the next in the box above it; a free column of boxes between two birds; the line is on a line of the paper and the names
+     are in the row under it; the whole in the middle between the photograph and the card's edge. key: ★ = 1 पक्षी, over the short columns; ctl: the + box */
+  const SQ = [50.625, 56.992], BOARD = { x: 816.89, y: 480.85, len: 8 * SQ[0], at: [1, 3, 5, 7].map(n => n * SQ[0]), low: SQ[1] / 2, step: SQ[1], star: [45, 41.1], fs: 36, ny: 30, key: [800.3, 76], ctl: [900, 581] };
   const FOODS = { poha: { hi: "पोहा", pic: ART + "fd_poha.webp", bar: "#FDDA06", gl: "#C98B00" }, paratha: { hi: "पराठा", pic: ART + "fd_paratha.webp", bar: "#D75904" },
                   puri: { hi: "पूरी", pic: ART + "fd_puri.webp", bar: "#FCDD93", gl: "#CB8A2C" }, idli: { hi: "इडली", pic: ART + "fd_idli.webp", bar: "#870C95" } };
   /* the birds of the courtyard, cut out of their picture: [place in the sheet x, y, w, h, place in the 1672 x 941 picture x0, y0, x1, y1];
@@ -4087,27 +4093,13 @@ const L4 = (function(){
     }
     /* the chime of a coloured block: a quick swipe's blocks each have theirs, the one before giving way */
     let last = null, lastAt = 0;
-    const chime = ()=>{ const now = performance.now(); if(now - lastAt < 45) return; lastAt = now; if(last && !last.over && last.t() < 1.7) last.stop(130); last = play("chime"); };
+    const chime = v =>{ const now = performance.now(); if(now - lastAt < 45) return; lastAt = now; if(last && !last.over && last.t() < 1.7) last.stop(130); last = play("chime", v); };
     return { ready, play, chime };
   })();
   const snd = {
     count(i){ _tone([[523, 587, 659, 698, 784, 880, 988, 1047][Math.min(i, 7)]], "sine", .16, .07); },
-    done(){ _tone([659, 880], "sine", .26, .08); },
-    /* the ten number keys coming in, one every .12 s: MT02A05_L01_S01's own notes, value for value (its figKpPopSfx) */
-    keys(){ const c = _ac(); if(!c || c.state !== "running") return; for(let i = 0; i < 10; i++) key(c, i, i === 9, c.currentTime + i * .12); }
+    done(){ _tone([659, 880], "sine", .26, .08); }
   };
-  const NOTE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
-  function key(c, i, last, t0){
-    const f = NOTE[i], out = c.createGain(); out.gain.value = .9; out.connect(c.destination);
-    const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * .55, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .07);
-    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.16, t0 + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + .26); o.connect(g).connect(out); o.start(t0); o.stop(t0 + .28);
-    const h = c.createOscillator(), hg = c.createGain(); h.type = "triangle"; h.frequency.value = f * 2;
-    hg.gain.setValueAtTime(.0001, t0 + .05); hg.gain.exponentialRampToValueAtTime(.045, t0 + .065); hg.gain.exponentialRampToValueAtTime(.0001, t0 + .22); h.connect(hg).connect(out); h.start(t0 + .05); h.stop(t0 + .24);
-    const tl = t0 + .16, k = c.createOscillator(), kg = c.createGain(); k.type = "triangle"; k.frequency.setValueAtTime(260, tl); k.frequency.exponentialRampToValueAtTime(120, tl + .05);
-    kg.gain.setValueAtTime(.0001, tl); kg.gain.exponentialRampToValueAtTime(.11, tl + .004); kg.gain.exponentialRampToValueAtTime(.0001, tl + .07); k.connect(kg).connect(out); k.start(tl); k.stop(tl + .08);
-    if(last) [1567.98, 2093, 2637].forEach((sf, j)=>{ const ts = t0 + .22 + j * .06, so = c.createOscillator(), sg = c.createGain(); so.type = "sine"; so.frequency.value = sf;
-      sg.gain.setValueAtTime(.0001, ts); sg.gain.exponentialRampToValueAtTime(.05, ts + .01); sg.gain.exponentialRampToValueAtTime(.0001, ts + .3); so.connect(sg).connect(out); so.start(ts); so.stop(ts + .32); });
-  }
   /* the camera's flash: the whole screen white for a blink (peak: how white) */
   function flash(peak){ let f = document.getElementById("l4Flash"); if(!f){ f = document.createElement("div"); f.id = "l4Flash"; f.setAttribute("aria-hidden", "true"); document.body.appendChild(f); }
     f.style.setProperty("--fl", peak || 1); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
@@ -4140,7 +4132,7 @@ const L4 = (function(){
        from the one before has that page's own ---- */
     let bird = from.bird || null, chip = from.chip || null, txt = from.txt || null, bar = from.bar || null, card = from.card || null, sw = from.sw || null;
     if(o.card){
-      if(card) fr.appendChild(card); else { card = el(fr, "div", "l4-card"); el(card, "i", "l4-paper", "left:601.93px;top:-39.94px"); el(card, "i", "l4-paper", "left:1411.82px;top:-39.98px"); }
+      if(card) fr.appendChild(card); else { card = el(fr, "div", "l4-card"); const bd = el(card, "div", "l4-board"); [576.62, 1386.51, 2196.4].forEach(x => el(bd, "i", "l4-paper", "left:" + x + "px;top:-39.98px")); }   // (its place: L4.BOARD)
       C.lay = el(el(fr, "div", "l4-clip"), "div", "l4-lay");
       if(sw) fr.appendChild(sw); else { sw = pic(fr, "assets/start_mascot.webp", "l4-swift"); sw.alt = "Swiftee"; }
       if(chip) fr.appendChild(chip); else chip = el(fr, "span", "l4-spk in-card");
@@ -4233,18 +4225,28 @@ const L4 = (function(){
     /* ---- the reference's tapping hand; .still: it only points, .one: one tap; .drag: it slides, its finger down ---- */
     const hand = el(fr, "div", "l4-hand"); hand.setAttribute("aria-hidden", "true");
     hand.innerHTML = '<div class="qh"><span class="nh-tapfx"><i class="fx-ro"></i><i class="fx-ri"></i><i class="fx-sp"></i></span><img class="nh-img" src="assets/nudge_hand_new.svg" alt="" draggable="false"></div>';
-    let handTw = null;
-    const put = (x, y)=>{ hand.style.left = (x - 40).toFixed(1) + "px"; hand.style.top = (y - 10).toFixed(1) + "px"; };
-    C.handOff = ()=>{ if(handTw){ handTw.kill(); handTw = null; } hand.classList.remove("show", "drag", "still", "one"); hand.dataset.on = ""; };
+    let handTw = null; const tip = { x: 0, y: 0 };                  // (tip: where its finger is)
+    const put = (x, y)=>{ tip.x = x; tip.y = y; hand.style.left = (x - 40).toFixed(1) + "px"; hand.style.top = (y - 10).toFixed(1) + "px"; };
+    C.handOff = ()=>{ if(handTw){ handTw.kill(); handTw = null; } hand.classList.remove("show", "drag", "still", "one"); hand.style.opacity = ""; hand.dataset.on = ""; };
     C.handAt = (e, dx, dy)=>{ C.handOff(); const b = C.box(e); put(b.cx + (dx || 0), b.cy + (dy || 0)); hand.classList.add("show"); hand.dataset.on = e.dataset.k || e.className; };
-    /* it comes onto a button and waits there */
-    C.handTo = (e, dx, dy)=>{ C.handOff(); const b = C.box(e), p = { x: b.cx + (dx || 0) + 70, y: b.cy + (dy || 0) + 62 }; put(p.x, p.y); hand.classList.add("show", "still"); hand.dataset.on = e.dataset.k || e.className;
+    /* it comes onto a button, or to a place { x, y } of the page, and waits there */
+    C.handTo = (e, dx, dy)=>{ C.handOff(); const b = e.getBoundingClientRect ? C.box(e) : { cx: e.x, cy: e.y }, p = { x: b.cx + (dx || 0) + 70, y: b.cy + (dy || 0) + 62 }; put(p.x, p.y); hand.classList.add("show", "still"); hand.dataset.on = e.dataset ? e.dataset.k || e.className : "place";
       return new Promise(res =>{ handTw = gsap.to(p, { x: b.cx + (dx || 0), y: b.cy + (dy || 0), duration: .55, ease: "power2.inOut", onUpdate(){ if(alive()) put(p.x, p.y); }, onComplete(){ if(alive()) res(); } }); }); };
     C.handTap = s =>{ hand.style.setProperty("--td", s + "s"); again(hand, "one"); };
     /* the finger goes from one place to another; onStep(0..1). Resolves at the end */
     C.handDrag = (from, to, ms, onStep)=> new Promise(res =>{ C.handOff(); const p = { x: from.x, y: from.y, t: 0 }; put(p.x, p.y); hand.classList.add("show", "drag"); hand.dataset.on = "drag";
       handTw = gsap.to(p, { x: to.x, y: to.y, t: 1, duration: ms / 1000, ease: "none", delay: .3,
         onUpdate(){ if(!alive()){ handTw && handTw.kill(); return; } put(p.x, p.y); if(onStep) onStep(p.t); }, onComplete(){ if(alive()) res(); } }); });
+    /* from where it is, on to the next place, its finger down */
+    C.handGo = (to, ms)=> new Promise(res =>{ if(handTw) handTw.kill(); hand.classList.remove("still", "one"); hand.classList.add("show", "drag"); hand.dataset.on = "drag"; const p = { x: tip.x, y: tip.y };
+      handTw = gsap.to(p, { x: to.x, y: to.y, duration: ms / 1000, ease: "power2.inOut", onUpdate(){ if(!alive()){ handTw && handTw.kill(); return; } put(p.x, p.y); }, onComplete(){ if(alive()) res(); } }); });
+    /* how it is done, not how far (page 8): the finger comes down at the first place, goes on to the last and fades on its way, again and again. onStep(its height, how strong it is) */
+    C.handHow = (from, to, ms, onStep)=>{ C.handOff(); const p = { k: 0, o: 0 }, s = ms / 1000; put(from.x, from.y); hand.style.opacity = 0; hand.classList.add("show", "drag"); hand.dataset.on = "how";
+      handTw = gsap.timeline({ repeat: -1, repeatDelay: .4, onUpdate(){ if(!alive()){ handTw && handTw.kill(); return; } put(from.x + (to.x - from.x) * p.k, from.y + (to.y - from.y) * p.k); hand.style.opacity = p.o; if(onStep) onStep(tip.y, p.o); } })
+        .fromTo(p, { k: 0, o: 0 }, { o: 1, duration: .3, ease: "none" }).to(p, { k: 1, duration: s, ease: "sine.inOut" }, .5).to(p, { o: 0, duration: s * .4, ease: "sine.in" }, .5 + s * .6); };
+    /* ... up and down from where it is: "this can be changed" */
+    C.handSwing = (from, up, down)=>{ C.handOff(); const p = { y: from.y }, go = ()=>{ if(!alive()){ handTw && handTw.kill(); return; } put(from.x, p.y); }; put(from.x, from.y); hand.classList.add("show", "drag"); hand.dataset.on = "swing";
+      handTw = gsap.timeline({ repeat: -1, repeatDelay: .5, onUpdate: go }).to(p, { y: from.y - up, duration: .6, ease: "sine.inOut" }, .3).to(p, { y: from.y + down, duration: 1.1, ease: "sine.inOut" }).to(p, { y: from.y, duration: .6, ease: "sine.inOut" }); };
     /* the same drag again and again: a nudge ("drag up to here") */
     C.handLoop = (from, to, ms)=>{ C.handOff(); const p = { x: from.x, y: from.y }; put(p.x, p.y); hand.classList.add("show", "drag"); hand.dataset.on = "drag";
       handTw = gsap.to(p, { x: to.x, y: to.y, duration: ms / 1000, ease: "power1.inOut", repeat: -1, repeatDelay: .55, onUpdate(){ if(!alive()){ handTw && handTw.kill(); return; } put(p.x, p.y); } }); };
@@ -4324,16 +4326,18 @@ const L4 = (function(){
     const t = C.el(box, "span", "l4-kt"); C.el(t, "span").textContent = "1"; C.el(t, "span").textContent = what; return { box, star, text: t };
   }
 
-  /* ============ the pictograph: names under a line, stars above them. x, y: the line's left end (Figma: 458 long, a star every 49 px) ============ */
-  const PN = [36, 162.5, 302.5, 419];                                     // the columns' middles from the line's left end
+  /* ============ the pictograph: names under a line, stars above them. x, y: the line's left end. Of its own unless told otherwise (Figma): len: the line's length, at: the
+     columns' middles from its left end, low: the first star's middle above it, step: from star to star, star: a star's size, fs, ny: the names' size and their middle under it ============ */
+  const PN = [36, 162.5, 302.5, 419], EVEN = [57.25, 171.75, 286.25, 400.75];   // EVEN: the line in four equal parts, a name in the middle of each (pages 4, 5)
   function Picto(C, p, o){
+    o = Object.assign({ len: 458, at: PN, low: 32.5, step: 49, star: [47, 43], fs: 40, ny: 44 }, o); const [sw, sh] = o.star;
     const X = 14, Y = 340, el = C.el, box = el(p, "div", "l4-pic", px(o.x - X, o.y - Y, 486, 410)); box.style.transformOrigin = X + "px " + Y + "px";
-    const line = el(box, "i", "l4-base", px(X - 3, Y - 3, 464, 6));
-    const names = o.cols.map((c, i)=>{ const e = el(box, "div", "l4-name", px(X + PN[i] - 80, Y + 18, 160, 52)); el(e, "span").textContent = c; return e; });
-    const stars = o.cols.map(()=> []), sx = i => X + PN[i] - 23.5, sy = j => Y - 54 - 49 * j;
-    const slot = el(box, "span", "l4-slot", px(0, 0, 47, 43)); slot.innerHTML = SLOT;
+    const line = el(box, "i", "l4-base", px(X - 3, Y - 3, o.len + 6, 6));
+    const names = o.cols.map((c, i)=>{ const e = el(box, "div", "l4-name", px(X + o.at[i] - 80, Y + o.ny - 26, 160, 52) + ";font-size:" + o.fs + "px"); el(e, "span").textContent = c; return e; });
+    const stars = o.cols.map(()=> []), sx = i => X + o.at[i] - sw / 2, sy = j => Y - o.low - o.step * j - sh / 2;
+    const slot = el(box, "span", "l4-slot", px(0, 0, sw, sh)); slot.innerHTML = SLOT;
     const P = { box, line, names, stars, el: box,
-      put(i){ const s = C.pic(box, ART + "star.webp", "l4-star", px(sx(i), sy(stars[i].length), 47, 43)); s.dataset.k = "star"; stars[i].push(s); return s; },
+      put(i){ const s = C.pic(box, ART + "star.webp", "l4-star", px(sx(i), sy(stars[i].length), sw, sh)); s.dataset.k = "star"; stars[i].push(s); return s; },
       add(i){ const s = P.put(i); s.classList.add("pop"); setTimeout(()=> s.classList.remove("pop"), 520); return s; },   // (once it is in, it can light up like the others)
       take(i){ const s = stars[i].pop(); if(!s) return; s.classList.add("gone"); setTimeout(()=> s.remove(), 300); },
       clear(i){ stars[i].splice(0).forEach(s =>{ s.classList.add("gone"); setTimeout(()=> s.remove(), 300); }); },
@@ -4349,7 +4353,7 @@ const L4 = (function(){
       seq(i, gap, snds){ stars[i].forEach((s, j)=> C.later(j * gap, ()=>{ C.lit(s); if(snds) snd.count(j); })); },
       off(i){ (i === undefined ? [].concat(...stars) : stars[i]).forEach(s => C.lit(s, false)); },
       /* the next page goes on with it: at rest, so that nothing on it plays again */
-      by(C2){ C = C2; box.classList.remove("pre", "ph", "rel"); names.forEach(e => e.classList.remove("in", "hi", "again")); [].concat(...stars).forEach(e => e.classList.remove("pop", "ph", "rel")); P.slotAt(null); } };
+      by(C2){ C = C2; box.classList.remove("pre", "ph", "rel"); names.forEach(e => e.classList.remove("in", "hi", "again")); [].concat(...stars).forEach(e => e.classList.remove("pop", "rise", "ph", "rel")); P.slotAt(null); } };
     return P;
   }
 
@@ -4361,10 +4365,11 @@ const L4 = (function(){
   }
 
   /* ============ the bar graph: the six graphs of the Figma frames. X, W, top, H: the white field; base: the names' line; u: one number's
-     height (even steps, the nearest to Figma's lines); nd: the numbers' height against their lines; bars, names: where each stands ============ */
+     height (even steps, the nearest to Figma's lines); nd: the numbers' height against their lines; bars, names: where each stands (t3, g3, the birds': the field in
+     four equal parts) ============ */
   const GRAPH = {
-    t3: { X: 742, W: 478, top: 79,  H: 457, base: 536, u: 57, nd: 2,   max: 7, bw: 51, bars: [766, 892, 1031, 1147], names: [790, 916.5, 1056.5, 1173],   ny: 592,   nf: 40, nx: 692, qf: 45, title: [981, 109, 38] },
-    g3: { X: 503, W: 328, top: 151, H: 314, base: 464, u: 39, nd: 5.5, max: 7, bw: 35, bars: [520, 606, 701, 781],   names: [537.5, 623.5, 719, 799],     ny: 500.5, nf: 28, nx: 469, qf: 30, title: [667, 177, 28] },
+    t3: { X: 742, W: 478, top: 79,  H: 457, base: 536, u: 57, nd: 2,   max: 7, bw: 51, bars: [776.25, 895.75, 1015.25, 1134.75], names: [801.75, 921.25, 1040.75, 1160.25], ny: 592,   nf: 40, nx: 692, qf: 45, title: [981, 109, 38] },
+    g3: { X: 503, W: 328, top: 151, H: 314, base: 464, u: 39, nd: 5.5, max: 7, bw: 35, bars: [526.5, 608.5, 690.5, 772.5], names: [544, 626, 708, 790], ny: 500.5, nf: 28, nx: 469, qf: 30, title: [667, 177, 28] },
     g5: { X: 735, W: 426, top: 181, H: 382, base: 562, u: 46, nd: 5.5, max: 8, bw: 43, bars: [755, 855, 956, 1060],  names: [777, 876, 977.5, 1081.5],    ny: 604.5, nf: 28, nx: 695, qf: 30 },
     g6: { X: 735, W: 426, top: 181, H: 382, base: 562, u: 46, nd: 5.5, max: 8, bw: 42, bars: [755, 855, 967, 1060],  names: [775.5, 876, 988.5, 1102.5],  ny: 604.5, nf: 28, nx: 695, qf: 30 },
     p1: { X: 757, W: 426, top: 187, H: 382, base: 568, u: 46, nd: 5.5, max: 8, bw: 42.5, bars: [777, 877, 978, 1082], names: [801, 897.5, 999.5, 1103.5], ny: 610.5, nf: 28, nx: 717, qf: 30 },
@@ -4374,7 +4379,7 @@ const L4 = (function(){
     const box = el(p, "div", "l4-graph" + (thin ? " thin" : ""));
     const glow = el(box, "i", "l4-gglow", px(g.nx - 40, g.top - 14, g.X + g.W - g.nx + 58, g.ny - g.top + 46)), field = el(box, "i", "l4-field", px(g.X, g.top, g.W, g.H));
     const ttl = el(box, "div", "l4-gt", g.title ? px(g.title[0] - 200, g.title[1] - 26, 400, 52) + ";font-size:" + g.title[2] + "px" : "display:none"); ttl.textContent = title || "";
-    const cols = list.map((c, i)=>{ const cc = [].concat(c.bar), e = el(box, "div", "l4-bcol", px(g.bars[i], g.base - H, g.bw, H) + ";--c:" + cc[0] + ";--b:" + (cc[1] ? "linear-gradient(90deg," + cc[0] + " 50%," + cc[1] + " 50%)" : cc[0]));
+    const cols = list.map((c, i)=>{ const e = el(box, "div", "l4-bcol", px(g.bars[i], g.base - H, g.bw, H) + ";--c:" + c.bar);
       e._cells = []; for(let j = 0; j < g.max; j++){ const q = el(e, "div", "l4-cell", "bottom:" + j * g.u + "px;height:" + g.u + "px"); el(q, "i"); q.dataset.k = "cell"; e._cells.push(q); }
       e._bar = el(e, "div", "l4-rect"); e._sweep = el(e._bar, "div", "l4-sweep"); return e; });
     const grid = []; for(let j = 1; j <= g.max; j++) grid.push(el(box, "i", "l4-grid", px(g.X, g.base - j * g.u, g.W, 4)));
@@ -4384,7 +4389,7 @@ const L4 = (function(){
     cols.forEach((e, i)=>{ const x = g.bars[i], l = i ? (g.bars[i - 1] + g.bw + x) / 2 : g.X + 4, r = i < n - 1 ? (x + g.bw + g.bars[i + 1]) / 2 : g.X + g.W + 14;
       e._tip = el(box, "i", "l4-tip", "left:" + (x - 7) + "px;width:" + (g.bw + 14) + "px"); e._dot = el(box, "i", "l4-dot", "left:" + (g.X + 3) + "px;width:" + (x - g.X - 3) + "px");
       e._call = el(box, "div", "l4-call", px(x - 5, g.base - H, g.bw + 10, H)); el(e._call, "i");
-      e._part = el(box, "b", "l4-part", "left:" + (x - 4) + "px;width:" + (g.bw + 8) + "px"); e._gd = el(box, "div", "l4-guide", px(x - 4, 0, g.bw + 8) + ";--c:" + (list[i].gl || [].concat(list[i].bar)[0]));
+      e._part = el(box, "b", "l4-part", "left:" + (x - 4) + "px;width:" + (g.bw + 8) + "px"); e._gd = el(box, "div", "l4-guide", px(x - 4, 0, g.bw + 8) + ";--c:" + (list[i].gl || list[i].bar));
       e._hit = el(box, "div", "l4-hit", px(l, g.base - H - 16, r - l, H + 50)); e._hit.dataset.k = "col" + i; });
     const fill = list.map(()=> 0), val = list.map(()=> 0), Yof = v => g.base - v * g.u;
     /* the whole graph: a very slight pop, held (it may have been moved: P2) */
@@ -4395,17 +4400,19 @@ const L4 = (function(){
       cells: i => cols[i]._cells.slice(0, fill[i]),
       hi(i, on){ cols[i].classList.toggle("hi", on !== false); names[i].classList.toggle("hi", on !== false); },
       /* "here": a soft light goes up the column, all the way, till it is touched - it does not tell how high the bar has to be */
-      call(i, on){ cols[i]._call.classList.toggle("on", on !== false); },
+      call(i, on){ const e = cols[i]._call; e.classList.toggle("on", on !== false); e.classList.remove("how"); e.firstChild.style.cssText = ""; },
+      /* ... the same light as the trail of a finger that is at y, as strong as the finger is (page 8's reminder) */
+      trail(i, y, o){ const e = cols[i]._call, b = e.firstChild; e.classList.add("on", "how"); b.style.transform = "translateY(" + (y - g.base).toFixed(1) + "px)"; b.style.opacity = o; },
       /* v blocks coloured: each new one pops with its chime, one after another in a quick swipe */
-      set(i, v, quiet){ v = Math.max(0, Math.min(g.max, v)); if(v === fill[i]) return false; const up = v > fill[i], from = fill[i]; fill[i] = v;
-        cols[i]._cells.forEach((q, j)=>{ if(j >= v) q.classList.remove("on", "pop"); else if(j >= from) C.later((j - from) * 62, ()=>{ if(fill[i] <= j || q.classList.contains("on")) return; q.classList.add("on"); again(q, "pop"); if(!quiet) S.chime(); }); });
+      set(i, v, quiet, vol){ v = Math.max(0, Math.min(g.max, v)); if(v === fill[i]) return false; const up = v > fill[i], from = fill[i]; fill[i] = v;
+        cols[i]._cells.forEach((q, j)=>{ if(j >= v) q.classList.remove("on", "pop"); else if(j >= from) C.later((j - from) * 62, ()=>{ if(fill[i] <= j || q.classList.contains("on")) return; q.classList.add("on"); again(q, "pop"); if(!quiet) S.chime(vol); }); });
         if(!up && !quiet) S.play("minus"); return true; },
       /* the blocks become one bar */
       merge(i, quiet){ const v = fill[i], c = cols[i]; val[i] = v; c._bar.style.height = v * g.u + "px"; c._tip.style.top = (Yof(v) - 5) + "px"; c._dot.style.top = Yof(v) + "px"; c.classList.add("bar"); G.guide(i, false); G.call(i, false); G.pulseOff(); if(!quiet){ again(c._bar, "mg"); again(c._sweep, "go"); snd.done(); } },
       put(i, v){ fill[i] = v; cols[i]._cells.forEach((q, j)=> q.classList.toggle("on", j < v)); G.merge(i, true); return G; },
       /* "up to here": a dashed outline as high as the bar has to be, its dashes running. For what is shown to the child (T3's and G5's first bar) and,
-         on the child's own bars, for the hand after 12 s of stillness only. over: the bar is too high, the line runs on its colour */
-      guide(i, v, over){ const e = cols[i]._gd; e.classList.toggle("over", !!over); if(v === false){ e.classList.remove("on"); return; } const h = v * g.u, w = g.bw; e.style.top = (Yof(v) - 4) + "px"; e.style.height = (h + 4) + "px";
+         on the child's own bars, for the hand after 12 s of stillness only. over: the bar is too high, the line runs on its colour; .calm: the outline alone, no light in it */
+      guide(i, v, over){ const e = cols[i]._gd; e.classList.remove("calm"); e.classList.toggle("over", !!over); if(v === false){ e.classList.remove("on"); return; } const h = v * g.u, w = g.bw; e.style.top = (Yof(v) - 4) + "px"; e.style.height = (h + 4) + "px";
         e.innerHTML = '<i class="l4-rise"></i><svg width="' + (w + 8) + '" height="' + (h + 4) + '" viewBox="-4 -4 ' + (w + 8) + " " + (h + 4) + '"><path d="M1.5 ' + h + "V11.5Q1.5 1.5 11.5 1.5H" + (w - 11.5) + "Q" + (w - 1.5) + " 1.5 " + (w - 1.5) + " 11.5V" + h + '"/></svg>'; again(e, "on"); },
       /* the dotted line from a bar's top to its number */
       dot(i, on){ const c = cols[i]; if(on === false){ c._dot.classList.remove("on"); C.lit(nums[val[i]], false); return; } c._dot.classList.add("on"); C.later(420, ()=>{ if(c._dot.classList.contains("on")) C.lit(nums[val[i]]); }); },
@@ -4450,7 +4457,7 @@ const L4 = (function(){
 
   /* what a page hands to the next one (C.hand), for that page alone */
   const L = { keep: null, take(id){ const k = L.keep; L.keep = null; return k && k.to === id ? k : {}; } };
-  return Object.assign(L, { page, Photo, Key, Picto, Ctl, Bar, Table, piece, px, bgi, again, flash, S, snd, BIRDS, ORDER, COUNT, FOODS, ATLAS, GRAPH, UI, ART });
+  return Object.assign(L, { page, at, Photo, Key, Picto, Ctl, Bar, Table, piece, px, bgi, again, flash, S, snd, BIRDS, ORDER, COLS, COUNT, SQ, BOARD, EVEN, FOODS, ATLAS, GRAPH, UI, ART });
 })();
 
 /* ---------- T1: the story (PPT slide 3; Figma slide 3's nine frames) ---------- */
@@ -4562,10 +4569,11 @@ SlideModules.L4_STORY = (function(){
 SlideModules.L4_PICTO = (function(){
   const px = L4.px, S = L4.S;
   function mount(host, slide){
-    const keep = L4.take(slide.id), C = L4.page(host, slide, { card: true, from: keep, at: keep.photo ? 60 : null }), { lay, line, wait, later, lit } = C, K = L4.ORDER, N = k => L4.BIRDS[k].hi, I = k => K.indexOf(k);
+    const keep = L4.take(slide.id), C = L4.page(host, slide, { card: true, from: keep, at: keep.photo ? 60 : null }), { lay, line, wait, later, lit } = C, K = L4.COLS, BD = L4.BOARD, N = k => L4.BIRDS[k].hi, I = k => K.indexOf(k);
     ["btn_in", "plus", "opt"].forEach(S.ready);
     const ph = keep.photo || L4.Photo(C, lay); if(keep.photo){ lay.appendChild(ph.box); ph.clear(); } else ph.box.classList.add("pre");
-    const key = L4.Key(C, lay, 907, 76, "पक्षी"), pc = L4.Picto(C, lay, { x: 797, y: 481, cols: K.map(N) }), ctl = L4.Ctl(C, lay, { x: 905, y: 581, w: 239, star: 32, plus: 137 }), plus = ctl.plus;
+    const key = L4.Key(C, lay, BD.key[0], BD.key[1], "पक्षी"), pc = L4.Picto(C, lay, Object.assign({ cols: K.map(N) }, BD)), ctl = L4.Ctl(C, lay, { x: BD.ctl[0], y: BD.ctl[1], w: 239, star: 32, plus: 137 }), plus = ctl.plus;
+    key.box.classList.add("sm");
     const press = ()=> L4.again(plus, "press");
     /* the child adds a star for each bird of a kind: the bird whose turn it is stands out, a counted one steps back */
     const learn = (k, sk)=> new Promise(async res =>{
@@ -4613,11 +4621,12 @@ SlideModules.L4_PICTO = (function(){
 SlideModules.L4_BAR = (function(){
   const S = L4.S;
   function mount(host, slide){
-    const keep = L4.take(slide.id), held = !!keep.picto, C = L4.page(host, slide, { card: true, from: keep, at: held ? 60 : null }), { lay, line, wait, later, lit } = C, K = L4.ORDER, I = k => K.indexOf(k);
+    const keep = L4.take(slide.id), held = !!keep.picto, C = L4.page(host, slide, { card: true, from: keep, at: held ? 60 : null }), { lay, line, wait, later, lit } = C, K = L4.COLS, BD = L4.BOARD, I = k => K.indexOf(k);
     ["chime", "minus", "opt"].forEach(S.ready);
     /* page 2's last picture: its photograph, key and pictograph */
-    const ph = held ? keep.photo : L4.Photo(C, lay), pc = held ? keep.picto : L4.Picto(C, lay, { x: 797, y: 481, cols: K.map(k => L4.BIRDS[k].hi) }).fill(K.map(k => L4.COUNT[k])), key = held ? keep.key : L4.Key(C, lay, 907, 76, "पक्षी");
-    if(held){ pc.by(C); [ph.box, key.box, pc.box].forEach(e => lay.appendChild(e)); ph.box.classList.add("whole"); } else { ph.box.classList.add("pre"); key.box.classList.add("in", "pre"); pc.box.classList.add("line", "names", "pre"); }
+    const ph = held ? keep.photo : L4.Photo(C, lay), pc = held ? keep.picto : L4.Picto(C, lay, Object.assign({ cols: K.map(k => L4.BIRDS[k].hi) }, BD)).fill(K.map(k => L4.COUNT[k])), key = held ? keep.key : L4.Key(C, lay, BD.key[0], BD.key[1], "पक्षी");
+    key.box.classList.add("sm");
+    if(held){ pc.by(C); [ph.box, key.box, pc.box].forEach(e => lay.appendChild(e)); ph.box.classList.add("whole"); } else { ph.box.classList.add("pre"); key.box.classList.add("in", "pre"); pc.box.classList.add("line", "names", "pre"); }   // (key.sm.pre: it only fades in)
     const g = L4.Bar(C, lay, "t3", K.map(k => L4.BIRDS[k]), "पक्षियों की संख्या");
     const learn = (k, sk)=> new Promise(async res =>{
       const i = I(k), need = L4.COUNT[k]; C.setBusy(true); pc.hiOff();
@@ -4633,10 +4642,11 @@ SlideModules.L4_BAR = (function(){
     });
     C.enter(async ()=>{
       const p = I("p");
-      /* 1. the board slides: the photograph goes out at the left, the pictograph comes to its place there (Figma: 652 left, 58 up) */
+      /* 1. the board slides (Figma: 652 px to the left, 58 up), its squared paper with it, so that every star stays in its box: the photograph goes out at the left, the pictograph comes to
+         its place there. 12.5 boxes and one up: the paper's lines are then where the bar graph's are */
       if(!held) await wait(500);
       try{ playSfxFile("sfx_whoosh", .3); }catch(e){}
-      key.box.classList.add("leave"); gsap.to(ph.box, { x: -860, duration: 1.25, ease: "power2.inOut" }); gsap.to(pc.box, { x: -652, y: -58, duration: 1.25, ease: "power2.inOut" }); later(1300, ()=>{ ph.box.remove(); key.box.remove(); });
+      key.box.classList.add("leave"); gsap.to(ph.box, { x: -860, duration: 1.25, ease: "power2.inOut" }); gsap.to([pc.box, C.fr.querySelector(".l4-board")], { x: -12.5 * L4.SQ[0], y: -L4.SQ[1], duration: 1.25, ease: "power2.inOut" }); later(1300, ()=>{ ph.box.remove(); key.box.remove(); });
       await wait(650);
       await line("s1", [["चित्रालेख", ()=> lit(pc.box)], ["आइए", ()=> lit(pc.box, false)], ["स्तम्भ", ()=>{ g.box.classList.add("field"); S.play("opt", .45); }]]);
       g.box.classList.add("field"); await wait(250);
@@ -4647,11 +4657,14 @@ SlideModules.L4_BAR = (function(){
       /* 3. a star there, a block here */
       await line("s3", [["तारा", ()=>{ pc.hi(p); lit(pc.stars[p][0]); }], ["खाना", ()=>{ g.hi(p); g.guide(p, 1); g.pulse(p, 0, 1); }]]);
       await wait(500); C.unlit(); g.pulseOff();
-      /* 4. shown: five pigeons, five blocks */
-      let done; const drag = new Promise(r => done = r);
-      const go = ()=>{ if(go.on) return; go.on = true; C.handDrag(g.spot(p, .05), g.spot(p, 4.75), 2500, t =>{ const v = Math.min(5, Math.max(1, Math.ceil(t * 4.75 + .05))); if(g.set(p, v)) lit(pc.stars[p][v - 1]); }).then(async ()=>{ g.set(p, 5); lit(pc.stars[p][4]); await wait(350); C.handOff(); done(); }); };
-      await line("s4", [["कबूतर", ()=>{ pc.hi(p); g.guide(p, 5); }], ["पाँच", go]]);
-      go(); await drag; await wait(300); pc.off();
+      /* 4. shown: five pigeons, five blocks - first the five stars, then the place of the five blocks */
+      await line("s4", [["कबूतर", ()=>{ pc.hi(p); g.guide(p, 5); }], ["पाँच", ()=> pc.seq(p, 90)], ["पाँच#2", ()=> g.pulse(p, 0, 5)]]);
+      await wait(250); pc.off(); g.pulseOff(); g.cols[p]._gd.classList.add("calm"); await C.handTo(g.spot(p, .1)); await C.handGo(g.spot(p, .42), 180); await wait(180);
+      /* ... and counted (user 2026-12-28): with each number the finger is one block higher, that block is coloured and its star lights up; then five stars, five blocks */
+      const NUM = ["एक", "दो", "तीन", "चार", "पाँच"], cells = ()=> g.cells(p);
+      await line("s4b", NUM.map((w, j)=> [w, ()=>{ g.set(p, j + 1, false, .32); lit(pc.stars[p][j]); }]).concat(NUM.slice(1).map((w, j)=> [w, ()=> C.handGo(g.spot(p, j + 1.42), 260), -.26]),
+        [["पाँच", ()=>{ C.handOff(); pc.off(); }, .85], ["पाँच#2", ()=> pc.seq(p, 80)], ["पाँच#3", ()=> cells().forEach((c, j)=> later(j * 80, ()=> lit(c)))]]));
+      await wait(450); pc.off(); lit(cells(), false); await wait(250);
       /* 5. one bar, up to 5 */
       await line("s5", [["पाँचों", ()=> g.cells(p).forEach((c, j)=> later(j * 100, ()=> lit(c)))], ["मिलकर", ()=>{ g.cells(p).forEach(c => lit(c, false)); g.merge(p); }], ["पट्टी", ()=> g.sweep(p)], ["यह", ()=> lit(g.rect(p))], ["पाँच", ()=> g.dot(p)], ["कबूतरों", ()=> pc.seq(p, 90)]]);
       await wait(600); C.unlit(); pc.off(); g.dot(p, false); g.hi(p, false); await wait(200);
@@ -4667,44 +4680,52 @@ SlideModules.L4_BAR = (function(){
   return { mount };
 })();
 
-/* ---------- G1 - G4, P2, P3: a chart, a question, options or number keys to tap (PPT slides 6 - 9, 16, 17; Figma the same) ---------- */
+/* ---------- G1 - G4, P2, P3: a chart, a question, options to tap: cards, or three numbers (PPT slides 6 - 9, 16, 17; Figma the same) ---------- */
 SlideModules.L4_PICK = (function(){
   const px = L4.px, S = L4.S, ART = L4.ART;
   /* each option: its left, its picture (x, y, w, h; f: turned round) and its word's middle; the bird cards stand at 587, the food cards at 597 */
   const CARD_AT = { t: [113, [91, 576, 190, 127], 293.5], k: [401, [368, 583, 180, 120], 571.5], m: [689, [667, 595, 178, 89, 1], 865.5], p: [977, [965, 595, 142, 95, 1], 1144.5],
                     poha: [107, [113, 624, 116, 58], 273.5], paratha: [395, [401, 624, 116, 58], 565.5], puri: [683, [700, 624, 116, 58], 859.5], idli: [971, [985, 628, 98, 49], 1138.5] };
-  /* the ten keys of the number pad's picture (459 x 208 at 437, 542): each key's part of it */
-  const KX = [17, 104.9, 192.8, 280.5, 368.1], KY = [24.1, 113.8];
+  /* pages 5 and 7: three numbers in place of the number pad (user 2026-12-28), as those of MT03A03_L03_S03's page 12 (style.css, .l4-no): their size, the room between two, the
+     first one's place - the row stands in the middle of the page, as high as the cards - and how they come in, one after another (ms) */
+  const NO = { w: 156, h: 102, gap: 46, y: 589, each: 560, dur: 620 }, NX = j => 666.5 + (j - 1) * (NO.w + NO.gap) - NO.w / 2;
   function mount(host, slide){
     /* on: it goes on from the page before it, on that page's chart and title bar */
-    const keep = L4.take(slide.id), on = !!keep.chart, C = L4.page(host, slide, { from: keep, at: on ? 90 : null }), { d, fr, el, line, wait, later, lit } = C, birds = d.cols === "birds", K = birds ? L4.ORDER : ["poha", "paratha", "puri", "idli"], T = birds ? L4.BIRDS : L4.FOODS;
+    const keep = L4.take(slide.id), on = !!keep.chart, C = L4.page(host, slide, { from: keep, at: on ? 90 : null }), { d, fr, el, line, wait, later, lit } = C, birds = d.cols === "birds", K = birds ? L4.COLS : ["poha", "paratha", "puri", "idli"], T = birds ? L4.BIRDS : L4.FOODS;
     const val = birds ? K.map(k => L4.COUNT[k]) : [4, 5, 3, 2], I = k => K.indexOf(k), pic = d.chart === "picto", kind = birds ? "g3" : "p2";
-    const ch = keep.chart || (pic ? L4.Picto(C, fr, { x: 438, y: 466, cols: K.map(k => T[k].hi) }).fill(val) : L4.Bar(C, fr, kind, K.map(k => T[k]), birds ? "पक्षियों की संख्या" : ""));
+    const ch = keep.chart || (pic ? L4.Picto(C, fr, { x: 438, y: 466, cols: K.map(k => T[k].hi), at: L4.EVEN }).fill(val) : L4.Bar(C, fr, kind, K.map(k => T[k]), birds ? "पक्षियों की संख्या" : ""));
     if(on){ ch.by(C); fr.appendChild(ch.box); (keep.gone || []).forEach(e =>{ e.classList.add("old"); fr.appendChild(e); }); }
     else { if(!pic) val.forEach((v, i)=> ch.put(i, v)); ch.box.classList.add("line", "names", "field", "axes", "ready", "pre"); }
-    const num = d.options === "keys", y0 = birds ? 587 : 597, list = num ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : d.options; if(!num) S.ready("opts");
-    const opts = list.map((o, j)=>{
+    const num = typeof d.options[0] === "number", y0 = birds ? 587 : 597; S.ready(num ? "opt" : "opts");
+    const opts = d.options.map((o, j)=>{
       let b, f;
-      if(num){ const x = KX[j % 5] - 5, y = KY[j / 5 | 0] - 6; b = el(fr, "div", "l4-opt key", px(437 + x, 542 + y, 85, 84) + ";--i:" + j); f = el(el(b, "div", "l4-up"), "i", "l4-kf", L4.bgi(ART + "keypad.webp") + ";background-position:" + -x + "px " + -y + "px"); b.setAttribute("aria-label", o); }
+      if(num){ b = el(fr, "div", "l4-opt no", px(NX(j), NO.y, NO.w, NO.h) + ";--d:" + j * NO.each + "ms"); f = el(el(b, "div", "l4-up"), "div", "l4-no"); el(f, "span").textContent = o; b.setAttribute("aria-label", o); }
       else { const [x, q, tx] = CARD_AT[o]; b = el(fr, "div", "l4-opt", px(x, y0, 244, 111) + ";--i:" + j + ";--c:" + (birds ? T[o].bar : "#D9D9D9")); f = el(el(b, "div", "l4-up"), "div", "l4-face"); el(f, "i", "l4-lip"); el(f, "i", "l4-top");
         const im = C.pic(f, T[o].pic, "l4-oimg" + (q[4] ? " fl" : ""), px(q[0] - x, q[1] - y0, q[2], q[3])); im.alt = ""; el(f, "span", "l4-olab", "left:" + (tx - x) + "px;top:56px").textContent = T[o].hi; b.setAttribute("aria-label", T[o].hi); }
       b.setAttribute("role", "button"); b.dataset.k = String(o); b._right = o === d.answer; b._f = f; return b; });
-    if(num) C.pre.push(ART + "keypad.webp");
+    /* page 4 (card.json: opens "rows"; user 2026-12-28): the title bar waits till the voice has asked to look at the chart, and meanwhile the chart's stars come in, row after row from
+       the line up; then the bar comes in with its question, as the voice asks it */
+    const rows = d.opens === "rows" && pic && !on, row = j => ch.stars.forEach((c, i)=>{ if(c[j]) later(i * 70, ()=>{ c[j].classList.remove("wait"); c[j].classList.add("rise"); }); });
+    if(rows){ fr.classList.add("hold"); ch.stars.forEach(c => c.forEach(e => e.classList.add("wait"))); }
     const right = opts.find(o => o._right), stars = l => [].concat(...l.map(k => ch.stars[I(k)])), bar = (k, up)=>{ ch.hi(I(k), up); lit(ch.rect(I(k)), up); };
     const swp = (t0, step)=> K.map((k, i)=> [t0 + i * step, ()=> pic ? (ch.hi(i), ch.seq(i, 100), later(step * 1000 - 40, ()=>{ ch.hi(i, false); ch.off(i); })) : ch.sweep(i)]);
-    const only = ()=>{ opts.forEach(o =>{ if(!o._right) o.classList.add("off"); }); C.handAt(right, num ? 6 : 64, num ? 14 : 24); };
-    /* each question's own highlights, on the words of its lines */
+    const only = ()=>{ opts.forEach(o =>{ if(!o._right) o.classList.add("off"); }); C.handAt(right, num ? 50 : 64, num ? 32 : 24); };
+    /* page 5 (user 2026-12-28): the two birds that are asked for, each on its word - its name and its stars, a very slight pop, held till the question is out */
+    const soft = (k, up)=>{ ch.hi(I(k), up); if(up !== false) ch.box.classList.add("soft"); lit(stars([k]), up); },
+          two = [["तोते", ()=> soft("t")], ["मोर", ()=> soft("m")], ["सही", ()=>{ soft("t", false); soft("m", false); later(420, ()=> ch.box.classList.remove("soft")); }, -.12]];
+    /* each question's own highlights, on the words of its lines (que: while it is asked; again: when it is said once more) */
     const FX = {
       G1: { cr: [["कोयल", ()=>{ ch.hi(I("k")); lit(stars(["k"])); }]], wa1: [], wa2: swp(.25, .62),
             wa3: [["कोयल", ()=> ch.hi(I("k"))], ["छह", ()=> ch.seq(I("k"), 120, true)], ["ये", only]], after3: only },
-      G2: { cr: [["तीन", ()=>{ ch.hi(I("t")); lit(stars(["t"])); }], ["दो", ()=>{ ch.hi(I("m")); lit(stars(["m"])); }]],
+      G2: { que: [["चित्रालेख", ()=> lit(ch.box)], ["बताइए", ()=> lit(ch.box, false)]].concat(two), again: two,
+            cr: [["तीन", ()=>{ ch.hi(I("t")); lit(stars(["t"])); }], ["दो", ()=>{ ch.hi(I("m")); lit(stars(["m"])); }]],
             wa1: [["तोते", ()=>{ ch.hi(I("t")); lit(stars(["t"])); }], ["मोर", ()=>{ ch.hi(I("m")); lit(stars(["m"])); }]],
             wa2: [["तीन", ()=>{ ch.hi(I("t")); lit(stars(["t"])); }], ["दो", ()=>{ ch.hi(I("m")); lit(stars(["m"])); }]],
             wa3: [["तीन", ()=>{ ch.hi(I("t")); ch.seq(I("t"), 200, true); }], ["दो", ()=>{ ch.hi(I("m")); ch.stars[I("m")].forEach((s, j)=> later(j * 220, ()=>{ lit(s); L4.snd.count(3 + j); })); }]], after3: only },
       G3: { cr: [["मोर", ()=> bar("m")]], wa1: [["ऊँचाई", ()=> K.forEach((k, i)=> later(i * 160, ()=> ch.tip(i)))]], wa2: swp(.1, .57),
             wa3: [["मोर", ()=> bar("m")]], after3: only },
-      /* its bars: all four in a wave on "दण्ड आरेख", then the two that are compared, each on its word, held till the question is out */
-      G4: { que: [["दण्ड", ()=> K.forEach((k, i)=> later(i * 230, ()=>{ bar(k); later(620, ()=> bar(k, false)); }))], ["कबूतरों", ()=> bar("p")], ["मोरों", ()=> bar("m")], ["सही", ()=>{ bar("p", false); bar("m", false); }]],
+      /* its bars: all four in a wave on "स्तम्भ आरेख", then the two that are compared, each on its word, held till the question is out */
+      G4: { que: [["स्तम्भ", ()=> K.forEach((k, i)=> later(i * 230, ()=>{ bar(k); later(620, ()=> bar(k, false)); }))], ["कबूतरों", ()=> bar("p")], ["मोरों", ()=> bar("m")], ["सही", ()=>{ bar("p", false); bar("m", false); }]],
             cr: [["कबूतरों", ()=> bar("p")], ["मोरों", ()=> bar("m")], ["तीन", ()=>{ C.unlit(); ch.part(I("p"), 2, 5, "3"); }]],
             wa1: [["कबूतर", ()=> bar("p")], ["मोर", ()=> bar("m")]],
             wa2: [["पाँच", ()=>{ bar("p"); ch.dot(I("p")); }], ["दो", ()=>{ bar("m"); ch.dot(I("m")); }]],
@@ -4713,10 +4734,10 @@ SlideModules.L4_PICK = (function(){
       P3: { cr: [["इडली", ()=> bar("idli")]], wa1: [["ऊँचाई", ()=> K.forEach((k, i)=> later(i * 160, ()=> ch.tip(i)))]], wa2: swp(.1, .57), wa3: [["इडली", ()=> bar("idli")]], after3: only }
     }[slide.id];
     const calm = ()=>{ C.unlit(); K.forEach((k, i)=>{ ch.hi(i, false); if(!pic){ ch.tip(i, false); ch.dot(i, false); ch.part(i, false); } }); };
-    /* the options come in while the voice says what to do with them: the cards on MT03A01_L03_S11's sound, the keys on MT02A05_L01_S01's */
-    let inAt = 0; const come = ()=>{ if(inAt) return; inAt = performance.now(); fr.classList.add("opts"); num ? L4.snd.keys() : S.play("opts"); };
+    /* the options come in while the voice says what to do with them: the cards on MT03A01_L03_S11's sound, the numbers each with a pop */
+    let inAt = 0; const come = ()=>{ if(inAt) return; inAt = performance.now(); fr.classList.add("opts"); if(num) opts.forEach((o, j)=> later(j * NO.each + 60, ()=> S.play("opt", .5))); else S.play("opts"); };
     /* 12 s of stillness: the question is said once more and the options pulse with it, from its first sound to its end; again after 12 s more */
-    const beat = optPulser(opts, o => o._f), ask = cues => line("que", cues || []);
+    const beat = optPulser(opts, o => o._f), ask = cues => line("que", (cues || []).concat(FX.again || []));
     C.enter(async ()=>{
       if(on){
         /* the page before is over: its options (or its table) and its question go together, the chart stays - or comes to its place (P2: page 11's graph) */
@@ -4724,9 +4745,10 @@ SlideModules.L4_PICK = (function(){
           gsap.to(ch.box, { x: G.X - g.X, y: G.top - g.top, duration: 1, ease: "power2.inOut" }); gsap.to(ch.names, { y: (G.ny - G.base) - (g.ny - g.base), duration: 1, ease: "power2.inOut" }); }
         await C.bye(keep.gone); await wait(moves ? 600 : 160);
       }
-      const all = pic ? "चित्रालेख" : slide.phase === "practice" ? "स्तम्भ" : "दण्ड";
-      await line("que", [[slide.prompt_hi.split(" ")[0], ()=> C.title(slide.prompt_hi)], [birds && !num ? "उस" : "सही", come]].concat(FX.que || [[all, ()=> lit(ch.box)], ["बताइए", ()=> lit(ch.box, false)]]));
-      C.unlit(); come(); await wait(Math.max(60, inAt + (num ? 1560 : 900) - performance.now()));
+      const all = pic ? "चित्रालेख" : "स्तम्भ", first = slide.prompt_hi.split(" ")[0], id = slide.audio.que, n = Math.max(...val), t0 = L4.at(id, all) || 0, t1 = L4.at(id, first) || 2;
+      const look = rows ? Array.from({ length: n }, (_, j)=> [t0 + .1 + j * (t1 - t0 - .95) / (n - 1), ()=> row(j)]) : FX.que || [[all, ()=> lit(ch.box)], ["बताइए", ()=> lit(ch.box, false)]];
+      await line("que", [[first, ()=>{ fr.classList.remove("hold"); C.title(slide.prompt_hi); }, rows ? -.16 : 0], [birds && !num ? "उस" : "सही", come]].concat(look));
+      C.unlit(); come(); await wait(Math.max(60, inAt + (num ? 2 * NO.each + NO.dur : 900) - performance.now()));
       C.replay = ()=> ask(); C.onIdle = ()=> ask([[IDLE_PULSE_AT, ()=> beat(true)]]).then(()=>{ beat(false); C.idleOver(); }); C.open = true; C.setBusy(false); fr.classList.add("tapping");
     });
     fr.addEventListener("click", async e =>{
@@ -4745,14 +4767,15 @@ SlideModules.L4_PICK = (function(){
 /* ---------- G5, G6, P1: a table -> its bar graph, column by column, + ✓ (PPT slides 10, 11, 14, 15; Figma the same) ---------- */
 SlideModules.L4_BUILD = (function(){
   const A = L4.ART, S = L4.S;
-  /* a row: name, number, picture and its place in the table's box, the name's middle and size there; its bar */
+  /* a row: name, number, picture and its place in the table's box, the name's middle and size there; its bar - one colour (user 2026-12-28), a shirt's of its picture; the four of
+     page 8 are told apart by colour-blind eyes too */
   const ROWS = {
     laddu:   { hi: "लड्डू",  v: 7, pic: A + "sw_laddu.webp",  at: [15, 66, 50, 47],  lab: [130.5, 91.5, 28], bar: "#FCCB33" },
     barfi:   { hi: "बर्फी",   v: 6, pic: A + "sw_barfi.webp",  at: [2, 137, 77, 51],  lab: [130.5, 163, 28],  bar: "#FDCE7C", gl: "#CE8A2A" },
     jalebi:  { hi: "जलेबी",  v: 4, pic: A + "sw_jalebi.webp", at: [8, 204, 69, 46],  lab: [130.5, 230.5, 28], bar: "#FC7C04" },
     gulab:   { hi: "गुलाब जामुन", v: 5, pic: A + "sw_gulab.webp", at: [10, 269, 58, 58], lab: [134.5, 298, 26], bar: "#B02A00", fs: 26 },
-    kabaddi: { hi: "कबड्डी",  v: 6, pic: A + "pl_kabaddi.webp", at: [9, 59, 95, 63],   lab: [154.5, 91.5, 28], bar: ["#3874C3", "#E3423D"] },
-    khokho:  { hi: "खो-खो",  v: 3, pic: A + "pl_khokho.webp",  at: [5, 127, 97, 65],  lab: [154.5, 163, 26],  bar: ["#127404", "#9218CD"] },
+    kabaddi: { hi: "कबड्डी",  v: 6, pic: A + "pl_kabaddi.webp", at: [9, 59, 95, 63],   lab: [154.5, 91.5, 28], bar: "#D6274F" },
+    khokho:  { hi: "खो-खो",  v: 3, pic: A + "pl_khokho.webp",  at: [5, 127, 97, 65],  lab: [154.5, 163, 26],  bar: "#127404" },
     cricket: { hi: "क्रिकेट",  v: 7, pic: A + "pl_cricket.webp", at: [33, 198, 42, 63], lab: [152.5, 230.5, 28], bar: "#0473E8" },
     tennis:  { hi: "टेनिस",   v: 4, pic: A + "pl_tennis.webp",  at: [33, 265, 43, 65], lab: [150.5, 298, 26],  bar: "#FB6C05" },
     poha:    { v: 4, at: [10, 68, 94, 47],  lab: [150.5, 91.5, 28] },
@@ -4762,7 +4785,7 @@ SlideModules.L4_BUILD = (function(){
   ["poha", "paratha", "puri", "idli"].forEach(k => Object.assign(ROWS[k], L4.FOODS[k]));
   const WORD = { 2: "दो", 3: "तीन", 4: "चार", 5: "पाँच", 6: "छह" };
   function mount(host, slide){
-    /* P1 goes on from page 10: on its title bar and its canteen. old: G5's highlights, kept as they were (card.json: marks) */
+    /* P1 goes on from page 10: on its title bar and its canteen. old: G5's highlights, frames and fills in place of the slight pop (card.json: marks) */
     const keep = L4.take(slide.id), C = L4.page(host, slide, { from: keep }), { d, fr, line, wait, later, lit } = C, B = d.bars, R = k => ROWS[k], old = d.marks === "box"; ["chime", "minus", "tick_in"].concat(d.demo ? "tick_tap" : []).forEach(S.ready);
     const T = L4.Table(C, fr, d.table_at[0], d.table_at[1], d.head, d.rows.map(R)), row = i => d.rows.indexOf(B[i]);
     const g = L4.Bar(C, fr, d.graph, B.map(R)); g.box.classList.add("field", "axes", "ready", "names", "pre"); T.box.classList.add("pre");
@@ -4775,7 +4798,7 @@ SlideModules.L4_BUILD = (function(){
     const num = i =>{ lit(T.num(row(i))); later(650, ()=> lit(g.nums[need(i)])); };
     /* one column, the child's: colour, then ✓, till it is right. How high it has to be is not shown: neither by an outline nor by ✓ calling when it is reached */
     const learn = (i, q)=> new Promise(async res =>{
-      const n = need(i), K = k => has(k + "_" + q) ? k + "_" + q : k, r = row(i), name = R(B[i]).hi, word = d.say[q - 1]; let tries = 0;
+      const n = need(i), K = k => has(k + "_" + q) ? k + "_" + q : k, r = row(i), name = R(B[i]).hi, word = d.say[q - 1]; let tries = 0, seen = 0;
       C.setBusy(true); chk.classList.remove("in"); ready(false); under(i);
       /* the words: the table; (G6) the sweets in it, one after another; the one that is asked for, in the table and under the graph; its column */
       const cues = [[word, ()=>{ if(!old){ lit(T.box, false); T.say(r); } g.hi(i); chk.classList.add("in"); }]];
@@ -4788,6 +4811,12 @@ SlideModules.L4_BUILD = (function(){
       /* 12 s of stillness: the outline of the right height and the hand that swipes up to it; a touch takes both away. A bar that is coloured but not checked yet: ✓ calls */
       C.onIdle = ()=>{ const v = g.fill[i]; if(v === n || (v && !tries)) return C.pulseIdle([chk]); C.idleHand = true; g.guide(i, n, v > n); swipe(); };
       C.offIdle = ()=> g.guide(i, false);
+      /* page 8 (card.json: nudge "how"; user 2026-12-28): the 12 s reminder shows how it is done and never how high the bar has to be. Nothing coloured yet: a light and the finger go up the
+         whole column together, fading on their way. A bar that was changed since the last ✓: ✓ calls, right or not. One that was found wrong: the finger goes up and down at its top.
+         (After the third wrong answer the hint's own hand is there.) */
+      if(d.nudge === "how"){ C.onIdle = ()=>{ const v = g.fill[i], u = g.g.u; if(v && v !== seen) return C.pulseIdle([chk]); if(tries >= 3) return; C.idleHand = true;
+          if(!v) C.handHow(g.spot(i, .4), g.spot(i, g.max - .2), 1700, (y, o)=> g.trail(i, y, o)); else C.handSwing(g.spot(i, v - .2), Math.min(1.4, g.max - v) * u, Math.min(1.4, v - .3) * u); };
+        C.offIdle = ()=> g.call(i, false); }
       const live = ()=>{ g.learn(i, { change: v => ready(v > 0), start: ()=>{ g.call(i, false); if(tries >= 3) C.handOff(); }, done: ()=>{ if(tries >= 3) hand(); } }); ready(g.fill[i] > 0); C.open = true; C.setBusy(false); };
       live();
       /* (✓ under the child's finger makes no sound of its own: what is heard is right or wrong) */
@@ -4796,7 +4825,7 @@ SlideModules.L4_BUILD = (function(){
           if(!last || d.done_line){ C.right(true); await wait(350); g.merge(i); mark(r); if(!old) lit(T.num(r)); await wait(1000); }
           else { C.right(); g.merge(i); mark(r); lit(g.rect(i)); await wait(900); await line("cr", old ? [["बच्चों", ()=> lit(T.num(r))]] : [[WORD[n], ()=> lit(T.num(r))], [name, ()=>{ T.say(r, false); later(30, ()=> T.say(r)); }]]); await wait(500); }
           C.bird("talk"); C.unlit(); T.hiOff(); g.hi(i, false); return res(); }
-        tries++; if(C.wrongs < 3 || tries < 3) C.wrongs = tries - 1; const w = C.wrong(name + " " + g.fill[i]); C.wiggle(g.cells(i)); await wait(750);
+        tries++; seen = g.fill[i]; if(C.wrongs < 3 || tries < 3) C.wrongs = tries - 1; const w = C.wrong(name + " " + g.fill[i]); C.wiggle(g.cells(i)); await wait(750);
         const FX = old ? { 1: [["तालिका", ()=> T.hi(r)]], 2: [[WORD[n], ()=> num(i)]], 3: [[WORD[n], ()=> lit(T.num(r))]] }
           : { 1: [["तालिका", ()=> lit(T.box)], ["कितने", ()=> lit(T.box, false)], [name, ()=> T.say(r)]], 2: [[WORD[n], ()=> num(i)], [name, ()=> T.say(r)]], 3: [[WORD[n], ()=>{ T.say(r); lit(T.num(r)); }], ["नीचे", ()=> g.call(i)]] };
         await line(K("wa" + w), FX[w]); if(d.lit_row) T.say(r);
@@ -6214,16 +6243,16 @@ const ASSET_SIZES = {
  "assets/Audio/vo_g2_wa1.mp3": 39500,
  "assets/Audio/vo_g2_wa2.mp3": 53900,
  "assets/Audio/vo_g2_wa3.mp3": 51308,
- "assets/Audio/vo_g3_cr.mp3": 82412,
- "assets/Audio/vo_g3_que.mp3": 76076,
- "assets/Audio/vo_g3_wa1.mp3": 40940,
- "assets/Audio/vo_g3_wa2.mp3": 30860,
- "assets/Audio/vo_g3_wa3.mp3": 61964,
- "assets/Audio/vo_g4_cr.mp3": 63980,
- "assets/Audio/vo_g4_que.mp3": 98540,
- "assets/Audio/vo_g4_wa1.mp3": 43244,
- "assets/Audio/vo_g4_wa2.mp3": 59948,
- "assets/Audio/vo_g4_wa3.mp3": 86732,
+ "assets/Audio/vo_g3_cr.mp3": 76652,
+ "assets/Audio/vo_g3_que.mp3": 81836,
+ "assets/Audio/vo_g3_wa1.mp3": 44972,
+ "assets/Audio/vo_g3_wa2.mp3": 31724,
+ "assets/Audio/vo_g3_wa3.mp3": 67148,
+ "assets/Audio/vo_g4_cr.mp3": 66572,
+ "assets/Audio/vo_g4_que.mp3": 96236,
+ "assets/Audio/vo_g4_wa1.mp3": 46412,
+ "assets/Audio/vo_g4_wa2.mp3": 64844,
+ "assets/Audio/vo_g4_wa3.mp3": 86444,
  "assets/Audio/vo_g5_cr.mp3": 45260,
  "assets/Audio/vo_g5_demo.mp3": 51884,
  "assets/Audio/vo_g5_intro.mp3": 88748,
@@ -6299,7 +6328,7 @@ const ASSET_SIZES = {
  "assets/Audio/vo_t1_s5.mp3": 49004,
  "assets/Audio/vo_t1_s6.mp3": 44684,
  "assets/Audio/vo_t2_s1.mp3": 109196,
- "assets/Audio/vo_t2_s2.mp3": 109484,
+ "assets/Audio/vo_t2_s2.mp3": 104876,
  "assets/Audio/vo_t2_s3.mp3": 70892,
  "assets/Audio/vo_t2_s4.mp3": 113804,
  "assets/Audio/vo_t2_s5.mp3": 47852,
@@ -6310,6 +6339,7 @@ const ASSET_SIZES = {
  "assets/Audio/vo_t3_s2.mp3": 97964,
  "assets/Audio/vo_t3_s3.mp3": 77228,
  "assets/Audio/vo_t3_s4.mp3": 58796,
+ "assets/Audio/vo_t3_s4b.mp3": 97964,
  "assets/Audio/vo_t3_s5.mp3": 85004,
  "assets/Audio/vo_t3_s6.mp3": 42380,
  "assets/Audio/vo_t3_s7.mp3": 43820,
@@ -6338,7 +6368,7 @@ const ASSET_SIZES = {
  "assets/l4/bf_scene.webp": 169228,
  "assets/l4/bg_canteen.webp": 9638,
  "assets/l4/bg_ground.webp": 15238,
- "assets/l4/bg_track.webp": 24896,
+ "assets/l4/bg_track_light.webp": 27034,
  "assets/l4/bg_yard.webp": 18034,
  "assets/l4/boy_shadow.svg": 695,
  "assets/l4/btn_minus.webp": 7982,
@@ -6365,7 +6395,6 @@ const ASSET_SIZES = {
  "assets/l4/fd_paratha.webp": 16970,
  "assets/l4/fd_poha.webp": 21652,
  "assets/l4/fd_puri.webp": 18166,
- "assets/l4/keypad.webp": 109750,
  "assets/l4/paper_grid.svg": 12629,
  "assets/l4/pic_kabootar.webp": 12308,
  "assets/l4/pic_koyal.webp": 11984,

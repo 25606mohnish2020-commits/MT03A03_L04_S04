@@ -1,12 +1,12 @@
 # Audio recording list: MT03A03_L04_S04, चित्रालेख और स्तम्भ आरेख
 
-**All 112 lines are recorded and in the lesson** (105 from the recordings of 23 December 2026, and P4's seven, given on 24 December 2026). The highlights are timed to these recordings.
+**All 113 lines are recorded and in the lesson**: 94 from the recordings of 23 December 2026, P4's seven, given on 24 December, and twelve given on 28 December (vo_t2_s2, the new vo_t3_s4b, and the five lines each of G3 and G4). The highlights are timed to these recordings.
 
 - The clips in `assets/Audio/` are made from the WAV files in `voiceovers/` and, for P4, in `Game Vos/`: silence at the ends was trimmed, all clips were set to the same loudness, and they were saved as mp3. The lesson does not use these two folders, so leave them out of the upload.
 - To replace a line, save the new recording in `assets/Audio/` under the same file name (mp3), then run `python3 tools/sync.py`. Highlights are tied to words and stretch with the clip. If its pauses or pace differ from the old recording, check that line on its page.
 - The text is the PPT's, word for word. In P1, the PPT gives hint lines for पोहा and asks for the same structure for पराठा, पूरी and इडली, so those nine lines were written from its pattern.
-- In the counting lines (vo_t2_s4 and vo_g7_wa3_1 to vo_g7_wa3_4), a star or a child lights up on each number. If you record them again, say the numbers slowly, about one a second.
-- The script sheet is `MT03A03_L04_S04_VO_Manifest.xlsx`: column A is the Audio ID (the file name), column B is the line. It lists all 112 lines in playing order.
+- In the counting lines (vo_t2_s4, vo_t3_s4b and vo_g7_wa3_1 to vo_g7_wa3_4), a star, a box of the bar or a child lights up on each number. If you record them again, say the numbers slowly, about one a second.
+- The script sheet is `MT03A03_L04_S04_VO_Manifest.xlsx`: column A is the Audio ID (the file name), column B is the line. It lists all 113 lines in playing order.
 
 ## Listen to these before release
 
@@ -18,6 +18,8 @@ A speech-recognition check heard a word differently in these four lines. The rec
 | vo_g1_wa1.mp3 | पक्षियों | बक्षियों |
 | vo_g1_wa3.mp3 | तारे | पारे |
 | vo_g5_demo.mp3 | तीन | पीन |
+
+The twelve recordings of 28 December were heard as written. One of them, vo_g4_wa1.mp3, says "दण्डों", where all the other lines now say स्तम्भ. Record it again if the word should be the same everywhere.
 
 ## Cover
 
@@ -40,7 +42,7 @@ A speech-recognition check heard a word differently in these four lines. The rec
 | File | When | Line | Length |
 |---|---|---|---|
 | vo_t2_s1.mp3 | step 1 | आइए, पक्षियों का एक चित्रालेख बनाते हैं। हम हर पक्षी के लिए एक तारा बनाएँगे। यानी, एक तारा एक पक्षी को दिखाएगा। | 9.0 s |
-| vo_t2_s2.mp3 | step 2 | सबसे पहले एक सीधी रेखा खींचते हैं और उसके नीचे पक्षियों के नाम लिखते हैं; तोता, कोयल, कबूतर और मोर। | 9.0 s |
+| vo_t2_s2.mp3 | step 2 | सबसे पहले एक सीधी रेखा खींचते हैं और उसके नीचे पक्षियों के नाम लिखते हैं; कबूतर, तोता, कोयल और मोर। | 8.7 s |
 | vo_t2_s3.mp3 | step 3 | पहले कबूतर गिनते हैं। हर कबूतर के लिए उसके नाम के ऊपर एक तारा बनाते हैं। | 5.8 s |
 | vo_t2_s4.mp3 | step 4 | एक, दो, तीन, चार, पाँच। पाँच कबूतरों के लिए पाँच तारे। | 9.4 s |
 | vo_t2_s5.mp3 | step 5 | इसी तरह अब आप हर तोते के लिए एक तारा बनाइए। | 3.9 s |
@@ -56,6 +58,7 @@ A speech-recognition check heard a word differently in these four lines. The rec
 | vo_t3_s2.mp3 | step 2 | सबसे पहले दो रेखाएँ खींचते हैं। आड़ी रेखा के नीचे पक्षियों के नाम लिखते हैं और खड़ी रेखा के साथ संख्याएँ लिखते हैं। | 8.1 s |
 | vo_t3_s3.mp3 | step 3 | चित्रालेख में हर पक्षी के लिए एक तारा था। अब हर पक्षी के लिए एक खाना रंगेंगे। | 6.3 s |
 | vo_t3_s4.mp3 | step 4 | पहले कबूतर देखते हैं। पाँच कबूतरों के लिए पाँच खाने रंगते हैं। | 4.8 s |
+| vo_t3_s4b.mp3 | step 4, the count | एक, दो, तीन, चार, पाँच। पाँच कबूतरों के लिए पाँच खाने। | 8.1 s |
 | vo_t3_s5.mp3 | step 5 | ये पाँचों खाने मिलकर एक स्तम्भ या एक पट्टी बनाते हैं। यह स्तम्भ पाँच कबूतरों को दर्शाता है। | 7.0 s |
 | vo_t3_s6.mp3 | step 6 | इसी तरह अब आप तोते के लिए स्तम्भ बनाइए। | 3.4 s |
 | vo_t3_s7.mp3 | step 7 | शाबाश! अब कोयल के लिए स्तम्भ बनाइए। | 3.5 s |
@@ -86,20 +89,20 @@ A speech-recognition check heard a word differently in these four lines. The rec
 
 | File | When | Line | Length |
 |---|---|---|---|
-| vo_g3_que.mp3 | question | दण्ड आरेख देखिए और बताइए, किस पक्षी की संख्या सबसे कम है? उस पक्षी पर टैप कीजिए। | 6.2 s |
-| vo_g3_cr.mp3 | right answer | बहुत बढ़िया! मोर का दण्ड सबसे छोटा है। यानी, मोर की संख्या सबसे कम है। | 6.8 s |
-| vo_g3_wa1.mp3 | 1st wrong | सभी पक्षियों के दण्डों की ऊँचाई ध्यान से देखिए। | 3.3 s |
-| vo_g3_wa2.mp3 | 2nd wrong | किस पक्षी का दण्ड सबसे छोटा है? | 2.5 s |
-| vo_g3_wa3.mp3 | 3rd wrong | मोर का दण्ड सबसे छोटा है। इसलिए मोर की संख्या सबसे कम है। | 5.1 s |
+| vo_g3_que.mp3 | question | स्तम्भ आरेख देखिए और बताइए, किस पक्षी की संख्या सबसे कम है? उस पक्षी पर टैप कीजिए। | 6.7 s |
+| vo_g3_cr.mp3 | right answer | बहुत बढ़िया! मोर का स्तम्भ सबसे छोटा है। यानी, मोर की संख्या सबसे कम है। | 6.3 s |
+| vo_g3_wa1.mp3 | 1st wrong | सभी पक्षियों के स्तम्भों की ऊँचाई ध्यान से देखिए। | 3.6 s |
+| vo_g3_wa2.mp3 | 2nd wrong | किस पक्षी का स्तम्भ सबसे छोटा है? | 2.6 s |
+| vo_g3_wa3.mp3 | 3rd wrong | मोर का स्तम्भ सबसे छोटा है। इसलिए मोर की संख्या सबसे कम है। | 5.5 s |
 
 ## G4: कबूतरों की संख्या मोरों की संख्या से कितनी ज़्यादा है?
 
 | File | When | Line | Length |
 |---|---|---|---|
-| vo_g4_que.mp3 | question | दण्ड आरेख देखिए और बताइए, कबूतरों की संख्या मोरों की संख्या से कितनी ज़्यादा है? सही संख्या पर टैप कीजिए। | 8.1 s |
-| vo_g4_cr.mp3 | right answer | बहुत बढ़िया! कबूतरों की संख्या मोरों की संख्या से तीन ज़्यादा है। | 5.2 s |
-| vo_g4_wa1.mp3 | 1st wrong | कबूतर और मोर के दण्डों की ऊँचाई ध्यान से देखिए। | 3.5 s |
-| vo_g4_wa2.mp3 | 2nd wrong | पाँच कबूतर हैं और दो मोर हैं। दोनों की संख्या में कितना अंतर है? | 4.9 s |
+| vo_g4_que.mp3 | question | स्तम्भ आरेख देखिए और बताइए, कबूतरों की संख्या मोरों की संख्या से कितनी ज़्यादा है? सही संख्या पर टैप कीजिए। | 7.9 s |
+| vo_g4_cr.mp3 | right answer | बहुत बढ़िया! कबूतरों की संख्या मोरों की संख्या से तीन ज़्यादा है। | 5.5 s |
+| vo_g4_wa1.mp3 | 1st wrong | कबूतर और मोर के दण्डों की ऊँचाई ध्यान से देखिए। | 3.8 s |
+| vo_g4_wa2.mp3 | 2nd wrong | पाँच कबूतर हैं और दो मोर हैं। दोनों की संख्या में कितना अंतर है? | 5.3 s |
 | vo_g4_wa3.mp3 | 3rd wrong | पाँच में से दो घटाने पर तीन बचते हैं। यानी, कबूतरों की संख्या मोरों की संख्या से तीन ज़्यादा है। | 7.1 s |
 
 ## G5: तालिका पढ़िए और स्तम्भ आरेख पूरा कीजिए।
