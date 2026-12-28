@@ -4106,7 +4106,6 @@ body.vo-busy .l4-btn{pointer-events:none;}
 .l4-guide.calm .l4-rise{display:none;}
 .l4-guide svg{position:absolute;left:0;top:0;overflow:visible;}
 .l4-guide path{fill:none;stroke:var(--c);stroke-width:3.6px;stroke-dasharray:10 7;stroke-linecap:round;animation:l4Dash .9s linear infinite,l4Deep 1.4s ease-in-out infinite;}
-.l4-guide.over path{stroke:#002F76;}   /* (a bar too high: "only up to here", on its colour) */
 @keyframes l4Dash{to{stroke-dashoffset:-34;}}
 @keyframes l4Deep{0%,100%{filter:brightness(1);stroke-width:3.6px;}50%{filter:brightness(.86) saturate(1.4);stroke-width:5px;}}
 .l4-rise{position:absolute;left:6px;right:6px;bottom:0;height:70px;background:linear-gradient(0deg,rgba(255,196,46,0),rgba(255,196,46,.42),rgba(255,196,46,0));animation:l4Rise 1.7s ease-in-out infinite;}

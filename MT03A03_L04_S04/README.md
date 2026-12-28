@@ -40,10 +40,16 @@ In the charts of T2 to G4 कबूतर stands first, then तोता, क�
 
 Every question has three wrong-answer hints and a prompt after 12 seconds of no activity. On G1 to G4, P2, P3 and P4 the question is said again and the options pulse with it, from its first sound to its last.
 
-On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swiping up or by tapping block by block, and each block plays the chime. Every bar has one colour. The height needed is not shown. On T3, which has no जाँचें button, the bar stops by itself at the right number. After 12 seconds of no activity:
+On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swiping up or by tapping block by block, and each block plays the chime. Every bar has one colour. The height needed is not shown. On T3, which has no जाँचें button, the bar stops by itself at the right number.
 
-- **T3, G6 and P1:** a dashed outline shows the height, with a hand swiping up to it. A touch takes both away.
-- **G5:** the prompt shows how to colour, never how high. On an empty column a hand swipes up all the way and fades. If the bar has changed since the last check, the जाँचें button pulses, whether the bar is right or not. If a bar was marked wrong and left as it is, the hand moves up and down at its top. This is `"nudge": "how"` in G5's data in `card.json`; the same entry works for G6 and P1.
+After 12 seconds of no activity the prompt shows how to colour, never how high:
+
+- **Nothing coloured yet:** a hand swipes up the whole column and fades. It is the same for every number.
+- **T3, partly coloured:** the hand starts from the last coloured block.
+- **G5, G6 and P1, bar changed since the last check:** the जाँचें button pulses, whether the bar is right or not.
+- **G5, G6 and P1, bar marked wrong and left as it is:** the hand moves up and down at its top.
+
+A touch ends it. The code is `how` in the class `Bar` in `app.js`. The right height is shown in two other places only: as a dashed outline in the demonstrations (कबूतर on T3, खो-खो on G5), and by the hand after the third wrong answer on G5, G6 and P1.
 
 **Highlights** (review of 24-Dec-2026): what the voice speaks of pops slightly and stays up until its part is over. Names turn orange, birds and plates get a white rim, and nothing gets a box, ring, number or tick. G5 has frames and fills instead (`"marks": "box"` in `card.json`), in a violet that stands out from its four bars, and a cream ground in place of Figma's orange clay. The violet is `--hl`, `--hs` and `--hg` in the rule `.hi-box` in `style.css`; the ground is `assets/l4/bg_track_light.webp`.
 
@@ -80,6 +86,7 @@ On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swi
 - The title page's pictures are `assets/l4/cover_*`. `cover_board.webp` is Figma's easel with its ten stars lifted off, `cover_stars.webp` holds those stars in the order they come. The block each star leaves, its place in the table and all the timings are at the top of the block "THE TITLE PAGE" in `app.js` (`ROWS`, `T`). So are the places of the boy, the easel and the room (`PICS`), in px of the white frame as in Figma. If you move the boy or the easel there, the stars' flight and the blink move along; each shadow has its own entry (`sh-boy`, `sh-board`). The chime is `assets/sfx/l4_title_star.ogg`.
 - The boy's blink is `assets/l4/cover_lids.webp`, a strip of 25 lid positions made for this picture of him, and `l4tBlink` in `style.css`. The first blink comes 3 seconds after the page shows (`3s`), the next ones every 10 seconds (`10s`). The steps in `l4tBlink` are parts of those 10 seconds: with another interval, change them in proportion, or the blink itself gets faster or slower.
 - The जाँचें button is `assets/l4/btn_check.webp`, Figma's own picture. Its size and shadow are in the rule `.l4-btn.check` in `style.css`, its places in `L4_BUILD` and `L4_SCENE` in `app.js`. `FINGER` in `app.js` is where the hint hand points on it: at its right end, so that the word stays readable.
+- `_backup_2026-12-28_before_bar_nudge/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the 12-second prompt on T3, G6 and P1 stopped showing the right height. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-28_before_check_button/` holds the pages, `app.js`, `style.css`, `card.json`, this file and the tick button's picture from before the जाँचें button. To go back, copy them over the current ones and run `python3 tools/sync.py`. The older versions below use the tick too: for them, also copy `btn_tick.webp` from `_art_src/replaced_2026-12-28/l4/` into `assets/l4/`.
 - `_backup_2026-12-28_before_page_changes/` holds the pages, `app.js`, `style.css`, `card.json`, the lists, the eleven replaced recordings and two pictures from before the changes to pages 2 to 8 (T2 to G5). To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-28_before_blink/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the boy and the easel moved and the blink came in. To go back, copy them over the current ones and run `python3 tools/sync.py`.

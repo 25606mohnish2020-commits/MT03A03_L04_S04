@@ -4240,7 +4240,7 @@ const L4 = (function(){
     /* from where it is, on to the next place, its finger down */
     C.handGo = (to, ms)=> new Promise(res =>{ if(handTw) handTw.kill(); hand.classList.remove("still", "one"); hand.classList.add("show", "drag"); hand.dataset.on = "drag"; const p = { x: tip.x, y: tip.y };
       handTw = gsap.to(p, { x: to.x, y: to.y, duration: ms / 1000, ease: "power2.inOut", onUpdate(){ if(!alive()){ handTw && handTw.kill(); return; } put(p.x, p.y); }, onComplete(){ if(alive()) res(); } }); });
-    /* how it is done, not how far (page 8): the finger comes down at the first place, goes on to the last and fades on its way, again and again. onStep(its height, how strong it is) */
+    /* how it is done, not how far: the finger comes down at the first place, goes on to the last and fades on its way, again and again. onStep(its height, how strong it is) */
     C.handHow = (from, to, ms, onStep)=>{ C.handOff(); const p = { k: 0, o: 0 }, s = ms / 1000; put(from.x, from.y); hand.style.opacity = 0; hand.classList.add("show", "drag"); hand.dataset.on = "how";
       handTw = gsap.timeline({ repeat: -1, repeatDelay: .4, onUpdate(){ if(!alive()){ handTw && handTw.kill(); return; } put(from.x + (to.x - from.x) * p.k, from.y + (to.y - from.y) * p.k); hand.style.opacity = p.o; if(onStep) onStep(tip.y, p.o); } })
         .fromTo(p, { k: 0, o: 0 }, { o: 1, duration: .3, ease: "none" }).to(p, { k: 1, duration: s, ease: "sine.inOut" }, .5).to(p, { o: 0, duration: s * .4, ease: "sine.in" }, .5 + s * .6); };
@@ -4403,9 +4403,15 @@ const L4 = (function(){
       cells: i => cols[i]._cells.slice(0, fill[i]),
       hi(i, on){ cols[i].classList.toggle("hi", on !== false); names[i].classList.toggle("hi", on !== false); },
       /* "here": a soft light goes up the column, all the way, till it is touched - it does not tell how high the bar has to be */
-      call(i, on){ const e = cols[i]._call; e.classList.toggle("on", on !== false); e.classList.remove("how"); e.firstChild.style.cssText = ""; },
-      /* ... the same light as the trail of a finger that is at y, as strong as the finger is (page 8's reminder) */
+      call(i, on){ const e = cols[i]._call; e.classList.toggle("on", on !== false); e.classList.remove("how"); e.style.clipPath = ""; e.firstChild.style.cssText = ""; },
+      /* ... the same light as the trail of a finger that is at y, as strong as the finger is */
       trail(i, y, o){ const e = cols[i]._call, b = e.firstChild; e.classList.add("on", "how"); b.style.transform = "translateY(" + (y - g.base).toFixed(1) + "px)"; b.style.opacity = o; },
+      /* the 12 s reminder on a bar the child makes (T3, G5, G6, P1; user 2026-12-28): how it is done, never how high the bar has to be. The finger goes up the column, from what is coloured already
+         to the column's end whatever the number, the light as its trail, both fading on their way. wrong: the bar was found wrong - the finger goes up and down at its top. A touch ends it;
+         the soft light is there again if it was there before */
+      how(i, wrong){ const v = fill[i], on = cols[i]._call.classList.contains("on"), a = v ? v + .15 : .4, b = g.max - .2; C.idleHand = true; C.offIdle = ()=>{ C.offIdle = null; G.call(i, on); };
+        if(wrong) return C.handSwing(G.spot(i, v - .2), Math.min(1.4, g.max - v) * g.u, Math.min(1.4, v - .3) * g.u);
+        if(v) cols[i]._call.style.clipPath = "inset(0 0 " + v * g.u + "px)"; C.handHow(G.spot(i, a), G.spot(i, b), Math.max(900, 1700 * (b - a) / (g.max - .6)), (y, o)=> G.trail(i, y, o)); },
       /* v blocks coloured: each new one pops with its chime, one after another in a quick swipe */
       set(i, v, quiet, vol){ v = Math.max(0, Math.min(g.max, v)); if(v === fill[i]) return false; const up = v > fill[i], from = fill[i]; fill[i] = v;
         cols[i]._cells.forEach((q, j)=>{ if(j >= v) q.classList.remove("on", "pop"); else if(j >= from) C.later((j - from) * 62, ()=>{ if(fill[i] <= j || q.classList.contains("on")) return; q.classList.add("on"); again(q, "pop"); if(!quiet) S.chime(vol); }); });
@@ -4413,9 +4419,9 @@ const L4 = (function(){
       /* the blocks become one bar */
       merge(i, quiet){ const v = fill[i], c = cols[i]; val[i] = v; c._bar.style.height = v * g.u + "px"; c._tip.style.top = (Yof(v) - 5) + "px"; c._dot.style.top = Yof(v) + "px"; c.classList.add("bar"); G.guide(i, false); G.call(i, false); G.pulseOff(); if(!quiet){ again(c._bar, "mg"); again(c._sweep, "go"); snd.done(); } },
       put(i, v){ fill[i] = v; cols[i]._cells.forEach((q, j)=> q.classList.toggle("on", j < v)); G.merge(i, true); return G; },
-      /* "up to here": a dashed outline as high as the bar has to be, its dashes running. For what is shown to the child (T3's and G5's first bar) and,
-         on the child's own bars, for the hand after 12 s of stillness only. over: the bar is too high, the line runs on its colour; .calm: the outline alone, no light in it */
-      guide(i, v, over){ const e = cols[i]._gd; e.classList.remove("calm"); e.classList.toggle("over", !!over); if(v === false){ e.classList.remove("on"); return; } const h = v * g.u, w = g.bw; e.style.top = (Yof(v) - 4) + "px"; e.style.height = (h + 4) + "px";
+      /* "up to here": a dashed outline as high as the bar has to be, its dashes running. Only for what is shown to the child (T3's and G5's first bar), never on the child's own bars.
+         .calm: the outline alone, no light in it */
+      guide(i, v){ const e = cols[i]._gd; e.classList.remove("calm"); if(v === false){ e.classList.remove("on"); return; } const h = v * g.u, w = g.bw; e.style.top = (Yof(v) - 4) + "px"; e.style.height = (h + 4) + "px";
         e.innerHTML = '<i class="l4-rise"></i><svg width="' + (w + 8) + '" height="' + (h + 4) + '" viewBox="-4 -4 ' + (w + 8) + " " + (h + 4) + '"><path d="M1.5 ' + h + "V11.5Q1.5 1.5 11.5 1.5H" + (w - 11.5) + "Q" + (w - 1.5) + " 1.5 " + (w - 1.5) + " 11.5V" + h + '"/></svg>'; again(e, "on"); },
       /* the dotted line from a bar's top to its number */
       dot(i, on){ const c = cols[i]; if(on === false){ c._dot.classList.remove("on"); C.lit(nums[val[i]], false); return; } c._dot.classList.add("on"); C.later(420, ()=>{ if(c._dot.classList.contains("on")) C.lit(nums[val[i]]); }); },
@@ -4635,9 +4641,8 @@ SlideModules.L4_BAR = (function(){
       const i = I(k), need = L4.COUNT[k]; C.setBusy(true); pc.hiOff();
       await line(sk, [[L4.BIRDS[k].hi.slice(0, 2), ()=>{ pc.hi(i); pc.seq(i, 110); g.hi(i); g.call(i); }]]);
       pc.off(); g.call(i); C.replay = ()=> line(sk, []);
-      /* how high the bar has to be is not shown while the child is at it: only after 12 s of stillness, with the hand that swipes up to it; a touch takes both away */
-      C.onIdle = ()=>{ C.idleHand = true; g.guide(i, need); C.handLoop(g.spot(i, g.fill[i] + .15), g.spot(i, need - .1), 380 * Math.max(2, need - g.fill[i])); };
-      C.offIdle = ()=> g.guide(i, false);
+      /* how high the bar has to be is not shown while the child is at it, after 12 s of stillness neither: the finger goes up the whole column */
+      C.onIdle = ()=> g.how(i);
       const full = ()=>{ if(g.fill[i] < need) return; g.stop(i); C.stopIdle(); C.handOff(); C.open = false; C.setBusy(true);
         later(520, ()=>{ g.merge(i); playSfxFile("sfx_fb_correct", .8); g.dot(i); pc.seq(i, 60); later(1350, ()=>{ g.dot(i, false); g.hi(i, false); pc.off(i); later(200, res); }); }); };
       g.learn(i, { limit: need, grow: true, start: ()=> g.call(i, false), change: v => pc.stars[i].forEach((s, j)=>{ if(j === v - 1) C.flashOne(s, 500); }), done: full });
@@ -4811,15 +4816,9 @@ SlideModules.L4_BUILD = (function(){
       await line(K("que"), cues); chk.classList.add("in"); if(!old){ lit(T.box, false); if(!d.lit_row) T.hiOff(); g.call(i); } C.replay = ()=> line(K("que"), []);
       /* the hand: up (or down) to where the bar has to end; onto जाँचें once it is there */
       const swipe = ()=>{ const v = g.fill[i]; C.handLoop(g.spot(i, v < n ? Math.max(.1, v) : v - .3), g.spot(i, n - .15), 420 + 240 * Math.abs(n - v)); }, hand = ()=> g.fill[i] === n ? C.handAt(chk, ...L4.FINGER) : swipe();
-      /* 12 s of stillness: the outline of the right height and the hand that swipes up to it; a touch takes both away. A bar that is coloured but not checked yet: जाँचें calls */
-      C.onIdle = ()=>{ const v = g.fill[i]; if(v === n || (v && !tries)) return C.pulseIdle([chk]); C.idleHand = true; g.guide(i, n, v > n); swipe(); };
-      C.offIdle = ()=> g.guide(i, false);
-      /* page 8 (card.json: nudge "how"; user 2026-12-28): the 12 s reminder shows how it is done and never how high the bar has to be. Nothing coloured yet: a light and the finger go up the
-         whole column together, fading on their way. A bar that was changed since the last check: जाँचें calls, right or not. One that was found wrong: the finger goes up and down at its top.
-         (After the third wrong answer the hint's own hand is there.) */
-      if(d.nudge === "how"){ C.onIdle = ()=>{ const v = g.fill[i], u = g.g.u; if(v && v !== seen) return C.pulseIdle([chk]); if(tries >= 3) return; C.idleHand = true;
-          if(!v) C.handHow(g.spot(i, .4), g.spot(i, g.max - .2), 1700, (y, o)=> g.trail(i, y, o)); else C.handSwing(g.spot(i, v - .2), Math.min(1.4, g.max - v) * u, Math.min(1.4, v - .3) * u); };
-        C.offIdle = ()=> g.call(i, false); }
+      /* 12 s of stillness: a bar that was changed since the last check: जाँचें calls, right or not. Nothing coloured, or a bar that was found wrong: how it is done (g.how), never how high.
+         After the third wrong answer the hint's own hand stays, till the bar is as high as it shows */
+      C.onIdle = ()=>{ const v = g.fill[i]; if(tries >= 3 && v !== n) return; if(v && v !== seen) return C.pulseIdle([chk]); g.how(i, v > 0); };
       const live = ()=>{ g.learn(i, { change: v => ready(v > 0), start: ()=>{ g.call(i, false); if(tries >= 3) C.handOff(); }, done: ()=>{ if(tries >= 3) hand(); } }); ready(g.fill[i] > 0); C.open = true; C.setBusy(false); };
       live();
       /* (जाँचें under the child's finger makes no sound of its own: what is heard is right or wrong) */
