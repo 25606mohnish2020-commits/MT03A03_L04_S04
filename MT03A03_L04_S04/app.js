@@ -4016,11 +4016,11 @@ const L4 = (function(){
   const UI = "assets/ui/", ART = "assets/l4/";
   const BIRD = { talk: UI + "sw_head_talking.webp", tryagain: UI + "sw_head_tryagain_anim.webp",
                  hint: UI + "sw_head_hint_anim.webp", celebrate: UI + "sw_head_celebrate_anim.webp" };
-  /* the four birds: name; img, color: the cover's tiles; pic, bar: the pages' picture and bar colour (Figma); gl: its dashed outline, where the bar's colour is too light for a line */
-  const BIRDS = { t: { hi: "तोता",  img: ART + "bird_tota.webp",     color: "#43A35B", pic: ART + "pic_tota.webp",     bar: "#13AD3C" },
-                  k: { hi: "कोयल",  img: ART + "bird_koyal.webp",    color: "#5E4B6B", pic: ART + "pic_koyal.webp",    bar: "#566076" },
-                  p: { hi: "कबूतर", img: ART + "bird_kabootar.webp", color: "#4F86B8", pic: ART + "pic_kabootar.webp", bar: "#225394" },
-                  m: { hi: "मोर",   img: ART + "bird_mor.webp",      color: "#139B94", pic: ART + "pic_mor.webp",      bar: "#25D0D0", gl: "#0B9E9E" } };
+  /* the four birds: name; pic, bar: the pages' picture and bar colour (Figma); gl: its dashed outline, where the bar's colour is too light for a line */
+  const BIRDS = { t: { hi: "तोता",  pic: ART + "pic_tota.webp",     bar: "#13AD3C" },
+                  k: { hi: "कोयल",  pic: ART + "pic_koyal.webp",    bar: "#566076" },
+                  p: { hi: "कबूतर", pic: ART + "pic_kabootar.webp", bar: "#225394" },
+                  m: { hi: "मोर",   pic: ART + "pic_mor.webp",      bar: "#25D0D0", gl: "#0B9E9E" } };
   const ORDER = ["t", "k", "p", "m"], COUNT = { t: 3, k: 6, p: 5, m: 2 };
   const FOODS = { poha: { hi: "पोहा", pic: ART + "fd_poha.webp", bar: "#FDDA06", gl: "#C98B00" }, paratha: { hi: "पराठा", pic: ART + "fd_paratha.webp", bar: "#D75904" },
                   puri: { hi: "पूरी", pic: ART + "fd_puri.webp", bar: "#FCDD93", gl: "#CB8A2C" }, idli: { hi: "इडली", pic: ART + "fd_idli.webp", bar: "#870C95" } };
@@ -4061,7 +4061,9 @@ const L4 = (function(){
                 opt: ["l4_option_pop.ogg", .7, 5], opts: ["sfx_options.wav", 1, 2], pop: ["l4_tap_pop.ogg", .175, 3],
                 /* the claw machine's (P4), each made as loud as it is to be heard */
                 cm_btn: ["cm_btn.ogg", 1, 3], cm_on: ["cm_on.ogg", 1, 1], cm_start: ["cm_start.ogg", 1, 1], cm_lamp: ["cm_lamp.ogg", 1, 2], cm_zoom: ["cm_zoom.ogg", 1, 1], cm_motor: ["cm_motor.ogg", 1, 2],
-                cm_drop: ["cm_drop.ogg", 1, 1], cm_lift: ["cm_lift.ogg", 1, 1], cm_grab: ["cm_grab.ogg", 1, 1], cm_miss: ["cm_miss.ogg", 1, 1], cm_fold: ["cm_fold.ogg", 1, 1] };
+                cm_drop: ["cm_drop.ogg", 1, 1], cm_lift: ["cm_lift.ogg", 1, 1], cm_grab: ["cm_grab.ogg", 1, 1], cm_miss: ["cm_miss.ogg", 1, 1], cm_fold: ["cm_fold.ogg", 1, 1],
+                /* the title page: a row's first star reaches the table (MT02A05_L01_S01's sfx_title_smiley, the same file) */
+                title_star: ["l4_title_star.ogg", 1, 3] };
     const P = {}, B = {};
     const ready = n =>{
       if(!P[n]){ P[n] = []; for(let i = 0; i < F[n][2]; i++){ const a = document.createElement("audio"); a.preload = "auto"; a.className = "l4-snd"; a.src = Assets.url(SFX_DIR + F[n][0]); document.body.appendChild(a); P[n].push(a); } }
@@ -6322,7 +6324,6 @@ const ASSET_SIZES = {
  "assets/btn-play-round-waiting.svg": 2655,
  "assets/btn-play-round.svg": 2645,
  "assets/codex/bg_workshop.webp": 21600,
- "assets/codex/cover_board.webp": 25516,
  "assets/end_screen.webp": 33634,
  "assets/fonts/baloo2-600.woff2": 87020,
  "assets/fonts/baloo2-700.woff2": 86108,
@@ -6339,10 +6340,6 @@ const ASSET_SIZES = {
  "assets/l4/bg_ground.webp": 15238,
  "assets/l4/bg_track.webp": 24896,
  "assets/l4/bg_yard.webp": 18034,
- "assets/l4/bird_kabootar.webp": 5346,
- "assets/l4/bird_koyal.webp": 5520,
- "assets/l4/bird_mor.webp": 7176,
- "assets/l4/bird_tota.webp": 4930,
  "assets/l4/boy_shadow.svg": 695,
  "assets/l4/btn_minus.webp": 7982,
  "assets/l4/btn_plus.webp": 9530,
@@ -6357,12 +6354,18 @@ const ASSET_SIZES = {
  "assets/l4/cm_room.webp": 17532,
  "assets/l4/cm_teddy.webp": 10352,
  "assets/l4/cm_wide.webp": 75214,
+ "assets/l4/cover_board.webp": 184108,
+ "assets/l4/cover_boy.webp": 164176,
+ "assets/l4/cover_lids.webp": 64076,
+ "assets/l4/cover_room.webp": 34894,
+ "assets/l4/cover_sh_board.svg": 689,
+ "assets/l4/cover_sh_boy.svg": 689,
+ "assets/l4/cover_stars.webp": 38228,
  "assets/l4/fd_idli.webp": 14390,
  "assets/l4/fd_paratha.webp": 16970,
  "assets/l4/fd_poha.webp": 21652,
  "assets/l4/fd_puri.webp": 18166,
  "assets/l4/keypad.webp": 109750,
- "assets/l4/madhav.webp": 72506,
  "assets/l4/paper_grid.svg": 12629,
  "assets/l4/pic_kabootar.webp": 12308,
  "assets/l4/pic_koyal.webp": 11984,
@@ -6420,6 +6423,7 @@ const ASSET_SIZES = {
  "assets/sfx/l4_tap_pop.ogg": 37578,
  "assets/sfx/l4_tick_in.ogg": 16914,
  "assets/sfx/l4_tick_tap.ogg": 19995,
+ "assets/sfx/l4_title_star.ogg": 10123,
  "assets/sfx/sfx_block.ogg": 2961,
  "assets/sfx/sfx_confetti.ogg": 11582,
  "assets/sfx/sfx_confetti_std.ogg": 10939,
@@ -6454,7 +6458,6 @@ const ASSET_SIZES = {
  "assets/swifty/rest.webp": 76858,
  "assets/swifty/sheets.js": 4025,
  "assets/swifty/tryagain-cutout.webp": 811698,
- "assets/swifty/wave-soft.webp": 2101024,
  "assets/ui/room_pastel.webp": 23258,
  "assets/ui/sw_head_celebrate_anim.webp": 390546,
  "assets/ui/sw_head_hint_anim.webp": 435706,
@@ -6592,8 +6595,10 @@ const Assets = (function(){
     /* CRIT: the landing - what the boot loader waits for */
     /* the cover: its room (or, round 9, the Codex scene) and the two children */
     const BRK = !!(CARD.landing_hero && CARD.landing_hero.kind === "hto_break");   // (round 9: its own scene once Codex has made it)
-    const WRT = !!(CARD.landing_hero && (CARD.landing_hero.kind === "hto_write" || CARD.landing_hero.kind === "l4_graphs"));   // [L3S11] rep_mul: the same board cover   // (round 12: the chalkboard - no room, no children)
-    const COVER = WRT ? (Object.prototype.hasOwnProperty.call(ASSET_SIZES, "assets/codex/cover_board.webp") ? ["codex/cover_board.webp"] : []).concat(
+    const WRT = !!(CARD.landing_hero && CARD.landing_hero.kind === "hto_write");   // (round 12: the chalkboard - no room, no children)
+    const L4T = !!(CARD.landing_hero && CARD.landing_hero.kind === "l4_graphs");      // [L4S04 cover] the room, the easel, the boy with his blocks; the stars and their chime
+    const COVER = L4T ? ["l4/cover_room.webp", "l4/cover_board.webp", "l4/cover_boy.webp", "l4/cover_lids.webp", "l4/cover_stars.webp", "l4/cover_sh_board.svg", "l4/cover_sh_boy.svg", "sfx/l4_title_star.ogg"]
+                : WRT ? (Object.prototype.hasOwnProperty.call(ASSET_SIZES, "assets/codex/cover_board.webp") ? ["codex/cover_board.webp"] : []).concat(
                     Object.prototype.hasOwnProperty.call(ASSET_SIZES, "assets/cover25/boy.webp") ? ["cover25/boy.webp"] : [])
                 : [BRK && Object.prototype.hasOwnProperty.call(ASSET_SIZES, "assets/codex/cover_scene.webp") ? "codex/cover_scene.webp" : "cover25/room.webp",
                    "cover25/girl.webp", "cover25/boy.webp"];
@@ -6601,10 +6606,7 @@ const Assets = (function(){
      "btn-play-round-waiting.svg", "btn-play-round.svg", "bgdeco_star.svg", "bgdeco_star_o.svg", "bgdeco_spark.svg",
      ...((CARD.landing_hero && CARD.landing_hero.people) || []).map(w => (pvChar(w, true) || pvChar(w)).slice(7)),
      ...PVLanding.files(CARD.landing_hero)].forEach(f => add("assets/" + f, CRIT));
-    /* Swiftee's wave: the sprite sheet sgMascotPlayer draws - its Blob is decoded off the main thread under the loader ([smooth load]
-       2026-12-17); the old animated picture only where there is no sheet player (else it comes with the rest, shown only if the player fails) */
-    const WAVE = window.SwiftieSprites && window.SWIFTY_SHEETS && SWIFTY_SHEETS.wave && known(SWIFTY_SHEETS.wave.src) ? SWIFTY_SHEETS.wave.src : null;
-    add(WAVE || art("new_landing_swiftee_anim.webp"), CRIT);
+    add(art("new_landing_swiftee_anim.webp"), CRIT);                                // Swiftee's wave: the clip sgMascotPlayer plays ([L4S04 cover])
     add(FONTS[0], CRIT);                                                            // the title's weight; the others next
     add(vo("vo_landing"), CRIT);
     /* each slide, in lesson order: whenSlide's lists */
@@ -6826,7 +6828,10 @@ function boot(){
   const playLanding = ()=>{
     if(!onLandingNow()) return;
     document.dispatchEvent(new Event("sg-greeting-start"));                  // (the cube row's watchdog counts from here)
-    clearTimeout(_startWatchT); _startWatchT = setTimeout(()=> releaseStart(true), 18000);   // watchdog (forces it; 18s: the intro now starts on "आज", ends ~13.5s)
+    /* watchdog (18s): the greeting never reported back - the cover's stars come all the same and the button after them ([L4S04 cover], as on
+       MT02A05_L01_S01); 6s later the button is there whatever happened */
+    clearTimeout(_startWatchT); _startWatchT = setTimeout(()=>{ document.dispatchEvent(new Event("sg-greeting-over"));
+      _startWatchT = setTimeout(()=> releaseStart(true), 6000); releaseStart(); }, 18000);
     /* released only when the greeting was really heard; a blocked/failed start leaves it grey for the
        child's first tap (or the watchdog) */
     /* review 2026-10-05: "why is the sound box getting disabled - this should not happen anywhere in the game": the
@@ -6835,17 +6840,77 @@ function boot(){
     /* user 2026-11-20 (as File6 / File4 MTG204_L01_S01, its round 26): a replay of the greeting from the speaker turns the play button
        into the grey disabled disc (on screen, no tap, no pulse) until the line ends; then it is live again */
     if(_greetingHeard) setStartBtnReady(false);
-    play(landSrc, ()=>{ if(voEl.ended){ _greetingHeard = true; releaseStart(); } });
+    play(landSrc, ()=>{ if(voEl.ended){ _greetingHeard = true; document.dispatchEvent(new Event("sg-greeting-over")); releaseStart(); } });
   };
   // any tap on the landing restarts the 5s idle timer (only once the button is live)
   window.addEventListener("pointerdown", ()=>{ if(onLandingNow() && !startWaiting()) armStartPulse(); }, true);
   const sgVo = $("sgVo"); if(sgVo) sgVo.onclick = (e)=>{ e.stopPropagation();
     if(replayTap(null, "landing_chip")) playLanding(); };   // [QA 11] the landing chip reports audio_replayed too
-  /* The original wave, repackaged at native resolution as a sprite sheet.
-     One canvas keeps the last frame painted while the cover is busy loading.
-     The gesture, existing frame timings and play-once behavior are retained. */
-  /* [smooth load] its sheet is decoded from the lesson's own download of the file (off the main thread), under the boot loader */
-  const sgMascotPlayer = window.SwiftieSprites ? SwiftieSprites.landing(document.querySelector(".sg-mascot"), { blob: src => Assets.blobOf(src) }) : null;
+  /* [L4S04 cover] (user 2026-12-28) Swiftee stands, waves and rests exactly as on MT03A01_L01_S05's title page (mt03a01l01s05-file1.vercel.app):
+     its clip (new_landing_swiftee_anim.webp, the same file) and its player, taken over as they are. His place and his speaker's are the shared
+     ones (style.css, .sg-tt .sg-mascot / .sg-vo), the same on both. (Was: the redrawn sprite sheet wave-soft.webp, played by swifty-sprites.js.) */
+  /* Original animated cover clip; decode its original frames when supported. */
+  const sgMascotPlayer = (()=>{
+    const img = document.querySelector(".sg-mascot");
+    if(!img) return null;
+    const url = img.getAttribute("data-src") || (img.getAttribute("src") || "").split("?")[0], TYPE = "image/webp";
+    let dec = null, count = 0, first = null, ok = false, dead = false, blob = null, blobUrl = "", pending = true;
+    const shown = ()=> new Promise(res =>{
+      if(img.complete && img.naturalWidth) return res();
+      img.onload = ()=> res(); img.onerror = ()=>{ img.style.display = "none"; res(); };
+    });
+    const show = src =>{ img.removeAttribute("data-src"); img.src = src; return shown(); };
+    const ready = (async ()=>{                                     // fetch + decode start at once, under the loader
+      let buf = null;
+      try{ const b = await Assets.blobOf(url); if(b){ blob = new Blob([b], { type: TYPE }); buf = await blob.arrayBuffer(); } }catch(e){}   // the loader's one download (Assets, CRIT)
+      if(!buf){ pending = false; return show(url); }
+      try{
+        if(typeof ImageDecoder !== "undefined" && !(ImageDecoder.isTypeSupported && !(await ImageDecoder.isTypeSupported(TYPE)))){
+          dec = new ImageDecoder({ data: buf, type: TYPE });
+          await dec.tracks.ready; count = dec.tracks.selectedTrack.frameCount;
+          first = (await dec.decode({ frameIndex: 0 })).image;
+          ok = count > 0 && !dead;
+        }
+      }catch(e){ ok = false; }
+      pending = false;
+      if(!ok) return show(blobUrl = URL.createObjectURL(blob));
+    })().catch(()=>{ ok = false; pending = false; });
+    function start(){                                              // the loader lifting; false = keep the <img>
+      if(!ok || !img.isConnected){ dead = true; return false; }
+      try {
+        const r = img.getBoundingClientRect(), W = Math.max(1, Math.round(r.width * (window.devicePixelRatio || 1)));
+        const H = Math.max(1, Math.round(W * first.displayHeight / first.displayWidth));
+        const cv = document.createElement("canvas"); cv.className = img.className; cv.dataset.legacyAnimation = "wave"; cv.width = W; cv.height = H;
+        cv.setAttribute("role", "img"); cv.setAttribute("aria-label", img.getAttribute("alt") || "");
+        const ctx = cv.getContext("2d"); ctx.imageSmoothingQuality = "high";
+        const draw = f => { ctx.clearRect(0, 0, W, H); ctx.drawImage(f, 0, 0, W, H); };   // one task: never shown half-drawn
+        draw(first); img.replaceWith(cv);
+        let i = 0, cur = first, due = performance.now() + (cur.duration || 90000) / 1000;   // VideoFrame.duration is in us
+        let next = count > 1 ? dec.decode({ frameIndex: 1 }) : null;
+        const step = async ()=>{
+          if(!next){ cur.close(); dec.close(); return; }             // plays once: the last frame stays drawn
+          let n; try { n = (await next).image; } catch(e){ return; }  // a failed decode: the frame on show simply stays
+          const wait = due - performance.now();
+          if(wait > 1) await new Promise(res => setTimeout(res, wait));
+          draw(n); cur.close(); cur = n; i++;
+          due = Math.max(due, performance.now() - 30) + (n.duration || 90000) / 1000;
+          next = i + 1 < count ? dec.decode({ frameIndex: i + 1 }) : null;   // decoded while this one is on show
+          step();
+        };
+        step();
+        return true;
+      } catch(e){ dead = true; return false; }
+    }
+    /* the plain <img>: the wave from frame 0 again - a fresh blob: URL of the same bytes (file://: a cache-bust of the
+       local file). Still downloading (the watchdog lifted the loader first): it shows from frame 0 when it lands. */
+    function restart(){
+      if(!img.isConnected || pending) return;
+      const old = blobUrl;
+      if(blob){ img.src = blobUrl = URL.createObjectURL(blob); if(old) URL.revokeObjectURL(old); }
+      else img.src = url + "?r=" + Date.now();
+    }
+    return { start, restart, ready };
+  })();
   // ---- [engine JS] r4/P2 boot loader: the loader until the LANDING's own files are in (Assets: CRIT + Swiftee's wave),
   // then it dismisses ITSELF into the landing (NO tap gate) - the rest of the lesson keeps loading behind the landing.
   // A 10s watchdog never strands the child; .done dedups the two. The same handler adds body.loaded (unblocks the
@@ -6878,10 +6943,8 @@ function boot(){
       setTimeout(()=> bl.remove(), 450);
     };
     /* [smooth load] (user 2026-12-17: "the file is loading with some glitch and lag") what used to be decoded on the main thread as
-       the landing or page 1 / 2 opened is decoded now, out of sight: Swiftee's sheet (his first frame goes in place under the loader
-       as soon as it is ready) and - run from the disk (file://), where nothing can be decoded off the main thread - page 1's and
-       page 2's sprite sheets (SheetPre). The loader waits for them (its 10s watchdog as ever) */
-    if(sgMascotPlayer && sgMascotPlayer.show) sgMascotPlayer.ready.then(()=>{ if(!bl.classList.contains("done")) sgMascotPlayer.show(); });
+       the landing or page 1 / 2 opened is decoded now, out of sight: the first frame of Swiftee's clip and - run from the disk (file://),
+       where nothing can be decoded off the main thread - page 1's and page 2's sprite sheets (SheetPre). The loader waits for them (its 10s watchdog as ever) */
     const preSheets = /^https?:$/.test(location.protocol) ? [] : SheetPre.warmAll();
     Assets.critical(Promise.all([sgMascotPlayer && sgMascotPlayer.ready].concat(preSheets)), ready);
     setTimeout(ready, 10000);   // hard watchdog: never strand the child on the loader
@@ -11967,54 +12030,101 @@ PVModules.HTO_ROCKET = {
 })();
 
 /* ============================================================================================
-   [L4S04 cover] THE TITLE PAGE (PPT slide 2) on the reference's chalkboard cover: a pictograph tile whose bird symbols stack
-   up one by one and a bar-graph tile whose bars rise from the base line, again and again; माधव at the right edge, Swiftee
-   waving in the corner. In step with the greeting; the round play button comes once both tiles have been built.
+   [L4S04 cover] THE TITLE PAGE (user 2026-12-28)
+   - In the white frame: the Figma frame 684:5, picture by picture at its own place (PICS): the room; the easel with its table;
+     the boy beside his mat, whose coloured blocks are a bar graph (1, 2, 3, 4, 5); the two soft shadows. The table starts EMPTY: Figma's ten
+     stars were lifted off the easel's picture (cover_board.webp is the easel without them; cover_stars.webp the ten, each its own pixels),
+     so with all of them in, the table is Figma's again.
+   - The title's gold lettering and what follows the greeting are MT02A05_L01_S01's title page (mt02a05l01s01-six.vercel.app, its TITLE_PICTO),
+     moment for moment: the greeting over, a block glows, a golden light rises from it and arcs over to the table, a row at a time from the top;
+     where it lands the picture's star pops in a golden ring, with that page's own chime as each row's first one lands; the play button comes
+     after the last. There the light alone travels; here each star rides in its light, from its own block to its own place.
+   - It runs once. Till the stars are in, the speaker stays grey, so the greeting cannot talk over the chimes. Reduced motion: no lights, the
+     stars come at the same moments. A hidden tab holds it (GamePause).
    ============================================================================================ */
 (function(){
   const hero = CARD.landing_hero, gate = $("startGate");
-  if(!hero || hero.kind !== "l4_graphs" || !gate || typeof gsap === "undefined") return;
-  const card = gate.querySelector(".sg-card"); if(!card) return;
+  if(!hero || hero.kind !== "l4_graphs" || !gate) return;
+  const card = gate.querySelector(".sg-card"), ttl = $("sgTitle"), spk = $("sgVo"); if(!card) return;
   gate.classList.add("sg-tt", "sg-story", "l4-cover");
-  const scene = document.createElement("div"); scene.className = "cb-scene cw-scene cw-art"; scene.setAttribute("role", "img"); scene.setAttribute("aria-label", CARD.title.hi);
-  scene.innerHTML = '<img class="cb-art" src="assets/codex/cover_board.webp" alt="">'; card.insertBefore(scene, card.firstChild);
-  const add = (p, tag, cls, css)=>{ const e = document.createElement(tag); e.className = cls; if(css) e.style.cssText = css; p.appendChild(e); return e; };
-  const kid = add(scene, "img", "cw-kid l4c-kid"); kid.src = "assets/l4/madhav.webp"; kid.alt = ""; kid.draggable = false;
-  const lay = add(scene, "div", "l4c"), O = L4.ORDER, B = L4.BIRDS, V = L4.COUNT;
-  /* scene px (1213 x 630): the board's face x 270-943, y 136-466 */
-  const tile = x => add(lay, "div", "l4c-tile", "left:" + x + "px"), P = tile(286), G = tile(617), H = 288, BASE = 40, U = 38;
-  const birds = [], bars = [];
-  [P, G].forEach(t =>{ add(t, "i", "l4c-base"); O.forEach((k, i)=>{ add(t, "span", "l4c-name", "left:" + (15 + i * 70) + "px").textContent = B[k].hi; }); });
-  O.forEach((k, i)=>{ for(let j = 0; j < V[k]; j++){ const m = add(P, "img", "l4c-bird", "left:" + (22 + i * 70) + "px;bottom:" + (BASE + 4 + j * U) + "px"); m.src = B[k].img; m.alt = ""; m._j = j; birds.push(m); }
-    bars.push(add(G, "i", "l4c-bar", "left:" + (28 + i * 70) + "px;bottom:" + BASE + "px;height:" + V[k] * U + "px;background:" + B[k].color)); });
-  let tl = null, built = false;
-  const release = ()=>{ if(built) return; built = true; window.__sgCoverBuilt = true; document.dispatchEvent(new Event("sg-cover-built")); };
-  const show = ()=>{ gsap.set(birds, { y: 0, opacity: 1 }); gsap.set(bars, { scaleY: 1 }); gsap.set([P, G, kid], { opacity: 1, y: 0, scale: 1 }); release(); };
-  function loop(first){
-    tl = gsap.timeline({ paused: true, onComplete: ()=> loop(false) }); scene._coverTimeline = tl;
-    if(first){ gsap.set([P, G], { opacity: 0, scale: .6 }); gsap.set(kid, { y: 90, opacity: 0 }); }
-    gsap.set(birds, { y: -46, opacity: 0 }); gsap.set(bars, { scaleY: 0, transformOrigin: "50% 100%" });
-    /* the first time in step with the greeting: the pictograph on its "चित्रालेख", the bar graph on its "स्तम्भ" */
-    const said = (w, d)=>{ const q = (((CARD.vo_words || {}).vo_landing || {}).w || []).find(x => x[0].indexOf(w) === 0); return q ? q[1] : d; }, tP = said("चित्रालेख", 2.55), tG = said("स्तम्भ", 3.9);
-    const t0 = first ? tP + .05 : .3, b0 = first ? tG + .1 : t0 + 1.4, t1 = Math.max(t0 + 4, b0 + 2.3);
-    if(first) tl._cue = tP - .46;
-    if(first) tl.to(kid, { y: 0, opacity: 1, duration: .7, ease: "back.out(1.5)" }, .15).to(P, { opacity: 1, scale: 1, duration: .45, ease: "back.out(1.6)" }, tP - .42).to(G, { opacity: 1, scale: 1, duration: .45, ease: "back.out(1.6)" }, tG - .32);
-    birds.forEach((b, n)=> tl.to(b, { y: 0, opacity: 1, duration: .34, ease: "bounce.out" }, t0 + n * .15));
-    bars.forEach((b, n)=> tl.to(b, { scaleY: 1, duration: .8, ease: "back.out(1.15)" }, b0 + n * .42));
-    tl.call(release, null, t1); tl.to({}, { duration: 2.6 }, t1);
+  ttl.dataset.t = ttl.textContent;   // (the gold is a copy of the text, laid over it: style.css)
+  const scene = document.createElement("div"); scene.className = "cb-scene l4t-scene"; scene.setAttribute("role", "img"); scene.setAttribute("aria-label", CARD.title.hi);
+  scene.dataset.phase = "empty"; card.insertBefore(scene, card.firstChild);
+  const mk = cls =>{ const e = document.createElement("i"); e.className = cls; scene.appendChild(e); return e; };
+  /* the pictures as they lie in the Figma frame 684:5 (as moved there on 28 Dec 2026), from the back to the front: file, left, top, width, height, in px of the
+     white frame inside its border (1213 x 630; a shadow with its 10 px of blur). Moved again in Figma? Change the numbers here: the stars' flight goes along */
+  const PICS = { room: ["cover_room.webp", -21, -8, 1242, 699], "sh-board": ["cover_sh_board.svg", 759, 504, 364, 46], board: ["cover_board.webp", 700, 174, 482, 362],
+                 "sh-boy": ["cover_sh_boy.svg", 53, 445, 364, 40], boy: ["cover_boy.webp", 55, 279, 440, 248] };
+  const put = (e, x, y, w, h)=>{ e.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px"; return e; };
+  for(const k in PICS){ const [f, x, y, w, h] = PICS[k], e = put(document.createElement("img"), x, y, w, h); e.className = "l4t-" + k; e.alt = ""; e.draggable = false; e.src = "assets/l4/" + f; scene.appendChild(e); }
+  /* the boy's eyelids: a small window over his eyes (it goes where he goes), behind it the strip of lid positions that style.css (l4tBlink) moves: a blink every 10 s.
+     The window has the strip's own size (160 x 96 a position) and is scaled down to his (2.88 : 1): a moving picture is drawn at its full size first, so the lids stay sharp */
+  { const [, x, y, w] = PICS.boy, z = w / 440, lids = put(document.createElement("div"), x + 91.0833 * z, y + 54.75 * z, 160, 96), im = document.createElement("img");
+    lids.className = "l4t-lids"; lids.style.transform = "scale(" + z / 2.88 + ")"; im.alt = ""; im.draggable = false; im.src = "assets/l4/cover_lids.webp"; lids.appendChild(im); scene.appendChild(lids); }
+  new Image().src = "assets/l4/cover_stars.webp";   // (the stars' strip, a background: asked for here as well, so the page's preload of it is used even with this page hidden, ?slide=N)
+
+  /* a place in a picture of w x h px -> the same place in the white frame (the picture fills its box from the middle: object-fit cover) */
+  const at = (k, w, h, p)=>{ const [, x, y, W, H] = PICS[k], z = Math.max(W / w, H / h); return [x + W / 2 + (p[0] - w / 2) * z, y + H / 2 + (p[1] - h / 2) * z]; };
+  const onBoy = p => at("boy", 1672, 941, p), onBoard = p => at("board", 1448, 1086, p);
+  /* the table's rows from the top: the block each star leaves (the middle of what shows of it) and the star's window in the easel's picture (96 x 90,
+     its left top corner; each falls on a whole pixel of the card, so the star lies exactly where Figma has it). A row of three takes its stars from one bar, and no block gives two */
+  const ROWS = [
+    { from: [[1032, 652], [1032, 735], [1032, 811]], to: [[601, 285], [697, 285], [793, 285]] },     // कबूतर 3 - the yellow bar, all its three
+    { from: [[638, 799]],                            to: [[601, 396]] },                             // इडली 1  - the blue one
+    { from: [[839, 722]],                            to: [[601, 498]] },                             // जोकर 1  - the green bar's upper
+    { from: [[839, 811]],                            to: [[601, 597]] },                             // जलेबी 1 - and its lower
+    { from: [[1220, 580]],                           to: [[601, 696]] },                             // टेनिस 1 - the orange bar's top
+    { from: [[1406, 501], [1406, 588], [1406, 663]], to: [[601, 789], [697, 789], [793, 789]] } ];   // मोर 3   - the red bar's upper three
+  const stars = [];
+  ROWS.forEach(r => r.to.forEach(p =>{ const e = mk("l4t-star"), [x, y] = onBoard(p); e.style.cssText = "left:" + x.toFixed(2) + "px;top:" + y.toFixed(2) + "px;background-position:-" + stars.length * 32 + "px 0";
+    e._mid = [x + 16, y + 15]; stars.push(e); }));
+
+  /* the reference's own moments (s) and its arc (px over the higher of the two ends) */
+  const T = { beat: .35, every: .5, glint: .22, fly: .8, glide: .14, arc: 95, pop: .36, tail: .3 };
+  const chime = ()=>{ if(!isPlaying && !gate.classList.contains("hidden")) L4.S.play("title_star"); };   // (never over the voice, nor on another page)
+  function land(star, first){   // the star is in: the chime with a row's first, the pop, the golden ring
+    if(first) chime();
+    const b = mk("l4t-burst"); b.style.left = star._mid[0] + "px"; b.style.top = star._mid[1] + "px";
+    b.animate([{ opacity: .95, transform: "scale(.3)" }, { opacity: 0, transform: "scale(1.45)" }], { duration: 450, easing: "ease-out" }).onfinish = ()=> b.remove();
+    star.classList.add("on"); star.getAnimations().forEach(a => a.cancel());
+    star.animate([{ transform: "scale(.85)" }, { transform: "scale(1.1)", offset: .6 }, { transform: "scale(1)" }], { duration: T.pop * 1000, easing: "cubic-bezier(.3,.7,.4,1)" });
   }
-  loop(true);
-  const still = matchMedia("(prefers-reduced-motion:reduce)").matches; if(still) show();
-  /* it runs once the loader is gone, holds while the page is hidden or paused, and stops for good with the cover */
-  /* the greeting is heard a moment after the drawing has begun: before the first tile the drawing eases onto the voice's own clock, and
-     then it stays on it; with no voice (autoplay blocked, or a replay later on) it simply runs */
-  const keepStep = ()=>{ const t = tl.time(), on = !voEl.paused && !voEl.ended && voEl.currentTime > 0 && /vo_landing/.test(srcOf(voEl)), gap = on ? t - voEl.currentTime : 0;
-    if(!on || gap > 3.2 || (t > tl._cue && Math.abs(gap) > .35)){ tl.timeScale(1); return; }
-    tl.timeScale(Math.max(t < .9 ? .5 : t < tl._cue ? .05 : .8, Math.min(1.35, 1 - gap * 2))); };
-  const tick = ()=>{ if(!scene.isConnected){ if(tl) tl.kill(); return; }
-    const bl = document.getElementById("bootLoader"), on = document.body.classList.contains("is-start") && !gate.classList.contains("hidden") && (!bl || bl.classList.contains("done"));
-    if(!still) (on && !scene._reviewHold && !document.hidden && !(typeof GamePause !== "undefined" && GamePause.paused)) ? tl.play() : tl.pause();
-    if(!built && tl._cue !== undefined) keepStep();
-    scene.dataset.phase = built ? "done" : "build"; requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
+  function fly(star, block, first){
+    /* the block glows */
+    const g = mk("l4t-glint"); g.style.left = block[0] + "px"; g.style.top = block[1] + "px";
+    g.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: .9, transform: "scale(1)", offset: .4 }, { opacity: 0, transform: "scale(1.25)" }], { duration: (T.glint + .45) * 1000, easing: "ease-out" }).onfinish = ()=> g.remove();
+    /* the star in its light, three sparks behind it, on one arc from just over the block's middle to the star's place (a quadratic curve, sampled), growing a little mid-way */
+    const a = [block[0], block[1] - 8], z = star._mid, c = [(a[0] + z[0]) / 2, Math.min(a[1], z[1]) - T.arc], N = 24, path = [];
+    for(let i = 0; i <= N; i++){ const t = i / N, u = 1 - t; path.push([t, u * u * a[0] + 2 * u * t * c[0] + t * t * z[0], u * u * a[1] + 2 * u * t * c[1] + t * t * z[1], .85 + .3 * Math.sin(Math.PI * t), t < .1 ? t / .1 : 1]); }
+    const along = (dim, ox, oy)=> path.map(([t, x, y, s, o])=> ({ offset: t, opacity: o * dim, transform: "translate(" + (x - ox).toFixed(1) + "px," + (y - oy).toFixed(1) + "px) scale(" + s.toFixed(3) + ")" }));
+    const time = (delay, fill)=> ({ duration: T.fly * 1000, delay, fill, easing: "cubic-bezier(.45,.05,.35,1)" });
+    setTimeout(()=>{
+      const o = mk("l4t-orb");
+      [.75, .5, .3].forEach((dim, i)=>{ const d = mk("l4t-dot d" + i); d.animate(along(dim, 0, 0), time((i + 1) * 50, "both")).onfinish = ()=> d.remove(); });
+      o.animate(along(1, 0, 0), time(0, "forwards"));
+      star.animate(along(1, z[0], z[1]), time(0, "forwards")).onfinish = ()=>{ land(star, first); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" }).onfinish = ()=> o.remove(); };
+    }, T.glint * 1000);
+  }
+  let phase = "";
+  function finish(){   // all in: the speaker is itself again and the play button comes (boot(): coverBuilding)
+    if(phase === "done") return; phase = "done"; scene.dataset.phase = "done";
+    stars.forEach(s => s.classList.add("on")); spk.classList.remove("l4t-hold"); spk.disabled = false;
+    window.__sgCoverBuilt = true; document.dispatchEvent(new Event("sg-cover-built")); }
+  function run(){
+    if(phase) return; L4.S.ready("title_star");   // (if no greeting was heard, the chime is made ready now, 1.4 s before the first star is in)
+    phase = "run"; scene.dataset.phase = "stars"; spk.classList.add("l4t-hold"); spk.disabled = true;
+    const still = !scene.animate || matchMedia("(prefers-reduced-motion:reduce)").matches; let k = 0, end = 0;
+    ROWS.forEach((r, i)=>{ const t0 = T.beat + i * T.every;
+      r.to.forEach((p, j)=>{ const star = stars[k++], t = t0 + j * T.glide;
+        if(still) setTimeout(()=>{ star.classList.add("on"); if(!j) chime(); }, (t + T.glint + T.fly) * 1000);
+        else setTimeout(()=> fly(star, onBoy(r.from[j]), !j), t * 1000);
+        end = Math.max(end, t + T.glint + T.fly + T.pop); }); });
+    setTimeout(finish, (end + T.tail) * 1000);
+  }
+  /* the chime made ready while the voice speaks: in the very tap that starts it, where the browser wants one (a phone lets sound begin later only
+     then), else once the voice is really heard */
+  const ready = ()=>{ if(!phase) L4.S.ready("title_star"); }, act = navigator.userActivation;
+  document.addEventListener("sg-greeting-start", ()=>{ if(!act || act.hasBeenActive) ready(); });
+  voEl.addEventListener("playing", ()=>{ if(/vo_landing/.test(srcOf(voEl))) ready(); });
+  document.addEventListener("sg-greeting-over", run);
 })();

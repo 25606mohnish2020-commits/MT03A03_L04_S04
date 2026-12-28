@@ -9,7 +9,8 @@
 - **Options coming in:** the four cards move and sound as in MT03A01_L03_S11, the number keys as in MT02A05_L01_S01.
 - **Page P4, the claw machine:** the Figma frames 492:2253 (the machine), 490:2020 (the game), 492:2446 and 494:2692 (its two questions). The bird screen before it and the bird's entrance are those of HI02H12_L01_S01.
 - **Background music:** that of HI02H12_L01_S01, the same file at the same levels. It starts with the tap on the cover's play button, drops while any voice or sound effect plays, and fades out on the end screen.
-- **Cover and end screen:** as before (MT03A01_L03_S11).
+- **Title page:** the white frame is the Figma frame 684:5. The standing bird and its speaker are those of MT03A01_L01_S05. The title's lettering, and the stars that fly into the table after the greeting with their chime, are those of MT02A05_L01_S01 (its smileys). The boy blinks every 10 seconds.
+- **End screen:** as before (MT03A01_L03_S11).
 
 Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.html?slide=3` jumps to a page, counting from 0.
 
@@ -17,7 +18,7 @@ Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.ht
 
 | # | Page | What happens |
 |---|---|---|
-| - | Cover | Bird pictograph and bar graph build up on the board, looping |
+| - | Title page | The greeting, with the table on the easel empty. Then ten stars fly from the boy's blocks into the table, row by row, with a chime for each row. Then the play button comes. The boy blinks every 10 seconds |
 | 0 | T1 | Story: माधव takes three pictures at home, then photographs 16 birds from the window and loses count |
 | 1 | T2 | Photo to pictograph: कबूतर counted with the hand on +, then the child adds stars for तोता 3, कोयल 6, मोर 2 |
 | 2 | T3 | Pictograph to bar graph: कबूतर shown, then the child colours तोता 3, कोयल 6, मोर 2 |
@@ -70,6 +71,10 @@ On every bar graph the child makes (T3, G5, G6, P1), a column is coloured by swi
 - `AUDIO_RECORDING_LIST.md` lists every voice line with its file name and length, and says how to replace one.
 - The machine's sounds are `assets/sfx/cm_*.ogg`, made for this lesson. To use another sound, save it under the same name and run `python3 tools/sync.py`.
 - The background music is `assets/sfx/standard_background_music_2.ogg`. Its levels are at the top of the block "the background music" in `app.js`: `BASE` 0.13 on its own, `DUCK` 0.03 under a voice or a sound. Safari on iPad and iPhone does not let a page change the volume, so `assets/sfx/bgm.ogg` plays there: the same music, made quiet in the file.
+- The title page's pictures are `assets/l4/cover_*`. `cover_board.webp` is Figma's easel with its ten stars lifted off, `cover_stars.webp` holds those stars in the order they come. The block each star leaves, its place in the table and all the timings are at the top of the block "THE TITLE PAGE" in `app.js` (`ROWS`, `T`). So are the places of the boy, the easel and the room (`PICS`), in px of the white frame as in Figma. If you move the boy or the easel there, the stars' flight and the blink move along; each shadow has its own entry (`sh-boy`, `sh-board`). The chime is `assets/sfx/l4_title_star.ogg`.
+- The boy's blink is `assets/l4/cover_lids.webp`, a strip of 25 lid positions made for this picture of him, and `l4tBlink` in `style.css`. The first blink comes 3 seconds after the page shows (`3s`), the next ones every 10 seconds (`10s`). The steps in `l4tBlink` are parts of those 10 seconds: with another interval, change them in proportion, or the blink itself gets faster or slower.
+- `_backup_2026-12-28_before_blink/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the boy and the easel moved and the blink came in. To go back, copy them over the current ones and run `python3 tools/sync.py`.
+- `_backup_2026-12-28_before_title_page/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the new title page. `_art_src/replaced_2026-12-28/` holds the seven files it put out of use, in the folders they had in `assets/`. To go back, copy the first over the current ones and the second into `assets/`, then run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_bg_music/` holds the pages and `app.js` from before this music. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_claw_game/` holds the pages, `card.json` and the lists from before page P4. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-24_before_review_changes/` holds the pages, pictures and sounds from before the 32 review points of 24 December. To go back, copy them over the current ones and run `python3 tools/sync.py`.

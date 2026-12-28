@@ -12,13 +12,14 @@
      request, so without this the very first paint is unstyled. This inline rule
      lands the loader's own colour on the first frame. -->
 <style>html,body{background:#FFFFFF;margin:0;}</style>
-<link rel="stylesheet" href="style.css?v=l4s04-202612241817">
+<link rel="stylesheet" href="style.css?v=l4s04-202612281419">
 <!-- [loading] the landing's own files start downloading with the page, alongside style.css - not only once app.js has
      arrived and asked for them (the boot loader waits for exactly these: app.js Assets, CRIT). http(s) only: on
      file:// a preload of a fetch() fails, and local files need no head start. -->
 <script>(function(){ if(!/^https?:$/.test(location.protocol)) return;
   [["assets/fonts/baloo2-800.woff2", "font", "font/woff2"], ["assets/gif/new_landing_swiftee_anim.webp", "fetch"],
-   ["assets/codex/cover_board.webp", "image"], ["assets/l4/madhav.webp", "image"], ["assets/startnew_bg_plain.webp", "image"]
+   ["assets/l4/cover_room.webp", "image"], ["assets/l4/cover_board.webp", "image"], ["assets/l4/cover_boy.webp", "image"], ["assets/l4/cover_stars.webp", "image"],
+   ["assets/startnew_bg_plain.webp", "image"]
   ].forEach(function(f){ var l = document.createElement("link"); l.rel = "preload"; l.href = f[0]; l.as = f[1];
     if(f[2]) l.type = f[2]; if(f[1] !== "image") l.crossOrigin = "anonymous"; document.head.appendChild(l); });
 })();</script>
@@ -155,6 +156,6 @@
 <script src="assets/lib/gsap.min.js"></script>   <!-- (build 6) GSAP 3.12.5, local: the sweet factory game's motion -->
 <script src="assets/swifty/sheets.js?v=20261213c"></script>
 <script src="swifty-sprites.js?v=20261217a"></script>
-<script src="app.js?v=l4s04-202612241817"></script>
+<script src="app.js?v=l4s04-202612281419"></script>
 </body>
 </html>
