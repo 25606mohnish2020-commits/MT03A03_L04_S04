@@ -4004,8 +4004,8 @@ const SlideModules = PVModules;
    What is said and what moves: the lesson's PPT. The counting with + and the hand, the sounds, the bird screens, wiggles and
    confetti: the reference lesson MT02A05_L01_S01's. The shell round the pages (cover, title bar, voice, आगे, end) is the lesson's.
      L4_STORY  T1       the story (blue card)                   L4_PICK   G1-G4, P2, P3   a chart and options: cards, numbers
-     L4_PICTO  T2       photograph -> pictograph                L4_BUILD  G5, G6, P1      table -> bar graph + ✓
-     L4_BAR    T3       pictograph -> bar graph                 L4_SCENE  G7              picture -> pictograph + ✓
+     L4_PICTO  T2       photograph -> pictograph                L4_BUILD  G5, G6, P1      table -> bar graph + जाँचें
+     L4_BAR    T3       pictograph -> bar graph                 L4_SCENE  G7              picture -> pictograph + जाँचें
      L4_CLAW   P4       the claw machine: its toys -> a bar graph, two questions
    Pages that go on as one screen (nothing slides, no part comes in twice): T1 - T2 - T3; and those with "runs_on" in card.json,
    G1 - G2, G3 - G4, G7 - P1 - P2 - P3. The page that is over hands on what stays (C.hand), the next one takes it (L4.take).
@@ -4059,7 +4059,7 @@ const L4 = (function(){
   }
 
   /* ---- the pages' own sounds (assets/sfx/l4_*: the camera, the birds at their grain, the chime of a coloured block; the reference's +, −,
-     ✓ and pop; opts: MT03A01_L03_S11's sound of four options coming in, its pops at .01, .13, .25, .37 s). Served over the web they are decoded ahead and start on the instant; opened from the disk, <audio> players made ahead.
+     जाँचें and pop; opts: MT03A01_L03_S11's sound of four options coming in, its pops at .01, .13, .25, .37 s). Served over the web they are decoded ahead and start on the instant; opened from the disk, <audio> players made ahead.
      play() -> { t(): seconds heard, over, dead, vol(v, ms), stop(ms) } ---- */
   const S = (function(){
     const F = { camera: ["l4_camera3.mp3", 1, 1], click: ["l4_click.mp3", 1, 1], chicks: ["l4_chicks.mp3", .3, 1], chime: ["l4_chime.mp3", .5, 5],
@@ -4292,7 +4292,7 @@ const L4 = (function(){
     C.enter = go =>{ let on = false; const run = ()=>{ if(on || !alive()) return; on = true; fr.classList.add("in"); later(o.at == null ? 550 : o.at, ()=> Promise.resolve(go()).catch(e => console.error("[l4s04]", slide.id, e))); };
       const ims = Array.from(fr.querySelectorAll("img")).concat(C.pre.map(f =>{ const i = new Image(); i.src = Assets.url(f); return i; }));
       Promise.all(ims.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(()=>{}))).then(()=> later(o.at == null ? 150 : 0, run)); later(1500, run); };
-    /* a picture button (+, −, ✓) */
+    /* a picture button (+, −, जाँचें) */
     C.btn = (p, cls, f, aria, css)=>{ const b = el(p, "button", "l4-btn " + cls, css); b.type = "button"; pic(b, ART + f); b.setAttribute("aria-label", aria); b.disabled = true; b.dataset.k = cls.split(" ")[0]; return b; };
     return C;
   }
@@ -4356,6 +4356,9 @@ const L4 = (function(){
       by(C2){ C = C2; box.classList.remove("pre", "ph", "rel"); names.forEach(e => e.classList.remove("in", "hi", "again")); [].concat(...stars).forEach(e => e.classList.remove("pop", "rise", "ph", "rel")); P.slotAt(null); } };
     return P;
   }
+
+  /* the hand on जाँचें: where its finger is, from the button's middle - at the right end, so that the word can be read */
+  const FINGER = [42, 11];
 
   /* ============ the white box with ★ and + (and −) ============ */
   function Ctl(C, p, o){
@@ -4457,7 +4460,7 @@ const L4 = (function(){
 
   /* what a page hands to the next one (C.hand), for that page alone */
   const L = { keep: null, take(id){ const k = L.keep; L.keep = null; return k && k.to === id ? k : {}; } };
-  return Object.assign(L, { page, at, Photo, Key, Picto, Ctl, Bar, Table, piece, px, bgi, again, flash, S, snd, BIRDS, ORDER, COLS, COUNT, SQ, BOARD, EVEN, FOODS, ATLAS, GRAPH, UI, ART });
+  return Object.assign(L, { page, at, Photo, Key, Picto, Ctl, Bar, Table, piece, px, bgi, again, flash, S, snd, BIRDS, ORDER, COLS, COUNT, SQ, BOARD, EVEN, FOODS, ATLAS, GRAPH, FINGER, UI, ART });
 })();
 
 /* ---------- T1: the story (PPT slide 3; Figma slide 3's nine frames) ---------- */
@@ -4764,7 +4767,7 @@ SlideModules.L4_PICK = (function(){
   return { mount };
 })();
 
-/* ---------- G5, G6, P1: a table -> its bar graph, column by column, + ✓ (PPT slides 10, 11, 14, 15; Figma the same) ---------- */
+/* ---------- G5, G6, P1: a table -> its bar graph, column by column, + जाँचें (PPT slides 10, 11, 14, 15; Figma the same) ---------- */
 SlideModules.L4_BUILD = (function(){
   const A = L4.ART, S = L4.S;
   /* a row: name, number, picture and its place in the table's box, the name's middle and size there; its bar - one colour (user 2026-12-28), a shirt's of its picture; the four of
@@ -4790,13 +4793,13 @@ SlideModules.L4_BUILD = (function(){
     const T = L4.Table(C, fr, d.table_at[0], d.table_at[1], d.head, d.rows.map(R)), row = i => d.rows.indexOf(B[i]);
     const g = L4.Bar(C, fr, d.graph, B.map(R)); g.box.classList.add("field", "axes", "ready", "names", "pre"); T.box.classList.add("pre");
     const at = k => B.indexOf(k), need = i => R(B[i]).v; (d.given || []).forEach(k => g.put(at(k), R(k).v));
-    /* ✓ under the column that is being made */
-    const chk = C.btn(fr, "check", "btn_tick.webp", "जाँचें"); const cx = i => g.g.bars[i] + g.g.bw / 2, under = i =>{ chk.style.left = (cx(i) - 36.5) + "px"; chk.style.top = (d.graph === "p1" ? 645 : 640) + "px"; };
+    /* जाँचें under the column that is being made (Figma 724:3; on P1 all of it stands 5 px lower) */
+    const chk = C.btn(fr, "check", "btn_check.webp", "जाँचें"); const cx = i => g.g.bars[i] + g.g.bw / 2, under = i =>{ chk.style.left = (cx(i) - 51) + "px"; chk.style.top = (d.graph === "p1" ? 638 : 633) + "px"; };
     const ready = on =>{ if(on && chk.disabled){ L4.again(chk, "tin"); S.play("tick_in"); } chk.disabled = !on; };
     const has = k => !!(slide.audio && slide.audio[k]);
     const calm = ()=>{ C.unlit(); T.hiOff(); }, mark = (r, on)=> old ? T.hi(r, on) : T.say(r, on);
     const num = i =>{ lit(T.num(row(i))); later(650, ()=> lit(g.nums[need(i)])); };
-    /* one column, the child's: colour, then ✓, till it is right. How high it has to be is not shown: neither by an outline nor by ✓ calling when it is reached */
+    /* one column, the child's: colour, then जाँचें, till it is right. How high it has to be is not shown: neither by an outline nor by जाँचें calling when it is reached */
     const learn = (i, q)=> new Promise(async res =>{
       const n = need(i), K = k => has(k + "_" + q) ? k + "_" + q : k, r = row(i), name = R(B[i]).hi, word = d.say[q - 1]; let tries = 0, seen = 0;
       C.setBusy(true); chk.classList.remove("in"); ready(false); under(i);
@@ -4806,20 +4809,20 @@ SlideModules.L4_BUILD = (function(){
       if(!old){ cues.push(["स्तम्भ", ()=> g.call(i)]); if(q === 1) cues.push(["तालिका", ()=> lit(T.box)]);
         if(q === 1 && d.tour) cues.push([d.tour, ()=>{ lit(T.box, false); d.rows.forEach((_, j)=> later(j * 430, ()=>{ T.say(j); later(560, ()=> T.say(j, false)); })); }], ["तालिका#2", ()=>{ T.hiOff(); lit(T.box); }]); }
       await line(K("que"), cues); chk.classList.add("in"); if(!old){ lit(T.box, false); if(!d.lit_row) T.hiOff(); g.call(i); } C.replay = ()=> line(K("que"), []);
-      /* the hand: up (or down) to where the bar has to end; onto ✓ once it is there */
-      const swipe = ()=>{ const v = g.fill[i]; C.handLoop(g.spot(i, v < n ? Math.max(.1, v) : v - .3), g.spot(i, n - .15), 420 + 240 * Math.abs(n - v)); }, hand = ()=> g.fill[i] === n ? C.handAt(chk, 0, 8) : swipe();
-      /* 12 s of stillness: the outline of the right height and the hand that swipes up to it; a touch takes both away. A bar that is coloured but not checked yet: ✓ calls */
+      /* the hand: up (or down) to where the bar has to end; onto जाँचें once it is there */
+      const swipe = ()=>{ const v = g.fill[i]; C.handLoop(g.spot(i, v < n ? Math.max(.1, v) : v - .3), g.spot(i, n - .15), 420 + 240 * Math.abs(n - v)); }, hand = ()=> g.fill[i] === n ? C.handAt(chk, ...L4.FINGER) : swipe();
+      /* 12 s of stillness: the outline of the right height and the hand that swipes up to it; a touch takes both away. A bar that is coloured but not checked yet: जाँचें calls */
       C.onIdle = ()=>{ const v = g.fill[i]; if(v === n || (v && !tries)) return C.pulseIdle([chk]); C.idleHand = true; g.guide(i, n, v > n); swipe(); };
       C.offIdle = ()=> g.guide(i, false);
       /* page 8 (card.json: nudge "how"; user 2026-12-28): the 12 s reminder shows how it is done and never how high the bar has to be. Nothing coloured yet: a light and the finger go up the
-         whole column together, fading on their way. A bar that was changed since the last ✓: ✓ calls, right or not. One that was found wrong: the finger goes up and down at its top.
+         whole column together, fading on their way. A bar that was changed since the last check: जाँचें calls, right or not. One that was found wrong: the finger goes up and down at its top.
          (After the third wrong answer the hint's own hand is there.) */
       if(d.nudge === "how"){ C.onIdle = ()=>{ const v = g.fill[i], u = g.g.u; if(v && v !== seen) return C.pulseIdle([chk]); if(tries >= 3) return; C.idleHand = true;
           if(!v) C.handHow(g.spot(i, .4), g.spot(i, g.max - .2), 1700, (y, o)=> g.trail(i, y, o)); else C.handSwing(g.spot(i, v - .2), Math.min(1.4, g.max - v) * u, Math.min(1.4, v - .3) * u); };
         C.offIdle = ()=> g.call(i, false); }
       const live = ()=>{ g.learn(i, { change: v => ready(v > 0), start: ()=>{ g.call(i, false); if(tries >= 3) C.handOff(); }, done: ()=>{ if(tries >= 3) hand(); } }); ready(g.fill[i] > 0); C.open = true; C.setBusy(false); };
       live();
-      /* (✓ under the child's finger makes no sound of its own: what is heard is right or wrong) */
+      /* (जाँचें under the child's finger makes no sound of its own: what is heard is right or wrong) */
       chk.onclick = async ()=>{ if(chk.disabled || C.busy || isPlaying || !C.alive()) return; C.stopIdle(); g.stop(i); g.call(i, false); calm(); L4.again(chk, "press"); ready(false);
         if(g.fill[i] === n){ chk.onclick = null; const last = q === d.ask.length; C.open = false;
           if(!last || d.done_line){ C.right(true); await wait(350); g.merge(i); mark(r); if(!old) lit(T.num(r)); await wait(1000); }
@@ -4837,7 +4840,7 @@ SlideModules.L4_BUILD = (function(){
       if(d.demo){ const i = at(d.demo), n = need(i), r = row(i); let done; const drag = new Promise(r => done = r); under(i);
         const go = ()=>{ if(go.on) return; go.on = true; C.handDrag(g.spot(i, .05), g.spot(i, n - .25), 1700, t => g.set(i, Math.min(n, Math.max(1, Math.ceil(t * (n - .25) + .05))))).then(done); };
         await line("demo", [["तीन", ()=>{ T.hi(r); lit(T.num(r)); }], ["खो-खो", ()=>{ g.hi(i); g.guide(i, n); chk.classList.add("in"); }], ["इसलिए", go]]); go(); await drag; g.set(i, n); g.guide(i, false); await wait(420); C.handOff();
-        ready(true); chk.classList.add("show"); await wait(350); await C.handTo(chk, 0, 8); await wait(350); C.handTap(.9); await wait(400); L4.again(chk, "press"); S.play("tick_tap"); await wait(380); C.handOff(); chk.classList.remove("show"); ready(false);
+        ready(true); chk.classList.add("show"); await wait(350); await C.handTo(chk, ...L4.FINGER); await wait(350); C.handTap(.9); await wait(400); L4.again(chk, "press"); S.play("tick_tap"); await wait(380); C.handOff(); chk.classList.remove("show"); ready(false);
         g.merge(i); playSfxFile("sfx_fb_correct", .8); await wait(1100); calm(); g.hi(i, false); chk.classList.remove("in"); await wait(260); }
       for(let q = 0; q < d.ask.length; q++) await learn(at(d.ask[q]), q + 1);
       if(d.done_line){ chk.classList.add("away"); C.record(); C.confetti(); C.bird("celebrate"); await wait(700);
@@ -4862,12 +4865,12 @@ SlideModules.L4_SCENE = (function(){
     F.forEach(f => C.pre.push(L4.FOODS[f].pic));
     const wave = (l, gap)=> l.forEach((e, j)=> later(j * gap, ()=> lit(e)));
     const key = L4.Key(C, fr, 911, 163, "बच्चा"), pg = L4.Picto(C, fr, { x: 801, y: 535, cols: F.map(f => L4.FOODS[f].hi) }); key.box.classList.add("in", "pre"); pg.box.classList.add("line", "names", "pre");
-    const ctl = L4.Ctl(C, fr, { x: 840, y: 625, w: 279, minus: 13, star: 106, plus: 197 }), { plus, minus } = ctl, chk = C.btn(fr, "check in", "btn_tick.webp", "जाँचें", "left:1185px;top:631px"); ctl.box.classList.add("still", "pre"); chk.classList.add("pre");
+    const ctl = L4.Ctl(C, fr, { x: 840, y: 625, w: 279, minus: 13, star: 106, plus: 197 }), { plus, minus } = ctl, chk = C.btn(fr, "check in", "btn_check.webp", "जाँचें", "left:1170px;top:636px"); ctl.box.classList.add("still", "pre"); chk.classList.add("pre");
     const calm = ()=> C.unlit();
     const learn = i => new Promise(async res =>{
       const f = F[i], need = N[i], q = i + 1; let tries = 0, lead = false; C.setBusy(true); pg.hiOff();
       const sync = ()=>{ const n = pg.stars[i].length; key.box.classList.toggle("high", n > 5); plus.disabled = n >= MAX || (lead && n >= need); minus.disabled = n === 0 || (lead && n <= need); chk.disabled = lead ? n !== need : false; pg.slotAt(n < MAX ? i : null);
-        if(lead) C.handAt(n < need ? plus : n > need ? minus : chk, 0, 8); };
+        if(lead) n === need ? C.handAt(chk, ...L4.FINGER) : C.handAt(n < need ? plus : minus, 0, 8); };
       const stop = ()=>{ plus.disabled = minus.disabled = chk.disabled = true; pg.slotAt(null); };
       stop();
       await line("que_" + q, [[SAY[i], ()=>{ pg.hi(i); pg.slotAt(i); }]]); C.replay = ()=> line("que_" + q, []);
@@ -4875,7 +4878,7 @@ SlideModules.L4_SCENE = (function(){
       const ok = ()=> !C.busy && !isPlaying && C.alive(), live = ()=>{ C.open = true; C.setBusy(false); sync(); };
       plus.onclick = ()=>{ if(!ok() || pg.stars[i].length >= MAX) return; calm(); L4.again(plus, "press"); S.play("plus"); pg.add(i); sync(); };
       minus.onclick = ()=>{ if(!ok() || !pg.stars[i].length) return; calm(); L4.again(minus, "press"); S.play("minus"); pg.take(i); sync(); };
-      /* (✓ under the child's finger makes no sound of its own: what is heard is right or wrong) */
+      /* (जाँचें under the child's finger makes no sound of its own: what is heard is right or wrong) */
       chk.onclick = async ()=>{ if(!ok()) return; L4.again(chk, "press"); stop(); calm(); const n = pg.stars[i].length;
         if(n === need){ plus.onclick = minus.onclick = chk.onclick = null; C.open = false; if(q < 4) C.right(true); else C.right(); lit(pg.stars[i]); await wait(900);
           await line("cr_" + q, [[W[need - 1], ()=> wave(plates[i], 110)], [SAY[i], ()=> pg.say(i)]]); await wait(500); calm(); C.bird("talk"); return res(); }
@@ -6371,9 +6374,9 @@ const ASSET_SIZES = {
  "assets/l4/bg_track_light.webp": 27034,
  "assets/l4/bg_yard.webp": 18034,
  "assets/l4/boy_shadow.svg": 695,
+ "assets/l4/btn_check.webp": 22014,
  "assets/l4/btn_minus.webp": 7982,
  "assets/l4/btn_plus.webp": 9530,
- "assets/l4/btn_tick.webp": 14702,
  "assets/l4/cm_ball.webp": 8552,
  "assets/l4/cm_bird.webp": 1025912,
  "assets/l4/cm_car.webp": 9896,
