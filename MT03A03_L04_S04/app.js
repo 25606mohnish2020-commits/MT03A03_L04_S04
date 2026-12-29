@@ -4068,7 +4068,7 @@ const L4 = (function(){
                 /* the claw machine's (P4), each made as loud as it is to be heard. From the user's folder "Claw game sound effects": the music, cm_coin, cm_combo, cm_lines, and in cm_liquid, cm_show and cm_party */
                 cm_btn: ["cm_btn.ogg", 1, 3], cm_on: ["cm_on.ogg", 1, 1], cm_zoom: ["cm_zoom.ogg", 1, 1], cm_motor: ["cm_motor.ogg", 1, 2], cm_drop: ["cm_drop.ogg", 1, 1], cm_lift: ["cm_lift.ogg", 1, 1], cm_fold: ["cm_fold.ogg", 1, 1],
                 cm_liquid: ["cm_liquid.ogg", 1, 1], cm_music: ["cm_music.ogg", .8, 2], cm_show: ["cm_show.ogg", 1, 1], cm_party: ["cm_party.ogg", 1, 1], cm_lines: ["cm_lines.ogg", 1, 1], cm_coin: ["cm_coin.ogg", 1, 3], cm_combo: ["cm_combo.ogg", 1, 1],
-                cm_joker: ["cm_joker.ogg", 1, 2], cm_car: ["cm_car.ogg", 1, 2], cm_ball: ["cm_ball.ogg", 1, 2], cm_teddy: ["cm_teddy.ogg", .64, 2], cm_oops: ["cm_oops.ogg", 1, 1],
+                cm_joker: ["cm_joker.ogg", .65, 2], cm_car: ["cm_car.ogg", .65, 2], cm_ball: ["cm_ball.ogg", .65, 2], cm_teddy: ["cm_teddy.ogg", .416, 2], cm_oops: ["cm_oops.ogg", .7, 1],
                 /* the title page: a row's first star reaches the table (MT02A05_L01_S01's sfx_title_smiley, the same file) */
                 title_star: ["l4_title_star.ogg", 1, 3] };
     const P = {}, B = {};
