@@ -4294,59 +4294,54 @@ body.loaded .l4t-lids img{animation:l4tBlink 10s step-end 3s infinite;}
   background:linear-gradient(180deg,#FFE680 24px,#FFC21A calc(24px + .483em),#FF8A00 calc(24px + 1.15em));-webkit-background-clip:text;background-clip:text;}
 /* the speaker while the stars come: grey, as while a voice speaks */
 .l4-cover .sg-vo.l4t-hold{pointer-events:none !important;opacity:.45;filter:grayscale(.75);}
-/* ---- P4, the claw machine (app.js L4_CLAW). The room and the machine are one canvas as large as the screen; what moves lies on it, placed as in the game's
-   frame (Figma 490:2020) and, until the camera has gone in, drawn at its place in the wide one (492:2253) ---- */
+/* ---- P4, the claw machine (app.js L4_CLAW). The room is one canvas as large as the screen, the machine another, in a layer of its own (.cm-mach: it can tremble) with all that is on it, each placed as in the game's
+   frame (Figma 734:16143) and, until the camera has gone in, drawn at its place in the wide one (734:15950) ---- */
 .stage[data-bg="l4_claw"]{background:#FCCDB4;overflow:visible;}
 .stage[data-bg="l4_claw"] .slide-stage{overflow:visible;}
 .cm{color:#5A300E;}
 .cm:not(.ready) > *:not(.cm-veil){visibility:hidden;}
-.cm-cv,.cm-lamp,.cm-toy,.cm-well,.cm-roof,.cm-led,.cm-dark,.cm-out,.cm-fly,.cm-star,.cm-dust,.cm-bird{pointer-events:none;}
+.cm-mach,.cm-cv,.cm-light,.cm-toys,.cm-well,.cm-roof,.cm-led,.cm-dusk,.cm-fly,.cm-star,.cm-dust,.cm-puff,.cm-bird{pointer-events:none;}
+.cm-mach{left:0;top:0;width:1333px;height:750px;transform-origin:672px 676px;}
+.cm-mach > *,.cm-toys > *,.cm-scr > .cm-star{position:absolute;}
 .cm-z{transform-origin:0 0;}
 .cm.mv .cm-z{will-change:transform;}
 .cm-veil{left:-1400px;top:-800px;width:4133px;height:2350px;background:rgba(57,55,55,.6);pointer-events:none;z-index:30;}   /* (the bird screen's grey: it lifts off the new page) */
 .cm.ready .cm-veil{animation:cmVeil .5s ease-out both;}
 @keyframes cmVeil{to{opacity:0;}}
-/* its lights */
-.cm-dark{border-radius:12px;background:rgba(48,28,60,.42);transition:opacity .07s linear;}
-.cm-out{background:#CFA98F;transition:opacity .07s linear;}
-.cm-out.led{background:#DDBFAC;}
-.cm-lamp{opacity:0;transition:opacity .09s linear;}
-.cm-lamp.lit{opacity:1;}
-.cm-lamp i{position:absolute;background-repeat:no-repeat;background-size:100% 100%;}
-.cm-cone{inset:0;opacity:.62;}
-.cm-halo{left:50%;top:0;width:176px;height:62px;margin:-31px 0 0 -88px;background:radial-gradient(closest-side,rgba(255,250,222,.9),rgba(255,221,140,.42) 52%,rgba(255,206,110,0));}
+/* the room a little darker while the claw dances, least of all round the machine */
+.cm-dusk{left:-1400px;top:-800px;width:4133px;height:2350px;opacity:0;background:radial-gradient(ellipse 780px 540px at 2190px 1150px,rgba(44,20,92,.13),rgba(34,14,78,.32));}
+/* the light in the glass: two canvases (app.js NEON); .plain: no WebGL, only the neon line */
+.cm-light{border-radius:20px;}
+.cm-light.plain{opacity:0;--n:112,87,255;box-shadow:inset 0 0 0 2.5px rgba(var(--n),.95),inset 0 0 24px 3px rgba(var(--n),.5);}
+/* its lamps on the roof and under the counter */
 .cm-roof,.cm-led{border-radius:20px;opacity:0;transition:opacity .25s ease;--g:255,214,130;box-shadow:0 0 13px 4px rgba(var(--g),.85),inset 0 0 9px rgba(255,250,226,.9);}
 .cm-led{--g:255,168,76;}
 .cm-led.mid{--g:44,214,112;}
 .cm-roof.lit,.cm-led.lit{opacity:.5;}
 .cm-roof.go,.cm-led.go{animation:cmLed .55s ease-out;}
 @keyframes cmLed{0%,100%{opacity:.5;}28%{opacity:1;}}
-/* the toys. Spoken of: a slight pop and a white rim, as the birds on page 2; under the claw: the same, less */
+/* the toys. Spoken of: a slight pop and a white rim, as the birds on page 2; under the claw: the same, less. .dance: they hop to the music, app.js moves them */
+.cm-toys{left:0;top:0;width:0;height:0;isolation:isolate;}
 .cm-toy i{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;transform-origin:50% 88%;transition:transform .2s cubic-bezier(.3,1.3,.5,1),filter .18s ease-out;}
+.cm-toys.dance .cm-toy i{transition:none;}
 .cm-toy.ph i{animation:cmToy .46s cubic-bezier(.3,1.2,.5,1) both;filter:drop-shadow(0 0 1.5px #FFFFFF) drop-shadow(0 0 3px #FFFFFF);}
 @keyframes cmToy{0%{transform:scale(1);}50%{transform:scale(1.15);}100%{transform:scale(1.1);}}
 .cm-toy.rel i{animation:cmToyRel .32s ease-out both;}
 @keyframes cmToyRel{from{transform:scale(1.1);}to{transform:scale(1);}}
-/* (before the machine is on: out of the dark and back into it; the two filters give .cm-dark's own shade) */
-.cm.off .cm-dark,.cm.off .cm-out{z-index:1;}
-.cm.off .cm-toy.ph,.cm.off .cm-toy.rel{z-index:2;}
-.cm.off .cm-toy.ph i{animation-name:cmToyUp;}
-@keyframes cmToyUp{0%{transform:scale(1);filter:contrast(.795) brightness(.73) drop-shadow(0 0 0 rgba(255,255,255,0)) drop-shadow(0 0 0 rgba(255,255,255,0));}50%{transform:scale(1.15);}70%,100%{filter:contrast(1) brightness(1) drop-shadow(0 0 1.5px #FFFFFF) drop-shadow(0 0 3px #FFFFFF);}100%{transform:scale(1.1);}}
-.cm.off .cm-toy.rel i{animation-name:cmToyDown;}
-@keyframes cmToyDown{from{transform:scale(1.1);filter:contrast(1) brightness(1);}to{transform:scale(1);filter:contrast(.795) brightness(.73);}}
 .cm-toy.aim i{transform:scale(1.055);filter:drop-shadow(0 0 1.5px #FFFFFF) drop-shadow(0 0 3px #FFFFFF);}
 .cm-toy.got i{animation:cmGot .24s ease-out;}
 @keyframes cmGot{0%{transform:scale(1.05);}40%{transform:scale(1.03,.94);}100%{transform:none;}}
+.cm-toy i.bump{animation:cmBump .5s ease-out;}
+@keyframes cmBump{0%,100%{transform:none;}22%{transform:translateX(-4px) rotate(-7deg);}52%{transform:translateX(1px) rotate(4deg);}78%{transform:rotate(-1.5deg);}}
 .cm-fly{background-size:100% 100%;background-repeat:no-repeat;z-index:8;will-change:transform;}
 .cm-fly.in{opacity:0;transition:opacity .16s ease-out;}
-/* the claw */
-.cm-well{overflow:hidden;}
-.cm-claw,.cm-head{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;}
-.cm-head{transform-origin:0 54px;}
+.cm-puff{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(235,228,240,.7) 60%,rgba(235,228,240,0) 74%);}
+/* the claw, one canvas (app.js rig) */
+.cm-well{overflow:hidden;border-radius:20px;}
+.cm-rig{position:absolute;transform-origin:50% 0;will-change:transform;}
 .cm-part{position:absolute;background-repeat:no-repeat;}
-.cm-arm{will-change:transform;}
 /* its buttons */
-.cm-btn{border:0;padding:0;margin:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;z-index:3;outline:none;}
+.cm-btn{border:0;padding:0;margin:0;background:none;cursor:pointer;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;z-index:3;outline:none;}
 .cm-btn::before{content:"";position:absolute;inset:-12px -4px -8px;}
 .cm-btn:disabled{cursor:default;pointer-events:none;}
 .cm-bin{position:absolute;inset:0;transform-origin:50% 55%;transition:transform .36s cubic-bezier(.3,1.6,.5,1),filter .4s ease,opacity .4s ease;}
@@ -4362,53 +4357,45 @@ body.loaded .l4t-lids img{animation:l4tBlink 10s step-end 3s infinite;}
 @keyframes cmHey{0%,100%{transform:none;}42%{transform:scale(1.1);filter:drop-shadow(0 0 8px rgba(255,176,40,.9));}}
 .cm-btn.dead .cm-bin{filter:grayscale(1);opacity:.5;}
 .cm-btn.dead .cap{transform:translateY(5px);transition-duration:.25s;}
-/* its screen: dark, the play button, the graph */
+/* its screen: dark, the play button in its own light, the graph. The graph lies under it all, unseen, until the liquid runs off (app.js TV) */
 .cm-scr{border-radius:19px;overflow:hidden;transition:box-shadow .4s ease;}
 .cm-scr.ph{box-shadow:inset 0 0 40px 8px rgba(255,206,110,.5),0 0 22px 7px rgba(255,196,90,.75);}
-.cm-tv{position:absolute;inset:0;border-radius:19px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3AA3A4 0,#1F6B7B 50%,#143F54 100%);visibility:hidden;}
+.cm-tv{position:absolute;inset:0;border-radius:19px;overflow:hidden;visibility:hidden;}
 .cm-scr.on .cm-tv{visibility:visible;animation:cmOn .5s ease-out backwards;}
 @keyframes cmOn{0%{transform:scale(.02,.012);filter:brightness(3.2);}34%{transform:scale(1,.012);filter:brightness(3.2);}72%{transform:none;filter:brightness(1.7);}100%{transform:none;filter:brightness(1);}}
-.cm-rays{position:absolute;left:50%;top:40%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.075) 0 9deg,transparent 9deg 30deg);animation:cmSpin 26s linear infinite;}
-@keyframes cmSpin{to{transform:rotate(360deg);}}
-.cm-eq{position:absolute;bottom:0;width:46px;height:0;}
-.cm-scr.on .cm-eq{animation:cmEq 1.15s ease-in-out var(--d) infinite alternate;}
-@keyframes cmEq{from{transform:translateY(9px);}to{transform:translateY(-8px);}}
-.cm-eq i{position:absolute;left:7px;top:calc(var(--h) * -1);width:32px;height:90px;border-radius:5px 5px 0 0;}
-.cm-eq img{position:absolute;left:0;bottom:calc(var(--h) - 4px);width:46px;height:auto;}
-.cm-play{position:absolute;left:142.5px;top:122px;width:172px;height:172px;margin:-85px 0 0 -86px;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:none;}
-.cm-scr.on .cm-play{animation:cmPlayIn .5s cubic-bezier(.3,1.45,.5,1) .4s backwards;}
-@keyframes cmPlayIn{from{opacity:0;transform:scale(.2);}to{opacity:1;transform:none;}}
-.cm-play img{position:absolute;left:0;top:0;width:100%;height:100%;animation:cmBeat 1.4s ease-in-out .9s infinite;}
-@keyframes cmBeat{0%,100%{transform:none;}50%{transform:scale(1.07);}}
-.cm-ring{position:absolute;left:23px;top:22px;width:126px;height:126px;border-radius:50%;box-sizing:border-box;border:4px solid rgba(255,226,130,.95);opacity:0;}
-.cm-scr.on .cm-ring{animation:cmRing 2.1s ease-out .9s infinite;}
-.cm-scr.on .cm-ring.b{animation-delay:1.95s;}
-@keyframes cmRing{0%{opacity:.85;transform:scale(.96);}100%{opacity:0;transform:scale(1.62);}}
-.cm-play.go img{animation:cmPress .5s cubic-bezier(.3,1.3,.5,1) both;}
-@keyframes cmPress{0%{transform:none;}28%{transform:scale(.84);}62%{transform:scale(1.12);}100%{transform:none;}}
-.cm-scr.on .cm-play.go .cm-ring{animation:cmRing .7s ease-out both;}
-.cm-scr.graph .cm-tv{opacity:0;transition:opacity .6s ease .7s;}
-.cm-graph{position:absolute;inset:0;border-radius:19px;background:#FDDEC8;opacity:0;pointer-events:none;}   /* (it lies over the play button, unseen, from the start) */
-.cm-scr.graph .cm-graph{opacity:1;transition:opacity .55s ease .6s;}
+.cm-tx{position:absolute;left:0;top:0;transform-origin:0 0;}   /* (laid out as large as it is seen in the wide view, then stretched with the screen: so the button is round there) */
+.cm-tx canvas{position:absolute;left:0;top:0;width:100%;height:100%;}
+.cm-tx.flat{background:radial-gradient(circle at 50% 50%,#2A2352 0,#120F2B 72%);}
+.cm-liq{position:absolute;left:50%;top:50%;width:137px;height:137px;margin:-68.5px 0 0 -68.5px;border-radius:50%;background-size:100% 100%;transform:scale(0);}   /* (no WebGL: the liquid's picture, slowly round) */
+.cm-play{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:none;transform:scale(0);will-change:transform;}
+.cm-play:disabled{pointer-events:none;}
+.cm-play img{position:absolute;left:0;top:0;width:100%;height:100%;filter:drop-shadow(0 3px 5px rgba(8,4,34,.45));}
+.cm-graph{position:absolute;inset:0;border-radius:19px;background:#FDDEC8;opacity:0;pointer-events:none;isolation:isolate;}
+.cm.near .cm-graph{opacity:1;}
 .cm-gin{position:absolute;inset:0;transform-origin:50% 48%;transition:transform .42s cubic-bezier(.3,1.6,.5,1);}
 .cm-graph.ph .cm-gin{transform:scale(1.035);}
 .cm-gin > *{position:absolute;}
 .cm-gt{text-align:center;font-weight:700;font-size:22px;line-height:46px;white-space:nowrap;}
-.cm-field{background:#FFFFFF;}
 .cm-ax{background:#5A300E;border-radius:2px;z-index:3;}
-.cm-gl{background:#D0DCFF;opacity:.7;z-index:2;}
-.cm-num{text-align:center;font-weight:700;font-size:22px;line-height:44px;}
+.cm-gl{background:#FFFFFF;opacity:.9;z-index:2;transform:scaleX(0);transform-origin:0 50%;}
+.cm-gl.in{transform:none;transition:transform .3s cubic-bezier(.2,.8,.3,1);}
+.cm-num{text-align:center;font-weight:700;font-size:22px;line-height:44px;opacity:0;transform:scale(.3);}
+.cm-num.in,.cm-num:first-of-type{opacity:1;transform:none;transition:transform .34s cubic-bezier(.3,1.6,.5,1),opacity .14s ease;}
 .cm-name{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;line-height:1;white-space:nowrap;z-index:4;}
 .cm-name span{display:inline-block;padding-top:3px;transition:color .2s ease,transform .36s cubic-bezier(.3,1.6,.5,1);}
 .cm-name.hi span{color:#DE4F00;transform:scale(1.14);}
 .cm-bar{clip-path:inset(-24px -20px 0 -20px);z-index:1;}
 .cm-pop{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .38s cubic-bezier(.3,1.6,.5,1),filter .3s ease;}
-.cm-bar.ph .cm-pop{transform:scale(1.2,1.035);filter:brightness(1.05) drop-shadow(0 0 5px rgba(255,166,20,.8));}
-.cm-fill{position:absolute;left:0;top:0;width:100%;height:calc(100% + 16px);border-radius:4px 4px 0 0;transition:transform .42s cubic-bezier(.3,1.5,.5,1);}
+.cm-bar.ph .cm-pop{transform:scale(1.2,1.035);filter:brightness(1.12) drop-shadow(0 0 5px rgba(255,166,20,.8));}
+.cm-fill{position:absolute;left:0;top:0;width:100%;height:calc(100% + 16px);border-radius:4px 4px 0 0;background:#A24E0B;transition:transform .42s cubic-bezier(.3,1.5,.5,1);}   /* (one colour: Figma) */
 .cm-bar.up .cm-pop{animation:cmUp .5s ease-out;}
-@keyframes cmUp{0%,100%{transform:none;filter:none;}35%{transform:scaleX(1.16);filter:brightness(1.14);}}
+@keyframes cmUp{0%,100%{transform:none;filter:none;}35%{transform:scaleX(1.16);filter:brightness(1.3);}}
 .cm-shine{position:absolute;left:0;bottom:0;width:100%;overflow:hidden;border-radius:4px 4px 0 0;}
 .cm-tip{border-width:1.5px;border-radius:5px;}
+/* the finale: a toy of each kind on its bar */
+.cm-pal{z-index:5;opacity:0;transform:translateY(16px) scale(.2);transform-origin:50% 100%;transition:transform .3s ease-in,opacity .24s ease-in;}
+.cm-pal.in{opacity:1;transform:none;transition:transform .42s cubic-bezier(.3,1.7,.5,1),opacity .12s ease-out;}
+.cm-pal i{position:absolute;inset:0;background-size:contain;background-position:50% 100%;background-repeat:no-repeat;transform-origin:50% 100%;will-change:transform;}
 .cm-track{box-sizing:border-box;border:1.5px solid #5A300E;border-radius:40px;background:#FFF3E8;overflow:hidden;}
 .cm-track i{position:absolute;left:-1.5px;top:-1.5px;width:217px;height:12px;background:linear-gradient(90deg,#FB3A37 0,#FC700C 25%,#FDDC3A 50.481%,#C2F058 74.519%,#11B900 100%);transition:clip-path .5s cubic-bezier(.3,1.2,.5,1);}
 .cm-knob{box-sizing:border-box;border:1.5px solid #5A300E;border-radius:50%;background:#FFFFFF;transition:transform .5s cubic-bezier(.3,1.2,.5,1);}
@@ -4416,8 +4403,8 @@ body.loaded .l4t-lids img{animation:l4tBlink 10s step-end 3s infinite;}
 /* its two questions */
 .cm-set{left:0;top:0;width:0;height:0;z-index:4;}
 .cm-set > *{position:absolute;}
-.cm-q{text-align:center;font-weight:700;font-size:38px;line-height:70px;white-space:nowrap;}
-.cm-opt .l4-olab{font-size:28px;font-weight:700;}
+.cm-q{text-align:center;font-weight:700;font-size:39px;line-height:70px;white-space:nowrap;}
+.cm-opt .l4-olab{font-size:34px;font-weight:700;}
 .cm-opt .l4-face.pulse{animation-name:l4Pulse;}
 /* the bird (HI02H12_L01_S01's, its measures times 254 / 220) */
 .cm-bird{width:0;height:0;z-index:9;}

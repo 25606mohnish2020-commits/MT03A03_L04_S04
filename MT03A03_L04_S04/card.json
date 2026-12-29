@@ -685,6 +685,7 @@
    "prompt_hi": "एक-एक करके खिलौने पकड़िए और स्तम्भ आरेख बनाइए।",
    "audio": {
     "intro": "vo_p4_intro",
+    "done": "vo_p4_done",
     "que_1": "vo_p4_que_1",
     "wa1_1": "vo_p4_wa1_1",
     "wa2_1": "vo_p4_wa2_1",
@@ -700,13 +701,12 @@
      "assets/l4/cm_wide.webp",
      "assets/l4/cm_near.webp",
      "assets/l4/cm_parts.webp",
-     "assets/l4/cm_cone.webp",
      "assets/l4/cm_joker.webp",
      "assets/l4/cm_car.webp",
      "assets/l4/cm_ball.webp",
      "assets/l4/cm_teddy.webp",
      "assets/l4/cm_bird.webp",
-     "assets/btn-play-round.svg"
+     "assets/l4/cm_play.webp"
     ]
    }
   },
@@ -830,6 +830,7 @@
    "vo_p3_wa2": "assets/Audio/vo_p3_wa2.mp3",
    "vo_p3_wa3": "assets/Audio/vo_p3_wa3.mp3",
    "vo_p4_intro": "assets/Audio/vo_p4_intro.mp3",
+   "vo_p4_done": "assets/Audio/vo_p4_done.mp3",
    "vo_p4_que_1": "assets/Audio/vo_p4_que_1.mp3",
    "vo_p4_wa1_1": "assets/Audio/vo_p4_wa1_1.mp3",
    "vo_p4_wa2_1": "assets/Audio/vo_p4_wa2_1.mp3",
@@ -946,6 +947,7 @@
    "vo_p3_wa2": "किस नाश्ते का स्तम्भ सबसे छोटा है?",
    "vo_p3_wa3": "इडली का स्तम्भ सबसे छोटा है। इसलिए सबसे कम बच्चों को इडली पसंद है।",
    "vo_p4_intro": "आज माधव बाज़ार से अपने और अपने दोस्तों के लिए खिलौने लाया। माधव के पास कौन-से खिलौने कितने हैं? चलिए, जानने के लिए एक-एक करके खिलौने पकड़िए और स्तम्भ आरेख बनाइए।",
+   "vo_p4_done": "वाह! आपने सारे खिलौने पकड़ लिए और स्तम्भ आरेख भी बना लिया।",
    "vo_p4_que_1": "सबसे कम कौन-सा खिलौना है?",
    "vo_p4_wa1_1": "सभी स्तम्भों की ऊँचाई ध्यान से देखिए।",
    "vo_p4_wa2_1": "किस खिलौने का स्तम्भ सबसे छोटा है?",
@@ -6267,6 +6269,59 @@
     [
      "बनाइए।",
      11.21
+    ]
+   ]
+  },
+  "vo_p4_done": {
+   "d": 4.74,
+   "w": [
+    [
+     "वाह!",
+     0.05
+    ],
+    [
+     "आपने",
+     0.93
+    ],
+    [
+     "सारे",
+     1.3
+    ],
+    [
+     "खिलौने",
+     1.76
+    ],
+    [
+     "पकड़",
+     2.17
+    ],
+    [
+     "लिए",
+     2.47
+    ],
+    [
+     "और",
+     3.07
+    ],
+    [
+     "स्तम्भ",
+     3.19
+    ],
+    [
+     "आरेख",
+     3.54
+    ],
+    [
+     "भी",
+     3.92
+    ],
+    [
+     "बना",
+     4.06
+    ],
+    [
+     "लिया।",
+     4.3
     ]
    ]
   },

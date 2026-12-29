@@ -4065,9 +4065,10 @@ const L4 = (function(){
     const F = { camera: ["l4_camera3.mp3", 1, 1], click: ["l4_click.mp3", 1, 1], chicks: ["l4_chicks.mp3", .3, 1], chime: ["l4_chime.mp3", .5, 5],
                 btn_in: ["l4_btn_in.ogg", .85, 2], plus: ["l4_plus.ogg", .85, 3], minus: ["l4_minus.ogg", .7, 3], tick_in: ["l4_tick_in.ogg", .35, 2], tick_tap: ["l4_tick_tap.ogg", .25, 2],
                 opt: ["l4_option_pop.ogg", .7, 5], opts: ["sfx_options.wav", 1, 2], pop: ["l4_tap_pop.ogg", .175, 3],
-                /* the claw machine's (P4), each made as loud as it is to be heard */
-                cm_btn: ["cm_btn.ogg", 1, 3], cm_on: ["cm_on.ogg", 1, 1], cm_start: ["cm_start.ogg", 1, 1], cm_lamp: ["cm_lamp.ogg", 1, 2], cm_zoom: ["cm_zoom.ogg", 1, 1], cm_motor: ["cm_motor.ogg", 1, 2],
-                cm_drop: ["cm_drop.ogg", 1, 1], cm_lift: ["cm_lift.ogg", 1, 1], cm_grab: ["cm_grab.ogg", 1, 1], cm_miss: ["cm_miss.ogg", 1, 1], cm_fold: ["cm_fold.ogg", 1, 1],
+                /* the claw machine's (P4), each made as loud as it is to be heard. From the user's folder "Claw game sound effects": the music, cm_coin, cm_combo, cm_lines, and in cm_liquid, cm_show and cm_party */
+                cm_btn: ["cm_btn.ogg", 1, 3], cm_on: ["cm_on.ogg", 1, 1], cm_zoom: ["cm_zoom.ogg", 1, 1], cm_motor: ["cm_motor.ogg", 1, 2], cm_drop: ["cm_drop.ogg", 1, 1], cm_lift: ["cm_lift.ogg", 1, 1], cm_fold: ["cm_fold.ogg", 1, 1],
+                cm_liquid: ["cm_liquid.ogg", 1, 1], cm_music: ["cm_music.ogg", .8, 2], cm_show: ["cm_show.ogg", 1, 1], cm_party: ["cm_party.ogg", 1, 1], cm_lines: ["cm_lines.ogg", 1, 1], cm_coin: ["cm_coin.ogg", 1, 3], cm_combo: ["cm_combo.ogg", 1, 1],
+                cm_joker: ["cm_joker.ogg", 1, 2], cm_car: ["cm_car.ogg", 1, 2], cm_ball: ["cm_ball.ogg", 1, 2], cm_teddy: ["cm_teddy.ogg", 1, 2], cm_oops: ["cm_oops.ogg", 1, 1],
                 /* the title page: a row's first star reaches the table (MT02A05_L01_S01's sfx_title_smiley, the same file) */
                 title_star: ["l4_title_star.ogg", 1, 3] };
     const P = {}, B = {};
@@ -4075,20 +4076,22 @@ const L4 = (function(){
       if(!P[n]){ P[n] = []; for(let i = 0; i < F[n][2]; i++){ const a = document.createElement("audio"); a.preload = "auto"; a.className = "l4-snd"; a.src = Assets.url(SFX_DIR + F[n][0]); document.body.appendChild(a); P[n].push(a); } }
       if(!(n in B)){ const b = Assets.blob(SFX_DIR + F[n][0]), c = b && _ac(); if(c){ B[n] = null; b.arrayBuffer().then(x => c.decodeAudioData(x)).then(x =>{ B[n] = x; }, ()=>{}); } }
       return P[n]; };
-    function play(n, vol){
+    /* o (P4): { at: from where in the file, loop: [from, to] round and round, rate: how fast, and so how high }; t() then counts from its start on, all rounds together */
+    function play(n, vol, o){
+      o = o || {}; const from = o.at || 0, L = o.loop;
       const v = vol == null ? F[n][1] : vol, l = ready(n), c = B[n] ? _ac() : null;
       if(c && c.state === "running"){
         const s = c.createBufferSource(), g = c.createGain(), t0 = c.currentTime, lag = Math.min(.25, c.outputLatency || 0); let over = false;
-        s.buffer = B[n]; g.gain.value = v; s.connect(g).connect(c.destination); s.onended = ()=>{ over = true; }; s.start();
+        s.buffer = B[n]; g.gain.value = v; if(o.rate) s.playbackRate.value = o.rate; if(L){ s.loop = true; s.loopStart = L[0]; s.loopEnd = L[1]; } s.connect(g).connect(c.destination); s.onended = ()=>{ over = true; }; if(from) s.start(0, from); else s.start();
         return { n, dead: false, get over(){ return over; }, t: ()=> over ? s.buffer.duration : Math.max(0, c.currentTime - t0 - lag),
           vol(x, ms){ const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(x, t + Math.max(10, ms || 0) / 1000); },
           stop(ms){ this.vol(0, ms || 20); setTimeout(()=>{ try{ s.stop(); }catch(e){} }, (ms || 20) + 30); } };
       }
-      const a = l.find(x => x.paused || x.ended) || l[(l._n = ((l._n || 0) + 1) % l.length)], H = { n, dead: false, get over(){ return a.ended; }, t: ()=> a.currentTime,
+      const a = l.find(x => x.paused || x.ended) || l[(l._n = ((l._n || 0) + 1) % l.length)], H = { n, dead: false, get over(){ return a.ended; }, rounds: 0, t(){ if(L && a.currentTime >= L[1]){ a.currentTime -= L[1] - L[0]; H.rounds++; } return Math.max(0, a.currentTime - from + (L ? H.rounds * (L[1] - L[0]) : 0)); },
         vol(x, ms){ clearInterval(a._fd); const from = a.volume, t0 = performance.now(); a._fd = setInterval(()=>{ const k = Math.min(1, (performance.now() - t0) / Math.max(10, ms || 0)); a.volume = Math.max(0, Math.min(1, from + (x - from) * k)); if(k >= 1) clearInterval(a._fd); }, 16); },
         stop(ms){ this.vol(0, ms || 20); const my = a._use; setTimeout(()=>{ if(a._use === my) a.pause(); }, (ms || 20) + 30); } };
       clearInterval(a._fd); a._use = (a._use || 0) + 1;
-      try{ a.pause(); if(a.currentTime) a.currentTime = 0; a.volume = Math.min(1, v); const p = a.play(); if(p && p.catch) p.catch(()=>{ H.dead = true; }); }catch(e){ H.dead = true; }
+      try{ a.pause(); if(a.currentTime !== from) a.currentTime = from; if(o.rate || a._rate){ a.preservesPitch = false; a.playbackRate = a._rate = o.rate || 1; } a.volume = Math.min(1, v); const p = a.play(); if(p && p.catch) p.catch(()=>{ H.dead = true; }); }catch(e){ H.dead = true; }
       return H;
     }
     /* the chime of a coloured block: a quick swipe's blocks each have theirs, the one before giving way */
@@ -4900,105 +4903,214 @@ SlideModules.L4_SCENE = (function(){
   return { mount };
 })();
 
-/* ---------- P4: the claw machine (Figma 492:2253 the machine, 490:2020 the game, 492:2446 and 494:2692 its two questions) ----------
-   The bird comes in, says what to do and leaves; the machine's screen lights up with a play button; the machine starts and the camera goes in;
-   ← → move the claw, पकड़ो catches the toy under it, and each toy caught is one more on its bar. All 14 caught: the claw folds away, two questions. */
+/* ---------- P4: the claw machine (Figma 734:15950 the machine, 734:16143 the game, 735:17266 and 739:2 its two questions) - user 2026-12-29 ----------
+   The bird comes in, says what to do and leaves. The machine's screen lights up: the user's play button, its colours flowing slowly like a liquid. Tapped, the
+   liquid floods the screen, the room goes a little darker, a neon light runs round the inside of the glass, and to the machine's own music the claw wakes up and
+   dances for five seconds; then the camera goes in. ← → move the claw, पकड़ो catches the toy under it, and each toy caught is one more on its bar. The first time
+   there is nothing under it, the claw has a little accident; after that it finds the nearest toy by itself. All 14 caught: the finale (claw, lights, toys on their
+   bars, the voice), then the claw folds away, two questions.
+   The claw, the lights, the toys' hops and the machine's trembling are all worked out from one clock, the music's own, in beats (MU): they cannot run apart. */
 SlideModules.L4_CLAW = (function(){
-  const px = L4.px, S = L4.S, ART = L4.ART, again = L4.again, lerp = (a, b, t)=> a + (b - a) * t, clamp = (v, a, b)=> Math.max(a, Math.min(b, v)), soft = t =>{ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  const F = { room: ART + "cm_room.webp", wide: ART + "cm_wide.webp", near: ART + "cm_near.webp", bird: ART + "cm_bird.webp" }, PARTS = ART + "cm_parts.webp", CONE = ART + "cm_cone.webp", PLAY = "assets/btn-play-round.svg";
+  const px = L4.px, S = L4.S, ART = L4.ART, again = L4.again, TAU = Math.PI * 2, RAD = Math.PI / 180, { sin, cos, exp, abs, min, max } = Math;
+  const lerp = (a, b, t)=> a + (b - a) * t, clamp = (v, a, b)=> max(a, min(b, v)), soft = t =>{ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, step = (a, b, x)=> soft((x - a) / (b - a)),
+        hill = (x, c, w)=>{ const q = (x - c) / w; return q > -1 && q < 1 ? .5 + .5 * cos(Math.PI * q) : 0; };                       // (step: from 0 to 1 between a and b; hill: up to 1 at c and down again, w to either side)
+  const F = { room: ART + "cm_room.webp", wide: ART + "cm_wide.webp", near: ART + "cm_near.webp", parts: ART + "cm_parts.webp", bird: ART + "cm_bird.webp" }, PARTS = F.parts, PLAY = ART + "cm_play.webp";
   /* a place in the drawing of the whole machine (w) or in that of its front (n) -> the stage; wr, nr: the box left, top, right, bottom */
-  const wx = x => 57 + x * 1230 / 1670, wy = y => 62 + y * 693 / 941, nx = x => -154 + x * 1641 / 1670, ny = y => 116 + y * 924 / 942, NK = 1641 / 1670, NH = 924 / 942;
+  const WK = .73881, NK = .98193, wx = x => 672 + (x - 838.5) * WK, wy = y => 62 + y * WK, nx = x => 666.5 + (x - 836) * NK, ny = y => 116 + y * NK;
   const wr = (a, b, c, d)=> [wx(a), wy(b), wx(c) - wx(a), wy(d) - wy(b)], nr = (a, b, c, d)=> [nx(a), ny(b), nx(c) - nx(a), ny(d) - ny(b)];
   /* the same lines of the machine in both drawings: along them the one turns into the other as the camera goes in */
-  const XW = [0, 182, 462, 494.5, 708, 1257, 1480.5, 1668.5], XN = [3.5, 186, 476, 508, 710, 1259, 1482, 1670],
-        XV = [0, 194.6, 529.4, 559.6, 998.5, 1026.6, 1468.9, 1668.5], XM = [3.5, 197.3, 533.2, 562.7, 1002, 1030.3, 1470.1, 1670],   /* (these: under the counter, its three panels) */
-        YW = [119.5, 236.5, 541, 593, 615, 708.5, 761.5, 766.5, 772, 775.5, 794, 830, 941], YN = [0, 117, 427, 476, 497, 599, 652.5, 658.5, 862, 867, 890, 928, 942], LOW = 5, ROOM = [[-223, -5, 1779, 759], [-829, -225, 3017, 1286]];
-  /* the toys. n: how many; seen: their middle and their top in their picture; dip, grip: how deep the claw goes over them, how far it stays open on them; bar: left, colour (Figma) */
-  const TOY = { joker: { hi: "जोकर",  n: 5, pic: ART + "cm_joker.webp", mid: .491, top: .1,  dip: 20, grip: -3,  bar: [89, "linear-gradient(90deg,#FB403E 50%,#0579DB 50%)"], name: 101 },
-                car:   { hi: "गाड़ी",  n: 3, pic: ART + "cm_car.webp",   mid: .511, top: .1,  dip: 6,  grip: 12,  bar: [145, "#0483E9"], name: 155 },
-                ball:  { hi: "गेंद",   n: 4, pic: ART + "cm_ball.webp",  mid: .49,  top: .11, dip: 2,  grip: -1,  bar: [194, "#FCD322"], name: 205.5 },
-                teddy: { hi: "टेडी",  n: 2, pic: ART + "cm_teddy.webp", mid: .497, top: .09, dip: 7,  grip: -2,  bar: [239, "#E18340"], name: 250.5 } }, KIND = ["joker", "car", "ball", "teddy"], ALL = 14;
-  /* where they lie, back to front: in the game, and seen from further off */
-  const LIE = [["joker", [859,442,126,115], [818,388,100,92]], ["ball", [470,464,90,90], [494,405,71,71]], ["ball", [1123,467,90,90], [1027,405,71,72]], ["ball", [595,467,90,90], [600,429,72,72]], ["joker", [348,433,132,121], [417,387,104,95]],
-               ["joker", [1182,473,114,105], [1068,421,90,82]], ["car", [396,508,116,77], [447,436,91,61]], ["car", [1039,508,116,77], [962,436,91,61]], ["teddy", [981,447,116,106], [908,394,92,83]], ["teddy", [738,455,116,106], [726,395,92,83]],
-               ["ball", [933,500,90,90], [868,434,71,71]], ["joker", [803,482,114,105], [772,418,91,83]], ["joker", [515,480,114,105], [526,414,90,83]], ["car", [652,501,116,77], [653,418,91,61]]];
-  /* the machine's moving parts, cut from the drawing: place in their sheet (380 x 594), place in the drawing, size */
-  const P = {"trolley":[0,472,945,117,93,70],"stem":[0,0,972,-53,44,318],"armL":[96,472,940,243,41,65],"armR":[140,472,1005,243,41,65],"foot_l":[109,321,756,504,104,72],"cap_l":[184,472,766,511,83,50],"wide_l":[47,0,692,619,106,73],"foot_g":[0,397,867,504,181,72],"cap_g":[0,545,879,512,161,49],"wide_g":[156,0,801,619,197,73],"foot_r":[184,397,1058,504,104,72],"cap_r":[270,472,1069,511,84,50],"wide_r":[0,321,1008,619,106,73]};
-  const part = (n, dx, dy)=>{ const [sx, sy, x, y, w, h] = P[n]; return px((x - dx) * NK, (y - dy) * NH, w * NK, h * NH) + ";" + L4.bgi(PARTS) + ";background-size:" + 380 * NK + "px " + 594 * NH + "px;background-position:" + -sx * NK + "px " + -sy * NH + "px"; };
+  const XW = [16, 143.3, 182.3, 517, 547.7, 751, 1245, 1474.7, 1508.4, 1660], XN = [20, 147.8, 186.2, 544, 576.8, 782, 1250, 1477.3, 1514, 1666],
+        XV = [16, 117.4, 140.6, 193.5, 527.1, 556.9, 993.9, 1021.6, 1462.2, 1514.7, 1536.3, 1660], XM = [20, 122, 142.3, 196.4, 531.5, 560.8, 999.5, 1026.7, 1466.3, 1520.1, 1538.1, 1666],   /* (these: from the counter down) */
+        YW = [117.3, 235.1, 260.4, 536.2, 590, 613.7, 700.7, 714.1, 759.7, 765, 774, 793, 829, 936], YN = [0, 116, 141, 423, 472.7, 493.6, 589.9, 602.9, 650.5, 657, 862.4, 887.9, 925, 940], LOW = 5, ROOM = [[-223, -5, 1779, 759], [-829, -225, 3017, 1286]],
+        SHADE = [[165, 547, 1007, 133], [-14, 660, 1360, 372]];                                                                       // the machine's shadow on the floor (Figma), and where it is once the camera is in
+  /* the toys. n: how many; seen: their middle and their top in their picture; dip, grip: how deep the claw goes over them, how far it stays open on them; bar: left, width (Figma), name: its middle;
+     say: its voice, as it is caught, and rgb: the light it throws */
+  const TOY = { joker: { hi: "जोकर",  n: 5, pic: ART + "cm_joker.webp", mid: .491, top: .1,  dip: 20, grip: -3, bar: [98.25, 29.1], name: 112,   say: "cm_joker", rgb: [1, .24, .42] },
+                car:   { hi: "गाड़ी",  n: 3, pic: ART + "cm_car.webp",   mid: .511, top: .1,  dip: 6,  grip: 12, bar: [169, 29],     name: 183,   say: "cm_car",   rgb: [.14, .55, 1] },
+                ball:  { hi: "गेंद",   n: 4, pic: ART + "cm_ball.webp",  mid: .49,  top: .11, dip: 2,  grip: -1, bar: [231, 30],     name: 246.5, say: "cm_ball",  rgb: [1, .74, .16] },
+                teddy: { hi: "टेडी",  n: 2, pic: ART + "cm_teddy.webp", mid: .497, top: .09, dip: 7,  grip: -2, bar: [288, 30],     name: 303.5, say: "cm_teddy", rgb: [1, .50, .20] } }, KIND = ["joker", "car", "ball", "teddy"], ALL = 14;
+  /* where they lie: in the game (back to front), seen from further off, and how far to the front they are there. The first car stands in the middle at first; in the opening dance the claw taps
+     its roof and it drives off to its place in the game */
+  const LIE = [["joker", [859,442,126,115], [818,388,100,92], 0], ["ball", [507,467,90,90], [494,405,71,71], 1], ["ball", [1123,467,90,90], [1027,405,71,72], 2], ["ball", [625,467,90,90], [600,429,72,72], 13], ["joker", [410,436,132,121], [454,415,94,86], 4],
+               ["joker", [1182,473,114,105], [1053,419,90,82], 5], ["car", [444,508,116,77], [694,439,91,61], 11], ["car", [1039,507,116,77], [962,436,91,61], 7], ["teddy", [981,447,116,106], [908,394,92,83], 8], ["teddy", [738,455,116,106], [724,392,92,83], 9],
+               ["ball", [933,498,90,90], [868,434,71,71], 3], ["joker", [803,481,114,105], [772,418,91,83], 10], ["joker", [560,480,114,105], [526,414,90,83], 12], ["car", [682,502,116,77], [653,418,91,61], 6]], DRIVER = 6, PARK = [486, 444];
+  /* the machine's moving parts, cut from the drawing: place in their sheet (SHEET, stored twice as large), place in the drawing, size */
+  const SHEET = [380,318], P = { armL: [111,78,961,231,49,70], armR: [163,78,1023,231,48,70], cap_g: [2,267,876,507,160,49], cap_l: [190,211,763,507,83,49], cap_r: [165,267,1065,507,84,49], foot_g: [2,211,864,521,185,53], foot_l: [2,154,752,520,106,54], foot_r: [111,154,1055,520,106,54], hub: [252,267,998,210,37,48], rib: [292,267,1005,197,22,8], trolley: [214,78,966,117,96,67], wide_g: [110,2,799,617,199,73], wide_l: [2,2,689,617,105,73], wide_r: [2,78,1002,617,106,73] };
+  const part = (n, dx, dy)=>{ const [sx, sy, x, y, w, h] = P[n]; return px((x - dx) * NK, (y - dy) * NK, w * NK, h * NK) + ";" + L4.bgi(PARTS) + ";background-size:" + SHEET[0] * NK + "px " + SHEET[1] * NK + "px;background-position:" + -sx * NK + "px " + -sy * NK + "px"; };
   /* the buttons: what each is, its outline in the near and in the wide drawing */
-  const BTN = { l: { say: "बाएँ", n: [762, 512, 853.5, 570], w: [699.5, 626, 790.5, 684] }, g: { say: "पकड़ो", n: [875.5, 512.5, 1044.5, 569.5], w: [810, 625.5, 996, 684] }, r: { say: "दाएँ", n: [1065, 512, 1156.5, 570], w: [1014.5, 626, 1106, 684] } };
-  const CLAW = 993.2, X0 = nx(CLAW), HUB = ny(264), LEFT = 407, RIGHT = 1242, WELL = nr(510, 117, 1481, 475);
+  const BTN = { l: { say: "बाएँ", n: [759, 509, 848.5, 566.5], w: [696.8, 624.5, 784.8, 683] }, g: { say: "पकड़ो", n: [872.5, 509, 1040.5, 566.5], w: [806.5, 624.5, 990.5, 683] }, r: { say: "दाएँ", n: [1063, 509, 1152, 566.5], w: [1010, 624.5, 1099, 683] } };
+  /* the glass, near and wide; the claw: its middle in the drawing, where it hangs in the game (X0) and in the wide view (XS: in the game's px), its hub's lower end, how far it goes to either side, and the floor below its hub's middle */
+  const GN = nr(576.8, 116, 1477.3, 472.7), GW = wr(547.7, 235.1, 1474.7, 590), MX = 1016.62, X0 = nx(MX), XS = GN[0] + (782.2 - GW[0]) * GN[2] / GW[2], CK = .7524, HUB = ny(258), LEFT = 460, RIGHT = 1246, FLOOR = 243;
   /* the graph on the machine's screen (Figma), its lines at even steps */
-  const Y0 = 492, U = 34.4, yOf = v => Y0 - v * U;
+  const Y0 = 509, U = 43.6, yOf = v => Y0 - v * U;
+  /* the music (the user's "game music loop 7"): 145 beats a minute, 24 bars of four, round and round; cm_music.ogg starts .1 s before its first beat */
+  const BEAT = 60 / 145, LEAD = .1, ROUND = 96 * BEAT;
+
+  /* ---- light, from a fragment shader: one picture a frame on a canvas. null: no WebGL here (then plain CSS stands in) ---- */
+  function shade(cv, src, tex){
+    try{ const g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); if(!g) return null;
+      const sh = (t, s)=>{ const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if(!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o)); return o; }, p = g.createProgram(), U = {}, O = { ok: true };
+      g.attachShader(p, sh(g.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}")); g.attachShader(p, sh(g.FRAGMENT_SHADER, src)); g.linkProgram(p); if(!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); g.useProgram(p);
+      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(p, "a"); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
+      if(tex){ g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, tex); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); ["S", "T"].forEach(w => g.texParameteri(g.TEXTURE_2D, g["TEXTURE_WRAP_" + w], g.MIRRORED_REPEAT)); }
+      for(let i = 0, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i < n; i++){ const x = g.getActiveUniform(p, i).name; U[x] = g.getUniformLocation(p, x); }
+      cv.addEventListener("webglcontextlost", e =>{ e.preventDefault(); O.ok = false; cv.style.visibility = "hidden"; });
+      O.draw = v =>{ if(!O.ok) return; g.viewport(0, 0, cv.width, cv.height); for(const k in v) if(U[k]){ const x = v[k]; if(typeof x === "number") g.uniform1f(U[k], x); else g["uniform" + x.length + "fv"](U[k], x); } g.drawArrays(g.TRIANGLES, 0, 3); };
+      O.gone = ()=>{ O.ok = false; const x = g.getExtension("WEBGL_lose_context"); if(x) x.loseContext(); }; return O; }catch(e){ console.warn("[l4s04] no light:", e.message); return null; } }
+  const HEAD = `precision highp float;uniform vec2 S;uniform float K,T;const float PI2=6.2831853;
+float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float hash(float n){return fract(sin(n*91.345)*47453.5453);}`;
+  /* the liquid of the user's play button by itself, 512 x 512 (what lay hidden under the triangle filled in, on past the rim mirrored). In here, not in a file: opened from the disk, WebGL takes no picture from one */
+  const LIQ = "data:image/webp;base64,UklGRog1AABXRUJQVlA4IHw1AAAQxQGdASoAAgACPj0ai0QnKCcmqDTbaQAHiU3IVAiV746GQZ6k6B6CeW/13eFrOuTKjl51s+Gff8odAXA8//2vyu9qTjHvJ+u/i/V5wm+W81vuWzJeon+Gegd/lOrj6TfNoeQN/8/Rf8J/7/HP8O/zf//sqaO/pO3SmI//+0X/8a+cKp8hhm6fqA7vveYkuW210DtfeCR9/2KzLQ+if4jBGVZngUaW6OxZPR81Bcd4mBHQjXpae3u9QVvN5jAH/QUEclByQI/jBVBvh0NDxWg9uLXbLlxPpec9lAnaPLoE9Nok5Cx82p4xKqR8ZprZWyfP1uTr1lmABNCmJeB1Ltfwj1lu9L6hQv/to5PNJRfjv5du3PBrdBUO/2PlYNMZp2SBDz0EaHJttDKpETZdG6AzTS5WH3o0gefpQ/xMb6QJwMpkTVGpBfghTvOhVkUcwug/ioiUIqXAFVUB1+7vPlApiUibeviB4WkXtN14Y6e+kgRfBs68bKQB0j+NG79JuhWIqC1/L15dEbJs/AaRDNIwEIJ/oSGfYgNhRmZqoivYyjAWl6oDkvTxN04lzfmoYObB3rL56V+bxMYS7oEikeCHBN7/bmLu1Z6YhyGL0VS7kQvypmXwdXh69lEABkJ+LAi1h8atOic/ch/xNu34wv/kQyswAYgWgJ70sSUUEThEbF6UnLr4x51kutRp7t0YILo3Of8yqJ+QKsdKI5I9ec8bvBPaBLPkRmLz2HcnvJY/4AOvmfJepmf51ckHwO3Cys9+q6Yf3lKfnoGqmawbZkYOQt7xsEvDtvvsLTD4hYLc+4LkZUWSb9e8PhHDD5Cjbg3QDtrwTKcuOc/53FP+pHTRc7WwCbD2UQ7ccoSmH19lafaqx/Pe8KuW/v1v7pWMCU3/6+RPmNMXqWSSZRvdBYJ6mtgETZGIDGdVGKAhA38Vn8kNkQ57I7FAm/1astLQhirSEiQH0qzlOOjU++3AqlDHqCGu8TVs+qgnS9UKvHKsaJKlSgUGxkqit5Wo2jX96Pf6YZd2so55jKu57EANBiatICzb98bl0gbi9+I4d3U5Wx3XIEZBQXdzbnuuPTNLGaiLY/M93EFLn2xxWv0ioP3EwCS3WMkxllHjvMwdGkaE7r6MhEq5UD9b+bcUpN62HdhJAVKlTChTxnAn2jN/vw65oWrgomj+SCI6mf/7anCH9mOhiT/+nd79oJrozgBQvBsT3qNdPt6sGU+SR+bQMd2rfyIfEP7+jLo6/QvNcA1xt2Wacjm2JghDC/pdKBg6ZMj+vvp6Li7t9G8MDNCZM4cYH1rZKSX1Q2RqgZtl8Ei7FNAgRCiPc/u9RssLuSorygORtGwfYghGFAmoBbrUmetDfw0hdIElD9OV1ozPiHkF5c81h2Ug5aviKFYTdg4SXv1q3yqWBsASbxp9HV2/tTUnbL//9Ea70A/TadVePTvYWU5SNk7KcehSIIIPJ1hHl5aif4jMX+zd4Z6OWj35WyA49m8h2ZgU1p56MooxbO3lt7hZ21uFJJgPVjtqNmTbC+iASFE06RFY8bfZFpUSHLeeITrsVj9v///i1tVfWwDAm5ocpcL4w0pEer3dh0SwHMdrOPAE2mNC0EF4k3bJIhE5xpb2RhpbIa+VB8RkLHUs0a+KjU5D9zrVK83RA/vl1l7l2mljXH3GhVZ/giTecnUMy5K2TxsrqP////F//Td2M8cwRsHGfBMQXTf/t/xSBNIb4ZQHwxW5cYIl0WeW1AjDO9AiP0R/AjLaeXb+EuZEdSFZK46ATQnRcGki591fGgwuNYoTzF+SsggvaMualAEnNqwx/HrudC1Vije4XfR5LBy/n/0Dt9ZB+dbdOfeZRt///+qRxScxa/jLmVeXEAdbQRraru5AsSVS4dfgTboCuwLicLWIy/+1zF/oKwMBcGn9vT+4TVqhnQIXjVz4ppAMWYo0fU5XFsPDfpZe/gp+EeC1cKBw/zvbSrD1UnMr78etqudXUUUKtszXvSePz///9c8BxJfHdPZrLZT4UVANXE2+eO+5LQI5X5ZgZPdf+EbWhtN0tt/H6Pz8IkhoJS71qHAH+1ct/e0MKwtpqUCusvO1+fz+D5DRRLCMwpCpIfujRl9QUVUrSgmvRaJcs3Ewhc7mRYGYH81wH3f9tf0D+gcuCPY2Oev4f8yzzIIZy7p3nFkTrf/+zuHCY5UkwzMVKbGbveF3J8JqEcvURKUfIZX+yPzyTdRpm79MhPR/l22Q0LpNMPL3n24DkTkRWfp185Q48gk3WMp0Cj8S7YYR+quiLZFDdIjogmKmj+GCQFhR25x1vGR/84TksgIZ4LimZHwGWLf/////wCBs/4D6LTxDcAZQvoEEW2/jlcy9iwVVF0sLuOPG42UW5r0zsnK0nX2SMkZDZS7jlZQQW+X3Ds9Xa/FoiJy3g5VH67ynFoqbB3J0oBITjWTpo/vryjusfNDYJI5/5+GLZp3P8LyrP6Uhkd/+J7JltTYGTdTiOWjUXweFUoGwu+0Fkn8PTnF0MO76+6AEhjOtBi9G0yPRjI7pMawcNqASze2NQ6Q+R/0txAXSh8TZq0XPXJET1tHGQFr408h9iDbmhyXczv/a/YQe3NP9M9ZZbtNmqZvQJqE3T+6OTTgdA220S5vQaoKqNT9EuBJ9P684hcthnmlUS8lTyLCrVuhRJlatC6i3S4Udmg1sEdl7cX6SQHOZtsJ6iRe4NcdULzOg7GXElCDobbxKltrej0nY34tjEdaj0M9C/HpYBte9vQ2uT47B877wMImcIJHLAH1IeomKUOc+Nk1g+E1MYhZ8+dOT3HAXXa8CJBAMXss4f7Dicv4LBPw1SvpCil3JvuE/claOqEClxmtv4q0uLkRI661PiTJJbJsUwgjYMY0WL/nNcIwQJ2Sl07U7HAhTicAy2TBHK9TV5FCzLqe/jaIPj5vV2cnokLVSqScDnYmfGNUbEgKpkan7bOe6Ua60m7qZwrEI0dn30pQavalI2n55yvuRp7cUDEWPsIcpA3IS7oBeuetMYZLLQhi8GfImf0R048IiIPnqk8eWpjfMCVXTPuZnX6zQfzNGBj7e17ENjwT95vV6XvOON8FnBfhqT6o6HE7QcoizIlhgoVHWs8QV6OzW0MtNWPjccd47uHp3DUeJJ+XHZjCQrRX1To1h0mSFfY5eY6rv+GW6mu9Rg4xK8sI2WNrl/2Qucbrj3snBpGCu7MHb9N7osVHCibVRhkr7tCasneE9/lE5rziXzN0AUhZ5RfkrIh/PRv+QcY22K/GzBcg8punlvRLVbR/ojgvutQ6aRMIf9cSsC+p8Tpxsbb2OfLx+dBINtKsOXGHDwUhA1rgEeFgvx9D+Ilc29XmcBvHl5YGfIoSJaOzPlZxVMtz3beRl1RLrAakkq99PJaEnc0y2BKO4h2JD/PBhNERV34iQ+aeA1JJrYOEaiE/F6Rh5uos6H0I8PJk9JcZabE0DuwCO86uuL7npKhaq3oy11ALe550tgiNnPsEua6apvW8TB6KJrXEeCtg05MWkhA8nTC6mDEMmdK1dsXqNeNNrBDi+XC5Bun+jsOd6akMbhrQDeWq/igOnN0/vZpG8fnLXKEgx3ZASANRwiCWcTwfSovagoe0toQUPjHxCkWXJk7564eEVtvZ4ObiNHfUPPH8ZsrHbOJ10HFGL+3wrV4K35iMOTDfKo1JFmF/4KIaxlqJwyQsQcW8ewIJcDfm7nY1ZY+NQIwoc9+nwnsiaWLfG9rYElorL64kb/YgHIqkCiWfs4XgLY5FoyB+J5JPsAwrJ57IorkxX7HDyOFsMPmPlyKzyKuIcNSzdMAj0MStCdBpehr98ele+So7xCc3EtyCofij5njSXPYzd8DF9o9me39SrXBpbYef08i60zPY/vnU5NfmXZRqpwdrZwAROOd6eULCXIHiH8FJWUBWxpX2S8trE+V4/QiYquApwOvaMebNW/NRgR0b5PIFD/RWO/CT6t10DCfYbwcV1854WWNK4IpzzsmNKjIlsJxX0W+ciB8HBnOfUXU43oWXmb+fw1LpLLlTWoLpz8LDpKAq5dNeV4J7rNzGvWyPv/a2P9TbbkLztqEGYKbACFGBPQQdxI1RPFwT0Ob0/MfKCwAfq1Pt/7e/Lpm4kmpgxqM9NqmyK+iZFF4mQnMiPkW2fDitlZMEkc4/sawpTjXzVE/pEDjKAP5O0Hf2tpQgIj2e8856F693EDUdSuqrFwOcVcsmDyeFwb+k177dnbf9oLN6VuItKNL6asfei1W01oGRQPU5bNNcj1At9B+DRpEvMjE+G0uUUemV69mauvwcXXuMQyHtUMIlkVeosax0MzwDqg5Or1/I6daKGW0/VkJrswnPgHKwMPAcbHIKf8iSAMGDmm9p19VVVRF8Up16q7t5fZs8fjOWOqpqNTFyzfgKsFPMIWYYEW64jBxrpo7r9S4k4RSllafVPjX/bjTujV1RSj2nP8nT8kl2sye3Tw5hDQupr14Q9eoe8neSk01lCNDHsB0Fwd31ISTPAmj4P+glK6KLybwVI3BlVzjMgl0ZqFZrg03WXmT/owSL92NvWUYg9aeCunqEF5IPxrU9sET5UasqiIV09PKa3OFItdh6PF1GvXfstj6ktDR7GiGWqioY7pj5pfK538zOq+jKPgP9pSeFDjnYZTKSyLdtXCgYqjzLdLFfdsqljKNyh4iX2m5R6pOsSOD4fd6XCzsFIHQ2QNl5GP2dY3ogLatzzIf4QhumR8FMNQbm9IGbTJhPdRGb0Bj5xl3J4YE7wET5DnYZF1rnqbWkwpeYuCqK1+dG0U78UoqEOQCJaMUmK85r5jW7dG8EQzCoVc2izG0AA/u94TdGEgju/79Mf3Ye/uxm/fCD//LD/8yK/yw//N7eWdA/6f8KksyuCj3vZNlCbKHUaBkK+tU1ItBx5vuy1xaol8mG+f4dcQceJXLSWzDikq/R2Bkkv3VGaxG9rVKpC3Gqv2eWQAaV+xxHNChqT0VbrBQK3i0DiytQmuV0kk2ppfh+Oh3iEaLCfvs01pTDB9J99rDZE5ozlHfAqLACH1/kN/JcOx8kkHJQWVFacIziEpWGPa55Lq77LWpLgPqGDkgIKEQnh+mRrZeGJXFSL/H/VyYWuj8zd9dQrXiw8PqZoEqHkwdSTe3aN5C5KBrHXfxq87NwNtngA/4YtZ0yv8tjU2yLwuuQNRCWD9Vmrf0U4pyu/1JNYD658jH5C49q+F+iVKwySEI0zSnbxugpx2Gvw4oJhLaHzQSfteIIfBTVamrMj23YfqdLIbGkygSzDYDmLwCotl5k6S9pMW2CPelYM3hob7priDDCddYHsxPQL6kA/r88cRl3MZJOHq9KgmaJjzCQ0QHWqaDze8TK4JbFhqGStqzqbk8soiK+g4jD1/xm4LpPkFw92E+zAQM4DpA9lEoMyhxSvpjIa9JzP8AOWL38pG/x65lFaKdBxwSnpZYU/ZMStZgJAI1wWZtHLWZwMrJDfrrMHrEsItG2ruTGL9c7SWsPWdKPOURybkA8M6spVv+E9jPVjrDinFd+Bt1oivNNOHj5KriLiMK0wpzyx+NwbanG5ukp99cHK7AUd2DjR6yitgS5tM83fc+F0yoFxw5JgjtFZQ4H8MdTe6inVJyy/at1DRXsO23Qs/9llxNazhP2fpGK7KJwUiC6eqA84iGziSUBuUnCMYN2hKnVFLQw1JypG0uccbCSE3ZzMfY4wMb3KKg4dcNsYh7p1cgYPuWIZu62UMxpaq1sDRq+/KoCNjlkkuEev39ytSCICwIEhNI8h3QJuoFjYwh2/N2JjZDb5jJORSHIyOtdgaSeMdcT7rUyUQaiN61AHxfMc/zFgbYz9WC/i3bn3aZHUdnIbgvDvQ8QAcuzaEUy4jcEXWDXCabDarQxpukfk3q2tf/MbYcqB4GuFzSFxdXNav/bXqzpy0ShusoXZwSCJKrvVDLnCZ/dGWjPWKmXoqlW9knlO4s7HdKlfjiCuPak6tr5JVHsOWyXODzGbyps9eD7jUOymfha0Uu+V1SGelq/AJT4KhpgEMhbIPZM8OVdAnnEShwcch1titePKCz5C+GY5JcmYxtc52K00+GANyA3u9zQoNV0QEu1G5mPoPhcLQETQAJblJbqbocsRfuiDz6Ij8YEMvmc7kkcQs6BlH44SUdtdhYdI5QOKs7leYrokK9cpvL00DHvCgJFs7/YSHObr4r2eERPBxoyNxUQ2+o1r4HfLRxmGqybQv/ceDsmRKA39LJV5meAX0IJHersKgbKLseogcWCmUiJ6hNzH3CCMr6J15fWI76RpUDRaK98BmVEE4ODtakkAkgCpuAYw8kr1H9W+iZX+osQ+waIaq5ppFM//IFEalVDgMVq2V/ldq7XjT4LFQQIahUVPbawoAxANA22Vb0fa0q6QzMVxvrNTYcHeUC1bTqImdjgQ7QHO0+iQdFht60l4RflJ4+28dkL2N6Zm7eYwSkoBQT8z+f8kaehjV0NP84GZXAkTmx/hU2qEURtBgF60byHywZvSkEa4cXqmgVAU8hT/58VSqAolN6YnyQhvUy1ZFPfZItsSQCzyB37485uCDz+okw6t4lg87rSueUBQlrowF8rNrFMWBXPgbJalmmiULWNmr7gfdwXXwyVkqZOgDeOdGcDeZMWHRHEq2ReAEQfhXf5pRvZR73H22P2Ekkimzp7ZznlJsP4Fwc6QzhtYuWgIKMxIFEcxmu35HoRZaZb3BmaOnAFqGWCk1vJP4Evs7WhnAsqncSwE4zIVoU5zchwLHV3awA9LmAYe6BDHK5PiFkOcKSs/venztWA0E95+4ahwDFH6QkhPt0PpBpEPgyVDQZKrcSZUlRR6DXGkCKnGjhmAJ2+faN1P5VkWVPmTAlAtoelWImPsD/VrfqJSBGrffp4bL1FLeF2VBD7NygHZLh8Cdp7oZUX+dhUavv8imnC1v0DphGpm7/t3kj6/35rMBvUq5DbL5wZnfR9LlP9aTi4efbH7cvrtRQOaQYYvDk3nC0qEwtKXhaATfuvYUOokhlJFjISzFmdvHeFCaJB/pqef4ikEVRdL/jhWT0qffe0zEQ3QzoAb6yqi/8rZ6f76IJM7ig+Rpdxb5YnDBcBZ+M2X4JVDIZyaV3mMGl7/340/kQs29RKOqtOGNstHg98vXzAQ/Y4wOOD05oEd+4p76undj3pxF16LbisLdHxPU7yBCSdE20dAVG4Dn4AG1koesMYQxKm5K/0MN9RIBJfEnfV2XzNVwyw9W0+Cd6DP4fn7hcSPzXmxj6pukvKgQcafUzLrXDd7WuECXSySWCEWPqng3l0YhQq82TfWzf27hdNAJrLsqaY7Ko9f7UBG8YcVoG5z/8AQrCmxBy2Fshkea4nWQMoIxYvUYA+BcUtkjB1cJEya7ICLJ54pyl1/5YsUshsMopSpxe8MaFC2gT59QvsIFJGpVTE8S5GUu4Ex2yMlvOApzK4lbmE3Z31TGAVQymsa6D2xMZhUaPdPXXCLuNyUqdXt/FUoM+9pFdv7djvlVGSg2HhplTE/6Jo6c28OdLpBBttwxkXHin5u72Fff+4z4YK1G7sCEp74NjoknVJ83clDOYXEAPbPH7Ppl0iQ/r7KrHx0gNmAFqa2X3LlAfBLvwu2aRwoBbo8xtDKB/AjPPqHiXh8Oakcy0XpHOvTNxpf95CCmTcMlyIRiqpPMPTKK7W0fLagOEnsICOASgzk4X0i0zRuOh2pO2N5DMAH2bVIbxPyfx2lf/JeJgiibr/cPx3gsnnbtWxnScPW/33o29ZTYElfZubSAVP1BumFz7dn1MWMvFkZQYsSpn7vxL4rKwd96rwueYIq3/2M8vvM8L+522vyQ4sbsKIdPDfH7ZGhm6F4d10dAyFBNLakfbKeTaUHrBspnnV5V7sR5XtGzGR65Pxb5lfm7n7m8s7ZHKI0X5HjlIjhS1HSIU1WPC3OtPc4xwpnIORTrh1+k0NbcSEAB3DK2yWrkx4GDVTTdUvfD/GxYd5FeRrFO8UKtp7IZZF2DBCgd1dHOAkZrzT3UX22d0f4lbAbRT5WGbd8o9acD3UzunAzyiBcuEFBr6V4VZTv0AeDWsLBy4uknncI7P42uPIgQnRLMw9zveC1T6ARhhC8Qz7A9fvMozuACT4Gq7ZD3fiGTJU1/J6HW06PB7LrZRDZojTMZQfvQP5HuKVdnutZcZuTbD0Y1gVJD/OEV2SfOQHKjJYJfc50bZF79vbrUO8JjpVXMb+mfxbdqwxwNyGNEiEkWmlU8ZVDsOI5nkgQGmweGzHcF0IH6Vl1lHuw4bwUQF1Z7R4JbxyvA1Q5GrQzvXDxNIIhtwix02f5hlj/XODwiH/BNHs6DxcwsnBLscAT/78t05q1dmH1GmdFdYB3cZWHctgxXH6NQmgFFjvYNwEVniDBdUq6nLlsma+m2+MGi9TVTHSmevuORLkq03zQ76khnZytyhBk9jfXdazEZxbuky6qFjc26DmHbM4EHHx6wRPnp5HYTwnaF2twJh/ZBLEw88NS1/mE2VsWva5AnskybcX0Jc19WJc1W3ghyS+RzUZa3fvoctRSIyAjoyl1uJcyx+a83eOm4z21/ZgDtG/txdWsGIJDDMl7YvWQNpUTW/vUApgufCg2RvIRPwsdfyZm/HiWlZlJnlCF/NgTvmLlZiB/GTBl5hM6YHTLWx34uby9ZxjwTff+NstzU92cluet7wR8zi0WoRKVaAs3YcbPXCATAJr20fk4BYCOCT5k6wivnvWwDtzdKtnAzheMb4ZRhkCnbm7MGTHKCgFX9OSNF/dBgyyHGGVLH9XxUSoLfoKaZNN3Fo7XV9E4/sI3YoFC8UXCmWLd1oYS1h/Dfzh2QTWMLo6oUDwsQYAMhAumbiNZ3VkJgbzQCsDC6Q8msqN0BesGoOniqP1hetfX/5Ym1M82uJZ41FtO1GCjhwsDxTIc2LTEd+nutj+AKjaYKlxjbGeTNsK2Te4Z+H0gS9/SkpmNfHWus7XliadgDBBikjybl1cazWwUf3caLrXue3e5VdJa6QwHwxnkbbe+0mqXNqCphBD6RBlQkJcuRFhsU3THsVrjKbLPvPUCPGypAbc63gCClzbRtWGyy8FZwLpPh0WbgdVN7N0jvYZFDChIIHvwS8iRaQ5rhxPfZd7qvnbO8uphALIEMDqOASTbNTDs8QDKCdg+iAIoiFWcrtgmcvANuqMvW/xmeUF53njP3cqMhraMs39mV1uEGZPNdW5gqfQIqLJSyXWv93y+EdOWsKwq9oz9JnvOa6pWW/jr1N6zZgsGgekUclnXahtHGaftvwqJ0gaSRU76usKjYVozx2aZ7jhpQ36y2Enz82ykoV/MEGPHhfihe12dx9OszAtU4WQgkG5mQiigGTXiulng9weSejF/RNT9mpMKTEBspz1qb2VwPH4o1cNi+qRjjm0RQaF4OuX+cpVkZH4RIjIznkzTSCyPtoVZ4jsdarJsaRSdBFvAdyv4J9BJsZ9J1My8TzmVouczXAQ/AzqeUlsE8V85X2jsYORtzsRGjcdRH7O90Sgpu4fLLpELSgMdhnmtHcdERXVGkXMtWvmAzeExGWZqBK42TgxqnIIlx7GzeD3Tz5BIxUT3lN8Eh0VMyPcH+yOO0dudD7fBj5Z+RoMwo9shGZkk9upF+daqRklVY76BBaVqYaUPiJr9eoO+9iqUI8X9Sj4BPntjcVyNsOgH7CeTe8QRM1o2ulnXYwUjpfBkgvt6bqaVCCaRLmSsC30tc781GzOYj+kEn8yBM3I9LVB2jU2pP0lzbVWTcK42xzNqbETLUXpb0ab0HV8fIbfpVPaYHIVJpKtbQqzFG+1zz9TP0k56u3TovxsCBNSF0O/OzcRLfBv0I04uAuOXaSx+IFthysj0NY2BGF6KSQgtZ1dbcYieMUlMnSLKJTUEIOT0p67t2BXQm2ucHH7G3W5f94AdtqmBh4CUdkr8ejPAlxeT2IpM060XBxlEqs84GW3FNuFEBGwXhir2HqphWhTfCXw+qWOYCdL5hZhWMeCq0eeDc0dnbbyK4f9bx1CZUF+pg80JtvKzBJbzMcKTHvwohyHLaSUDhiRKKJRHt4+gDXzmq/9PSztLiAys514QiW9aX3/Pr8jmLgtdxzWrUjxWRq0YwyUXvc89lI2JfxcA3ArzFJsdi5SSjBrEybFLxtgCe3FHPw4o8dJDfmtE9LchyrLq3UspOWloqUDoomIwcjfBTEXGWd3geqrrSQtIBQhwV2XMsHtz1RxAR24mmzYTlwYpwynXjjDroUUDWMCh7dg0TZcODVJSeBiqYwU4FvcRpQyg6OTWo6Xn4ih3CXcDRc4uKlX5ZD2nnDVOKXQMpwyynpXOwH6oLibSW3KalYRjYjbMfakH+UKDbJFdkaXce/6JnT4M8oys5Y24a8NIWIokbvqm0EdatCp6K9cGwySTH94qUWFc6aMTGbaFJCdobHBQJ3LGP2MGfZFwuwy12OWhctnKwwYoP/5epepNBM913STt8XAJ2Gu/7okSu7YchXqJfH4KphCv3MCfFv/lAb+yUKR1miEttaAR4+vbgso52EY+ZZHqfR3eefMqPmE+h0v6DFA6g1AbRTHY1Y1JzxDQVWC3RGWU+9BJoGuCqD2nl5wbxqYzLnS1uOn4STxPLAe3DVAYQKXkj5xBP1o6K45dDmxCRKW0KlAyo+jAMzcS+XdqUSEUjVrfSEJCVXPd9JrHSH3tPbColq4p6xj/opLgwmcztJYvlJItOZLEgo+hkD2cMNVt/pwHaPIXESz2HTJkNyuqS4PCYF9vf5PIj9gW/4cffl2tTmd81ZswJ/yDfw8a8NRb7uzHY/oIICS/5/790fvtlZ1U38qMU1ysQ9/JDvEmXx0k967E/W3b8/MbcrPLL43sbvPG+fiIFBNRIBCK4Ssxlu+defzoKlh5Sx3M7sJr99ByPx1J0tQiYzSfwvsrvoETzXJwHBScfgFCXLIyCnWEACYM+9WMeim4ZDZCZieDKlJLzHYPaQfp771yqvyr9CgOcAyg1DuNcHrKE8GZSdySvg+ovaeRGUiVPBIZQCaIXlC2pjJrZUPMybQ5d3cZTN7GrrSHoAqgC6ft0nqZO7tRJRhh708BcmtomWXgfxV0Z31iw0haGBzIyjFEoxQqaacU8FRJKreqs+hT0bMVJ9PISFVFeYZamu6G19qvvSUVbxmi8Z3Ywehaw5EA217CNyM1DU4vV2XVclwPeD432Tz6G8YimwEv9JqxPYPGbP4Ysyfo5Wqv0P1/1iPW2RwUrBZ0ROMZ2s3ZiDIdHTqCSzJzv5hF2CQQojA0A1RmYuVH+aM00hYHLPEaZjJYT7AuTq5ybsMyLuFrgaar7maU/uA9cg+G7stjkVfmz9I+XHzApdluGEWUeWtQnHlRgyDODnGmmS6vSNFtl+wrjA/22JCFadnIExvDoXvWqFJjWVjLME60bs7KYpMmiZB1I+6XqfAMfqTNxC2jfEsZwCn7ODRQnUdWUnvrv3qXpgx1ScW6z9x191LAyuJh6rUq5gtF9Oy0zKj0pU/TBcx/DULguQoaIzLiXG6Z8738wMNVMsPVviZyyyMytoEV4ZXYec5vcLN9rfnkC4qZq85X7MOE2A0ObNQDpOWTL3Y9uQ6XQoXjV3eJV7l3a1zE5Dk6ovHd1XRZcvQ7FtrZUKLm4ukj+WCmLUSmJCX3DVeB6MahDSBO3rH3Z8t+DftzdDqNMyq+VnuvhaSxTq9qkPV06nH+QyBnbn8ViWEvbwzWzShgfVld61KIT8xzAP4ztd4OyIkSKQp3qOrp7EljR+qiAYiqoZplPdL6qaounOL01SB3MyhYOd8NbxIMO7xSQzYc8vPIBg8/9JJSwB1VeINa0kN07qEn7BW4qgA4CA8Odcbr8roopJ0fP35LU7mH4aYrhrJRenyrhXV2KuEqH1OlUkPnJMIjJkhEQsQkdeEABFe9wTPsW56zY1vPurEklGu/FJUtLumxjvii4WUgriCnisdr37B+8/DE/4nAhGlIu84wq4Tl8xO5LhNVzUm8tLW41E6EUVPxgWFQsIKsTINwgK5dB5r4qmS5EqkGZbJMkGOlzmnJcocGripUv6Y5AurxeP55PAVc7/GlDDV4C8r+nygvu9ShKd3HKXDWt/dmdwxCBE+lIUmzYdrN4XEM8fWBhjJBRVFqEQfqjfZMBZIg+/UBQz5p9MnO2kp+u8iQ6kfYIS0ybzq3rs8YIlJtnXWhePUHD191W/qEtsQCnttIM8QyVyEyHcsuVRycUk/RgghUw0oVfpm1bI69FjYkeOVjeWCvTkCRM/p3vvmt9/Ks/ae3Zu2X/IXng1Th/DbZliv7VTDzA4zD3d2kSMUp98NceDYzMsh+myaVhbqz/R7cy1AJHCpfiGcg9kHghpCQEwMBqtoVm33X05bGxFMuhJwQX2C2bcyF9vADSZs38mPRKM2r8bfjym8IqQhqL5iuBmFmLS/+IMie8cRYHViqgdrZk4xKEDHHhZQ8y3ECrAS+qDQBV+KXm/Bf79gKKpll84ky46j4oHM0oXbmoXVWWRk+Sqmc/E4JU9B6X3uk2pUgzFZtMrJlBtvOe+XvsQtDpTeCic3OzEPdfEKjUQVG/beMeg6yeXQ+R/fu8H5zRopC03kf1NO+boK0SamLpUxyK7VzG+TteAQ7JJoNejaDsLU8akr673wui7duUvA6i+u7o+/91qVUUCBHT9H4abcn5UEgGuGK08GhTXXdiIf9shKX3z6xQI0vwKlTVT4rWX9QYClBUwFtr1oJJvpBIw0nMaXxUxK6S7aEZ1+eP9m2vgnru8J2hmIp4Gx+FvqcXjj6Nn5NrPKzssutxCqY2whm/egOgO9SI9TLR6lHVlzQUd6VKnW682RVcNQmlHCgGIhlbiDKAYEzELVmJ7j5dlaDQTM5EZgyNNFOP9G2R9R1oHGfwMrZzP896ZrYmpmPkMCMfq3Vbzp6cu8A/x3KzhN2QEcks9Xnf6t+Prijoc59lY4HSCrtK0+UC4arqkTe2khegytdpO5mmXOZvpgQL4FWN2Ktni9aks6ESKGeuF6TurnV4vMjhqk92cczT04yx/jrRFl2UfhwcXa9hGD7klfYekVX17/4Cu1BZFYfSaHuJZN3XoPGNbH5ak0r6+De3G/7pUY8yYnQEWmyjR66nic3awbETfWgrAeImDLYnsG3+/5tFkuQulc0tDLye89bNvm7xAbE321KuwJ/xF8oZAPXEtPZsnkrIYK2/Fp3y6SUYYA8lotw7NnPmKIXoJaiPqOuWOkRUwyujLH7Vr4LSaHDn1z4Ho6LJwjYJuo1KAnWVFzF8M0piY3WTXbqDfOf/Ug2ckNyB3ngDCdSZD7RegpU/vfRb5nVPLGLKf3DAq5Cz2ivSYcjl7dRMo1ZFV22zHNUgH53zHWx13541LUydDCERm4WGmfybhtKB3JQtIHhY5FbSS/Wyt9VQi+6dC+g4Ms8dXzI1LQ/3jKzERs44ICdFlR7jR5jYSXeFQ2Yw6F93jUKA0jV5VUWSnZRXJEFcekRUc6h5FzWxaLSJXGCiD14V8M2vnr++ZL0fpsCn91KylsqFaYfpB+zMKygGy1TRbbrO0dzfua1D0trcWsVQWBRxYyW7YVtJ7BjrhmugBY04Kb87TP7HYp/sC86L/gh3Mk6z5209H6ggwZSB8v29cWGJ9+KXUcW/uojV8PgApwzHcHdvrn0ATT+rA/GBKIUu7cLLaTnmtQXsmwXIMz7wXPEUVyMZlzP6/hf9t9kljzQ2XE9gt+PhE8cJGwkz+bWQn1YF9AQk0jH7uNcDwakZiqkyoSf3rnnoCeyMiAtP5l6+Xph+Qyr3DAkGoQDIieVfkQ6NMPre6x8jTDFGA1gpuE0PwIH1HQvBph5ScWHczvT4JOV734sUjPxuhn3MBL+nDb46fAjKtI1UEv3FsLznYfr0EOslJsnVbw4APRQz0oOUVwEFbSJBH8gLatL5dWj/aZH+CnWVTfI1r7fAz/sE4MSfYf9J/oYF4srZ7fwxQq29wRrrPQ/cwsMlmdxrzV76+wg4fSo1xQvJRE1rkVkEFsNMeehjoeKy1py+0nOSCkdWBegTiwXqAFbrAimel0OPIouMbR48qY/RgD7scMlS8LapkSL+dL8cL4Ky5F2CyUmlgIANUKzGwOJSO39VMMgMkcw5ThTcsQGC2yoMYffrhq3fgnyT5oItQsmVgD/XGI3B6SImr4QxQptclWsn4k0XQL9TIA1gev7iliIEsfW5/oyqOG3HfMSUNo1N59lTVIyfbluJEgTxNp1sgT5J0zmWEMqknZcHlKc3hAp2jklGtOV4JtAaWfktmrtV8AgW+fQSfHfIkC4qR45rjSfkxm0IWWakEgSrBN+euqxyCh2PAU/f7qIpYiscZUw9o7/05HmaTEJP+JGbXQGkwQSRzbwGdOPTx5QumupYCZSqiT4e8by3sVV7L9W8bGMiHk+BpVPY+NVkqQJvouxh3GNpUamtZPtmH7vuITP731ifSYDMsPbljQQw888KhIj6UmIMnu9oh2iWDeewfoYyTQC2ARc0oa49HLSCVW0EN6sG3Cz9ul1gPVa33CTFXZR4BD5Aj3EcnGe+YolGkZpP0cbshNJX7Iw1fGlk4d+WFR398t9RrVYjNFWKON8oAjDF82iw4T4ij2LB9qDgs/eQrPOao35pO7N6RJ1tKN62gg6poNe+RZFTZWFtEbOzKXJcPCcJibkTb+bQ289mly9YKtnZNdGmsUxp/NlIAIizA+cLQ187tjgQvL+KuJ3PLn64lDVLAvr7Cr5ukpVsqptB+wq6S6YzV+VSZrjx3JR6g0KTWjQ8LWMDhxfxMyik+O7ki8PYHp0CJujg5TVeTfhTgncRXqM0lsBhMBOeNTapidzmrm123rhzLsGlc5M/4hjHoJM3Xpn2vNmHq5VpNeBM7ymqXbxSH+gsbFyW54KfMpLDwBv8rxq166D6I+k88Qc8zdw9EdvEY502c//TifV5YdBywGgD187ybtFyu6uPy3X253/zD+xSFEivKaD7E3rqEIxZQDQhoMGkaaeMBTfvsSqvhL1Ivm8vVCx7kGw7i4cAxf9egYCvO9yVgR5OTYjOjRFTQPSm7OJWSPdetVCh8nFhz5Z1mFZ37I1qlqENESPjyk4Kqtb8kDLUQlGIo1ii2+HI0g551PQWPHtU3ZZKpgyGWczNYdt0ORNUlsQHiLQlR5X0gffJHhPITU62rADG/vVpjCrjlFKV/ZNlEMvywqyUfk6AkhHSmBPF7ghMEIa3vpHlrniX7o6Od7Ql5jw3V3E6BFDLWzCmmKP3r6HH4BGKhhwW3J8+RoGY9T360UcaByAgrljTJiPb2e0NBIl7WYVJHE1FX1I2m2o4HuTQFMSYwGeN2HtoS7KtvwXPqC53xZTv7LniHLp9xYg+36dNKYZ+FmJjhzoFtiRQSMPpsszSWSY39Duty/NOfyey9NUfCp3MEJZZPb+KCvudVVvDGxonw8mMsO4neqo9Ggdfi28Gc3xVuw3qywP/kQ1aV1rl4HWQyWpV/c+1kXumfRbF6qhklecj46DjZMl4aTweTguCnpkOq+TaeGPDySghPPhKTkSVsi5WHAn4ojfV4rIFMLsetKA4vK8+Xk4zPORilc1HgBBUcJLMHQvt9o803V2yw7d+iqT5w5Gcujm5nruIe4vCAiV/q0vYqdygEh/DSTVeAV+4ytO7K402/xl0fjN9prtHW2oGJsv14iDPUm1fbhGjKuqzNv/+UuGhZ0Kq0KUiPGMTLEPdVSd9FgQA2ysP1aalEImlQPb2C/c2Pvqy5gFJIJyq/uWTEBEEYUWLoonLzM+2Hqi3TGUv2t6LCJTk3rHi8dzj62HqJVKy1JXTRK3Pw/GQPkZ1FGjRW6kK2OSwabLV/aUl4ax7EGN6YhxHhIhRNTDqAJofdEmdJheujZ5BTCQq3uYcP1ZWM9zpZFYhrvb3skausHhrzUjSPAjkQc08g5y+zk+dyHFwjE06l4w6c7nWxScLQLhZynyrL2nEjjQfMxcFh7lNhZvTbb9CJiE+M2AdRJ5Yc+YfyD3QiZdqyKK1NBoCSZ1BYkpCyhkpm8e5kTXGqUkHU9sbxZIgddvyQJpIt8oRpYIJhYxKFcNUrkyzh95zqJhYJACbendw7xIADiAHaSvrd7L3bc/9HA0HURB7ppMuOX6XZACzb3KT6BEuII2RVCs2OyxaWduI/p8aXR8PeHTodgh3dc2rzxNAf+F6Z6wi5HM7qyIkMtNzvC6K/3U1gMj57o1qDW7ClCegaWPO6ib0xY6O+mQY/+vsn1hCNKDz7hvXXiItBMvMTj3bA/ryWALMUWY0/TqYrmRKVfM2eVuks645iwjJudpa/bRoXuhGoefP5Gd1Jjo56tPUzJukb+ZuZMQFuZJaa4rSyWLDScVLVqnL5JCdBdwDdcdQ5bgOke0zrncPd/BrjXLVIPqdu7kdrj+QZHyzA65w5TM3aw5VcHy8gMD69bvFHfTqqnEKHZXvnVuv3pML592IiWltNExjoQndmTIWQeuJyJvo5wxhR/pI7y2vAwdVg7nCAYgBpjLkt9Y1fC4bzWaB56X6pGany68x2rG0xYljVyxX9tDIcIzp66PDxTB4Vx6xZKwq1YIHR6YgVBJl7EVrawxDFedb48BYBXZzJE8vyTFD37DSxiEKubpfNYdIy7Q6gQLUsJ/fXHBWChONIekAeUpUNn1Nj9icitXT/bZ665RLBeFm+9DjHDxaVMaw9YS8zDaBPyaARIr0DuH3fESGk8qigJuWiNggl8Jik1F1I+VtdcTu/j8Ty2qOFEwNQ6VamqZLBl7t3GwimAXewhk3hbCEsqUSNkz2+YCcim29OfWS4Fz8iO/YjqMDqKqRRbB8CBOxS/pSKOiyn9KwiyVZNbQaieXCybJ9FpH/CEMbrMV8YTZ2dcbdMW71aRFNUSB/bVoQS4MvLZP3pB55YtvOb6HSYBFOgz2ikbC5a+N95aCJluILxJvGa4gYw+KKNQwV5HmNFuQxKFk7wJRglX/w0qCwJoZY7XipYTa89lmmMUn8I5/jSKUFLHwX+m6s6B+0TFLviWUTg3MJXWeUj5Pk0s7LC5D8Lv4JSsYxNexhSKM0qoQ5xd/jrZ6yJ+AuCPXeDzGnwc5s7j3pcCsRztk9Zf1ygj4Pb84Elp3bSGCZIYySPSj445bV1bjHbX6Q489aAdsDUhSWAgYSzocetLKYdSWb01+7CyU2TslDHMNduWiAlTX+LANmuWne/2lH8iulA4ttTcMdJBYSoVXIzx6pWqMcaUj6+gxAI/sW//xReAGsir9ID5+tMqG+JoUiYRpVQ7bWjzeRH+vnV/AxgjfKWeZ82mLaZuJgo6Bf3qHykz5YO0gPatNXJLAEdd43lFO6BHgB4eAuzEjbMsCoVBS6g35YHKyoFWJV1PTsYbqwcNxHm8m+Hgs3UgNjmkjCC1at3CScuCoadYOho8MI5J57QAQ41GYdlJEe5AEkKqEPbCIAwGZvd2syguCAhxAmbgzQ7+FgkpHhZZVVdOFvrHYdvQ92zA6i3oofm0f3yURmoawxycCUt/jU3RZA1QZrXKcFR5arKRFTzS40XnA5qQDXrh5YhzPsb0OJ5Q/ZN2PZCdjhk98a18Mds+ede3BCabIfDGALv182YeJJqjvpCGPexA8pDZrTP74VeXumihu5LW0hxsuCjnGf3fLHwIhLns6+qsdYkm3xNb/QqiEf+eJqvdoB9apAExcth53B6O6pm1e1+xdJMM0tT61mT0Tm65r7kwpCi8Dqf+X/PHkWsvzW5NC0ODAGRQ6QIpHtfqCNrLZi+sDr6jeoGKanPFx6Y1wolcMg69cRCJVs258I/1npxVD4jj0HU+blqVoKy5cOYEwRcusLgoYxSzP0LH2YfyrR8W0KLFt79fPyvNQ+YZQUKeNreugnvT8PcLwYEJfSSYXz8b5WavKNXEwOAwS2z7ZBkeTmyiWGOtr7xEnWt9uN2NWh8oGPV5E0Iksvq9ekDkThP2OAJrXt7hZPTEpm9YqmOv08N1VyDvRKSGktVk6mvGqRH80+FKc4FZSQ2QMtLXXaDcryqfJIswcNbD8Pkp4VW0DoZqw5egq/pHyJ42j7xgrg3NtLkjVgBlPicLx16jgAfLDDESAbS56CUPV/+Nq11HMdGyu4Y4BWLbPaosKTXpqvmGxL0lM+drn47815WWtzVoFVgmLDKlirHerDXcT9QxQOCDsx0XQ6Kqy9kMaXgwaYFbQAAA=";
+  /* the machine's screen. L: the button's own liquid (LIQ); T: its slow time, W: how much it flows (0: as in the picture); C, R: the button's middle and radius; G: how much light it throws on the dark glass
+     round it; E: the rings that go out from it; F: 0..1 the liquid floods the screen; H: 0..1 it runs off from the middle, what lies under the screen shows; J: 0..1 it stands round the edge as a frame; B: the beat */
+  const TV = HEAD + `uniform sampler2D L;uniform vec2 C;uniform float W,R,F,H,J,B,G,E;
+vec3 liq(vec2 q,float b){float r=length(q),a=T*.15+W*.5*sin(r*2.4-T*.45);q*=mat2(cos(a),-sin(a),sin(a),cos(a));
+ q+=W*.12*sin(q.yx*2.2+vec2(T*.40,T*.33+1.7));q+=W*.085*sin(q.yx*3.6+vec2(.8-T*.34,T*.45));q+=W*.05*sin(q.yx*5.8+vec2(T*.51+2.1,-T*.39));return texture2D(L,q*.5+.5,b).rgb;}
+void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K,d=(p-C)/max(R,1.);float r=length(d),an=atan(d.y,d.x);vec2 u=d/max(r,.001);
+ float wob=sin(an*3.+T*1.7)*.5+sin(an*5.-T*1.1)*.32+sin(an*2.+T*.6)*.4;vec3 c=vec3(0.);float a=1.;
+ if(F<.995){c=mix(vec3(.105,.085,.27),vec3(.035,.03,.125),smoothstep(.1,1.25,length((p-C)/S)*1.75));
+  vec3 rim=liq(u*.84,4.6);float o=max(r-1.12,0.);c+=rim*(.62*exp(-o*3.1)+.10*exp(-o*1.1))*G;c+=liq(d*.38+vec2(.35,-.2),6.)*.085;
+  for(int i=0;i<2;i++){float f=fract(E+float(i)*.5),q=1.13+.62*(1.-(1.-f)*(1.-f));c+=mix(rim,vec3(1.),.35)*smoothstep(.034,.0,abs(r-q))*.34*(1.-f)*(1.-f)*smoothstep(0.,.08,f)*G;}
+  for(int i=0;i<9;i++){float n=float(i),y=fract(hash(n+1.)*7.+T*(.018+.022*hash(n+9.)));vec2 e=vec2(S.x*(.06+.88*hash(n+3.))+5.*sin(T*.6+n),S.y*(1.06-1.12*y));float z=1.4+2.6*hash(n+5.),m=length(p-e);c+=liq((e-C)/68.*.7,5.)*(smoothstep(z+.8,z-.4,m)*.30+smoothstep(1.1,0.,abs(m-z))*.35)*smoothstep(0.,.12,y)*smoothstep(1.,.8,y);}
+  float x=box(p-S*.5,S*.5-8.,13.);vec3 tube=liq(normalize((p-S*.5)/S.y+.0001)*.8,4.);c+=tube*(exp(-abs(x)/5.5)*.34);c=mix(c,mix(tube,vec3(1.),.45),smoothstep(1.5,.55,abs(x))*.92);
+  float s=p.x+p.y*.72;c+=vec3(.75,.8,1.)*(.05*smoothstep(0.,1.5,s-52.)*smoothstep(0.,1.5,88.-s)+.035*smoothstep(0.,1.5,s-98.)*smoothstep(0.,1.5,108.-s))*smoothstep(170.,40.,p.y);}
+ float rf=.985+F*(2.35+.32*(1.-F)*wob),k=smoothstep(rf+.012,rf-.012,r);
+ vec2 z=d*mix(1.,.43,F)*(1.-.05*B*F);z+=u*.045*B*F*sin(r*5.-T*2.);vec3 l=liq(z,0.);l*=1.+.10*B*F;l+=F*(1.-F)*1.6*smoothstep(.10,0.,abs(r-rf));c=mix(c,l,k);
+ if(H>0.){float rh=H*(2.7+.25*(1.-H)*wob);a=smoothstep(rh-.02,rh+.02,r);c+=vec3(1.,.97,.9)*smoothstep(.13,0.,abs(r-rh-.05))*(1.-H);}
+ if(J>0.){float e=box(p-S*.5,S*.5,13.),w=J*(5.4+1.7*wob+2.4*B),f=smoothstep(-w-.8,-w+.8,e);a=max(a,f);c+=vec3(1.,.98,.94)*smoothstep(1.3,0.,abs(e+w-.6))*.55*f;}
+ gl_FragColor=vec4(c*a,a);}`;
+  /* the light in the glass. Z 0: behind the toys, on the walls: D: a little darker, A: slow washes of colour, M: the two lamps' beams (Q: where the lamps are), X: round the claw; Z 1: before them, N: a neon tube along the
+     glass's edge, P: how far round it has come; C: a toy's colour, for a moment; B: the beat. T: the colours' slow time */
+  const NEON = HEAD + `uniform float Z,A,D,N,P,B,M;uniform vec3 X;uniform vec4 C,Q;
+vec3 neon(float h){float t=(.5-.5*cos(PI2*h))*4.;vec3 c=mix(vec3(1.,.20,.40),vec3(.92,.24,.92),clamp(t,0.,1.));c=mix(c,vec3(.44,.34,1.),clamp(t-1.,0.,1.));c=mix(c,vec3(.10,.70,1.),clamp(t-2.,0.,1.));return mix(c,vec3(.13,.93,.60),clamp(t-3.,0.,1.));}
+void over(inout vec4 o,vec3 c,float a){a=clamp(a,0.,1.);o=vec4(o.rgb*(1.-a)+c*a,o.a*(1.-a)+a);}
+void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec2 y=(p-X.xy)/vec2(118.,120.);float cl=exp(-dot(y,y));
+ if(Z<.5){vec4 o=vec4(vec3(.17,.09,.40)*D,D);
+  for(int i=0;i<3;i++){float n=float(i);vec2 e=S*vec2(.5+.40*sin(T*.62+n*2.094),.46+.22*cos(T*.47+n*2.6)),q=(p-e)/vec2(260.,180.);over(o,neon(h+n*.333),A*.42*exp(-dot(q,q)*1.3));}
+  for(int i=0;i<2;i++){float n=float(i)*2.-1.;vec2 v=p-(i==0?Q.xy:Q.zw);float t=.36*sin(T*1.24+n*.9)-n*.12,l=v.x-v.y*t,w=20.+v.y*.27;float b=smoothstep(1.,.0,abs(l)/w)*smoothstep(-4.,12.,v.y)*exp(-v.y/230.);vec3 k=neon(h+.25+float(i)*.4);over(o,mix(k,vec3(1.),.42),M*b*(.55+.25*B));
+   vec2 g=v/vec2(66.,20.);over(o,mix(k,vec3(1.),.5),M*.75*exp(-dot(g,g)));}
+  over(o,mix(mix(neon(h+.7),vec3(1.),.45),C.rgb,C.a),(X.z*.42+C.a*.4)*cl);gl_FragColor=o;return;}
+ vec4 o=vec4(vec3(.10,.05,.30)*D*.32,D*.32);over(o,neon(h+p.x/S.x*.5),A*.055);over(o,C.rgb,C.a*.16*cl);
+ float x=box(p-S*.5,S*.5-5.5,17.);vec2 u=(p-S*.5)/S;float an=atan(u.x,-u.y)/PI2,on=smoothstep(0.,.05,P*1.06-abs(an)*2.);vec3 t=mix(neon(an+h*2.2),C.rgb,C.a*.8);float g=exp(-abs(x)/(6.5+3.*B));
+ over(o,t,N*on*g*(.50+.22*B));o.rgb+=t*N*on*exp(-abs(x)/20.)*(.09+.05*B);over(o,mix(t,vec3(1.),.66),N*on*smoothstep(2.2,1.,abs(x))*.96);
+ gl_FragColor=o;}`;
+  /* the same colours outside the glass (the lamps on the roof, those under the counter) */
+  const HUES = [[255, 51, 102], [235, 61, 235], [112, 87, 255], [26, 179, 255], [33, 237, 153]], neon = h =>{ const t = (.5 - .5 * cos(TAU * h)) * 4, i = min(3, t | 0), a = HUES[i], b = HUES[i + 1]; return a.map((v, j)=> lerp(v, b[j], t - i) | 0).join(","); };
+
+  /* ---- the claw's dances: how it hangs at beat b. x: aside, dy: let down, th: how far the cable swings, bd: how far it bends on its way down, hu: the hub's tilt, op: both arms open, da: one more than
+     the other, sx, sy: squashed or drawn out, sp: turned about itself. All of it runs smoothly from one to the next; its strokes fall on the beats, where cm_show.ogg and cm_party.ogg have their sounds ---- */
+  const HANG = { x: 0, dy: 0, th: 0, bd: 0, hu: 0, op: 0, da: 0, sx: 1, sy: 1, sp: 0 };
+  /* the opening. -4: the lights go down; -3: it wakes with a start; -2, -1: it looks this way and that; 0: the crash, and off: side to side, clapping; 5: a tap on the car's roof (beep-beep!), it watches it drive
+     off; 6: a shimmy; 7: twice round; 8: there! ... and by 10 it hangs as before */
+  const opening = b =>{ const g = step(-.04, .3, b) * (1 - step(3.6, 4.3, b)), q = Math.PI * b / 2, clap = b > 3 ? 2 : 1, tap = step(4.05, 4.98, b), up = step(5.02, 5.5, b), sh = step(5.75, 6.1, b) * (1 - step(7.15, 7.5, b)), end = step(7.72, 8.04, b) * (1 - step(8.8, 9.9, b)), go = exp(-b * 3.4) * sin(b * 9) * step(0, .22, b), ta = exp(-(b - 8) * 3) * sin((b - 8) * 8.6) * step(8, 8.22, b);
+    return { x: -15 * hill(b, -2, .85) + 15 * hill(b, -1, .85) + 74 * sin(q) * step(0, .8, b) * (1 - step(3.3, 4.2, b)) - 56 * (step(3.95, 4.8, b) - step(5.5, 6.5, b)) + 9 * sin(b * TAU) * sh,
+      dy: 6 * hill(b, -2, .7) + 6 * hill(b, -1, .7) - 8 * hill(b, -.36, .4) + g * (24 + 15 * (.5 + .5 * cos(b * TAU))) + 26 * go + 97 * tap * tap - 63 * up - 16 * step(5.6, 6.2, b) + sh * 9 * cos(b * TAU) + 24 * hill(b, 7.45, .45) - 18 * step(7.1, 8, b) + 34 * end + 14 * ta,
+      th: 11 * cos(q - .45) * g - 7 * hill(b, 4.42, .5) + 6 * hill(b, 5.98, .5) + 2.2 * sin(b * TAU * 5) * hill(b, -3.02, .3), bd: -9 * sin(q - .45) * g + 9 * hill(b, 5.12, .3) + 7 * sin(b * TAU + .6) * sh,
+      hu: 14 * hill(b, -2, .8) - 14 * hill(b, -1, .8) + 9 * sin(q - .3) * g + 17 * hill(b, 6.0, .75) - 9 * end,
+      op: -9 * step(-4, -3.5, b) * (1 - step(-3.1, -2.8, b)) - 12 * hill(b, -.32, .42) + 30 * hill(b, .16, .5) + (5 - 19 * cos(b * TAU * clap)) * step(.35, .75, b) * (1 - step(3.95, 4.3, b)) - 20 * hill(b, 4.85, .75) + 24 * hill(b, 5.38, .4) + (4 - 17 * cos(b * TAU * 2)) * sh + 24 * hill(b, 7.45, .42) + 33 * end + 8 * ta,
+      da: 5 * sin(b * TAU * 5) * hill(b, -3.02, .3) + 15 * hill(b, -2, .75) - 15 * hill(b, -1, .75) + 8 * sin(q) * g + 13 * sin(b * TAU * 1.5) * hill(b, 6, .7),
+      sx: 1 + .11 * hill(b, -.36, .36) - .09 * hill(b, .1, .3) - .03 * cos(b * TAU) * g + .15 * hill(b, 5.06, .22) - .06 * hill(b, 7.45, .4) + .05 * hill(b, 8.12, .3), sy: 1 - .12 * hill(b, -.36, .36) + .15 * hill(b, .1, .3) + .045 * cos(b * TAU) * g - .16 * hill(b, 5.06, .22) + .07 * hill(b, 7.45, .4) - .06 * hill(b, 8.12, .3),
+      sp: 2 * TAU * step(6.98, 7.98, b) }; };
+  /* the finale. 0: the crash; to 12: over the whole width, clapping, once round at 5 and at 9; 12: hips; 14: up, faster and faster round; 16: there!; 17.5: a bow; 20: over */
+  const finale = b =>{ const g = step(0, .5, b) * (1 - step(12, 12.8, b)), q = Math.PI * b / 4, hip = step(12, 12.5, b) * (1 - step(13.7, 14.3, b)), end = step(15.72, 16.04, b) * (1 - step(17, 17.7, b)), bow = step(17.3, 18, b) * (1 - step(18.7, 19.6, b)), go = exp(-b * 3.4) * sin(b * 9) * step(0, .22, b), ta = exp(-(b - 16) * 3) * sin((b - 16) * 8.6) * step(16, 16.22, b), off = step(0, .24, b);
+    return { x: 262 * sin(q) * step(0, 1.2, b) * (1 - step(11.2, 12.2, b)) + 15 * sin(b * TAU / 2) * hip, dy: g * (30 + 22 * (.5 - .5 * cos(b * Math.PI / 2)) + 15 * (.5 + .5 * cos(b * TAU))) + 30 * go + hip * (58 + 10 * cos(b * TAU)) + 30 * hill(b, 14.6, .9) + 38 * end + 16 * ta + 26 * bow,
+      th: 14 * cos(q - .4) * g + 12 * sin(b * TAU / 2) * hip + 9 * bow, bd: -12 * sin(q - .4) * g - 17 * sin(b * TAU / 2 - .5) * hip + 9 * bow, hu: 11 * sin(b * TAU / 2) * g - 15 * sin(b * TAU / 2 - .9) * hip - 8 * end + 17 * bow,
+      op: 30 * off * hill(b, .16, .5) + (6 - 20 * cos(b * TAU)) * step(.35, .8, b) * (1 - step(12.1, 12.6, b)) + 6 * hip + 24 * hill(b, 15, 1) + 34 * end + 8 * ta + 6 * bow, da: 9 * sin(b * TAU / 2) * g + 24 * sin(b * TAU / 2) * hip - 24 * bow,
+      sx: 1 - .035 * cos(b * TAU) * (g + hip) - .06 * hill(b, 15, .9) + .05 * hill(b, 16.12, .3), sy: 1 + .15 * off * hill(b, .16, .36) + .05 * cos(b * TAU) * (g + hip) + .07 * hill(b, 15, .9) - .06 * hill(b, 16.12, .3),
+      sp: TAU * (step(4.5, 5.6, b) + step(8.5, 9.5, b) + 4 * step(13.9, 15.98, b)) }; };
+  /* nothing there: the claw's little accident, second by second (cm_oops.ogg: .10 down with a whistle, .62 bonk, .70 the spring, 1.02-1.86 stars, 1.94 2.14 2.34 wah wah waah).
+     Its fingers meet the floor on the bonk and slip apart till it lies there flat (low: how far down its lowest point is, for how far the arms are open), and the cable springs it up again */
+  const accident = t =>{ const s = t - .70, fall = clamp((t - .10) / .52, 0, 1), w = exp(-s * 3.1) * step(.01, .19, s), z = step(.95, 1.25, t) * (1 - step(1.78, 2.0, t)), end = step(2.72, 3.1, t),
+      op = 27 * step(0, .1, t) * (1 - step(.12, .5, t)) + 47 * step(.615, .685, t) * (1 - step(.75, 1.05, t)) - 8 * z + 23 * (hill(t, 1.99, .1) + hill(t, 2.19, .1) + hill(t, 2.42, .15)) - 13 * step(2.5, 2.7, t) * (1 - end),
+      sy = 1 + .08 * step(.2, .55, t) * (1 - step(.56, .62, t)) - .26 * hill(t, .70, .08) + .16 * hill(t, .87, .12), low = 89 - .42 * op - .0073 * op * op, down = FLOOR - .98 * sy * low;
+    return { x: 7 * sin(t * 7.6) * z, dy: -7 * hill(t, .08, .09) + down * fall * fall * (1.6 - .6 * fall) * (1 - step(.695, .96, t)) + 54 * step(.72, 1.0, t) * (1 - end) + 46 * w * sin(s * TAU * 3.6 + 1.2) * step(.82, 1.02, t) + 12 * step(2.32, 2.6, t) * (1 - end),
+      th: 13 * w * sin(s * TAU * 3.6), bd: 40 * w * sin(s * TAU * 3.6 + .9) + 8 * sin(t * 7.6 - 1) * z, hu: 16 * w * sin(s * TAU * 3.6 + 1.6) + 13 * sin(t * 7.6 - .6) * z,
+      op, da: 26 * w * sin(s * TAU * 3.6 + .4), sx: 1 - .06 * step(.2, .55, t) * (1 - step(.56, .62, t)) + .24 * hill(t, .70, .08) - .10 * hill(t, .87, .12), sy, sp: 0, dz: step(.98, 1.12, t) * (1 - step(1.74, 1.9, t)) }; };
 
   /* the big pictures: fetched and decoded once, ahead (the bird screen before this page asks for them), and kept decoded, so that no frame of the camera has to wait for one */
   let IM = null;
-  const warm = ()=> IM || (IM = (()=>{ const o = { ok: false }; o.small = [PARTS, CONE, PLAY].concat(KIND.map(k => TOY[k].pic)).map(f =>{ const i = new Image(); i.src = Assets.url(f); return i; });
-    o.all = Promise.all(o.small.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(()=>{})).concat(Object.keys(F).map(k =>{ const i = o[k] = new Image(); i.src = Assets.url(F[k]); return (i.decode ? i.decode() : new Promise((a, b)=>{ i.onload = a; i.onerror = b; })).then(()=> window.createImageBitmap && createImageBitmap(i).then(b =>{ o[k] = b; })).catch(()=>{}); }))).then(()=>{ o.ok = true; }); return o; })());
+  const warm = ()=> IM || (IM = (()=>{ const o = { ok: false }; o.small = [PLAY].concat(KIND.map(k => TOY[k].pic)).map(f =>{ const i = new Image(); i.src = Assets.url(f); return i; }); const liq = o.liq = new Image(); liq.src = LIQ;
+    o.all = Promise.all(o.small.concat(liq).map(i => (i.decode ? i.decode() : Promise.resolve()).catch(()=>{})).concat(Object.keys(F).map(k =>{ const i = o[k] = new Image(); i.src = Assets.url(F[k]); return (i.decode ? i.decode() : new Promise((a, b)=>{ i.onload = a; i.onerror = b; })).then(()=> window.createImageBitmap && createImageBitmap(i).then(b =>{ o[k] = b; })).catch(()=>{}); }))).then(()=>{ o.ok = true; }); return o; })());
 
   function mount(host, slide){
     L4.keep = null; const C = L4.page(host, slide, { bare: true, at: 0 }), { d, fr, el, line, wait, later, lit, alive } = C, im = warm(); fr.classList.add("cm");
-    ["cm_btn", "cm_on", "cm_start", "cm_lamp", "cm_zoom", "cm_motor", "cm_drop", "cm_lift", "cm_grab", "cm_miss", "cm_fold", "chime", "opts"].forEach(S.ready);
-    C.pre.push(PARTS, CONE, PLAY);
-    /* ---- the camera: 0 the whole machine, 1 the game. The room and the machine are drawn on one canvas as large as the screen (also where the screen is wider or
-       higher than the stage: there the picture simply goes on); all that moves lies on it, each at its place in both frames ---- */
-    const cv = el(fr, "canvas", "cm-cv"), g = cv.getContext("2d"), cam = { p: 0 }, Z = []; let V = null;
-    const z = (e, n, w)=>{ e.classList.add("cm-z"); e.style.left = n[0] + "px"; e.style.top = n[1] + "px"; e.style.width = n[2] + "px"; e.style.height = n[3] + "px"; Z.push([e, n, w]); return e; };
-    const fit = ()=>{ const r = fr.getBoundingClientRect(), s = r.width / 1333 || 1, k = Math.min(1.5, (window.devicePixelRatio || 1) * s), w = Math.max(1333, innerWidth / s), h = Math.max(750, innerHeight / s); V = { x: Math.min(0, -r.left / s), y: Math.min(0, -r.top / s), w, h, k };
-      cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.style.cssText = px(V.x, V.y, w, h); };
+    const SND = ["cm_btn", "cm_on", "cm_liquid", "cm_show", "cm_music", "cm_zoom", "cm_lines", "cm_motor", "cm_drop", "cm_lift", "cm_oops", "cm_coin", "cm_combo", "cm_party", "cm_fold", "opts"].concat(KIND.map(k => TOY[k].say)); SND.forEach(S.ready);
+    C.pre.push(PARTS, PLAY);
+    /* ---- the camera: 0 the whole machine, 1 the game. The room lies on one canvas, as large as the screen (also where the screen is wider or higher than the stage: there the picture simply goes on), the machine on
+       another, in a layer of its own with all that is on it: so it can tremble while the room stands still. What moves lies on it, each at its place in both frames ---- */
+    const cv = el(fr, "canvas", "cm-cv"), g = cv.getContext("2d"), dusk = el(fr, "i", "cm-dusk"), mach = el(fr, "div", "cm-mach"), mv = el(mach, "canvas", "cm-cv"), gm = mv.getContext("2d"), cam = { p: 0 }, Z = []; let V = null;
+    const z = (e, n, w)=>{ e.classList.add("cm-z"); e.style.left = n[0] + "px"; e.style.top = n[1] + "px"; e.style.width = n[2] + "px"; e.style.height = n[3] + "px"; const q = [e, n, w]; Z.push(q); return e; };
+    const put = ([e, n, w], p)=>{ const q = 1 - p; e.style.transform = p === 1 ? "none" : "translate(" + (w[0] - n[0]) * q + "px," + (w[1] - n[1]) * q + "px) scale(" + lerp(w[2] / n[2], 1, p) + "," + lerp(w[3] / n[3], 1, p) + ")"; };
+    const fit = ()=>{ const r = fr.getBoundingClientRect(), s = r.width / 1333 || 1, dpr = window.devicePixelRatio || 1, k = min(1.5, dpr * s), w = max(1333, innerWidth / s), h = max(750, innerHeight / s); V = { x: min(0, -r.left / s), y: min(0, -r.top / s), w, h, k, r: min(2, dpr * s) };
+      [cv, mv].forEach(c =>{ c.width = Math.round(w * k); c.height = Math.round(h * k); c.style.cssText = px(V.x, V.y, w, h); }); };
     function draw(p){
-      if(!im.ok) return; const { x, y, w, h, k } = V, R = ROOM[0].map((a, i)=> lerp(a, ROOM[1][i], p)), pic = (i, ...a)=>{ if(i.width) g.drawImage(i, ...a); };
-      g.setTransform(k, 0, 0, k, -x * k, -y * k); g.imageSmoothingQuality = "high";
-      /* the room; past its own edges it goes on mirrored */
+      if(!im.ok) return; const { x, y, w, h, k } = V, R = ROOM[0].map((a, i)=> lerp(a, ROOM[1][i], p)), pic = (g, i, ...a)=>{ if(i.width) g.drawImage(i, ...a); };
+      [g, gm].forEach(g =>{ g.setTransform(k, 0, 0, k, -x * k, -y * k); g.imageSmoothingQuality = "high"; }); gm.clearRect(x, y, w, h);
+      /* the room; past its own edges it goes on mirrored; the machine's shadow on its floor */
       for(const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0], [0, 0]]){ const l = R[0] + i * (R[2] - 1), t = R[1] + j * (R[3] - 1); if(l > x + w || l + R[2] < x || t > y + h || t + R[3] < y) continue;
-        g.save(); g.translate(i ? l + R[2] : l, j ? t + R[3] : t); g.scale(i ? -1 : 1, j ? -1 : 1); pic(im.room, 0, 0, R[2], R[3]); g.restore(); }
-      if(p <= 0) return pic(im.wide, 57, 62, 1230, 693); if(p >= 1) return pic(im.near, -154, 116, 1641, 924);
-      const X1 = XW.map((v, i)=> lerp(wx(v), nx(XN[i]), p)), X2 = XV.map((v, i)=> lerp(wx(v), nx(XM[i]), p)), Y = YW.map((v, i)=> lerp(wy(v), ny(YN[i]), p)), a = soft((p - .1) / .5), o = 1.2 / k;
-      const tiles = (i, xa, xb, ys, o)=>{ for(let r = 0; r < ys.length - 1; r++) for(let c = 0; c < 7; c++){ const low = r >= LOW, xs = low ? xb : xa, X = low ? X2 : X1, dw = X[c + 1] - X[c], dh = Y[r + 1] - Y[r]; if(X[c] > x + w || X[c + 1] < x || Y[r] > y + h || Y[r + 1] < y) continue;
-          const sw = xs[c + 1] - xs[c], sh = ys[r + 1] - ys[r], ex = c < 6 ? o : 0, ey = r < ys.length - 2 ? o : 0; pic(i, xs[c], ys[r], sw * (1 + ex / dw), sh * (1 + ey / dh), X[c], Y[r], dw + ex, dh + ey); } };
-      if(a < 1) tiles(im.wide, XW, XV, YW, o); if(a > 0){ g.globalAlpha = a; tiles(im.near, XN, XM, YN, a < 1 ? 0 : o); g.globalAlpha = 1; } }
+        g.save(); g.translate(i ? l + R[2] : l, j ? t + R[3] : t); g.scale(i ? -1 : 1, j ? -1 : 1); pic(g, im.room, 0, 0, R[2], R[3]); g.restore(); }
+      const [sx, sy, sw, sh] = SHADE[0].map((a, i)=> lerp(a, SHADE[1][i], p)), sr = lerp(25, 34, p); g.fillStyle = "rgba(196,93,38,.206)"; for(const o of [1.5, 0, -1.5]){ const b = sy + sh + o, a = sx - o, e = sx + sw + o, c = sr + o; g.beginPath(); g.moveTo(a, sy); g.lineTo(e, sy); g.lineTo(e, b - c); g.quadraticCurveTo(e, b, e - c, b); g.lineTo(a + c, b); g.quadraticCurveTo(a, b, a, b - c); g.closePath(); g.fill(); }   // (three times a fifth: Figma's half, its edge blurred)
+      if(p <= 0) return pic(gm, im.wide, wx(0), wy(0), 1677 * WK, 938 * WK); if(p >= 1) return pic(gm, im.near, nx(0), ny(0), 1672 * NK, 941 * NK);
+      const mix = (a, b, f, h)=> a.map((v, i)=> lerp(f(v), h(b[i]), p)), X1 = mix(XW, XN, wx, nx), X2 = mix(XV, XM, wx, nx), Y = mix(YW, YN, wy, ny), a = soft((p - .1) / .5), o = 1.2 / k;
+      const tiles = (i, xa, xb, ys, o)=>{ for(let r = 0; r < ys.length - 1; r++){ const low = r >= LOW, xs = low ? xb : xa, X = low ? X2 : X1, n = xs.length - 1; for(let c = 0; c < n; c++){ const dw = X[c + 1] - X[c], dh = Y[r + 1] - Y[r]; if(X[c] > x + w || X[c + 1] < x || Y[r] > y + h || Y[r + 1] < y) continue;
+          const sw = xs[c + 1] - xs[c], sh = ys[r + 1] - ys[r], ex = c < n - 1 ? o : 0, ey = r < ys.length - 2 ? o : 0; pic(gm, i, xs[c], ys[r], sw * (1 + ex / dw), sh * (1 + ey / dh), X[c], Y[r], dw + ex, dh + ey); } } };
+      if(a < 1) tiles(im.wide, XW, XV, YW, o); if(a > 0){ gm.globalAlpha = a; tiles(im.near, XN, XM, YN, a < 1 ? 0 : o); gm.globalAlpha = 1; } }
     /* each picture painted once, unseen, while nothing moves: the first painting of one is slow */
-    const prime = ()=>{ if(!im.ok) return; g.globalAlpha = .01; [im.near, im.wide, im.room].forEach(i =>{ if(i.width) g.drawImage(i, V.x, V.y, 6, 4); }); g.globalAlpha = 1; };
-    const place = p =>{ cam.p = p; const q = 1 - p; for(const [e, n, w] of Z) e.style.transform = p === 1 ? "none" : "translate(" + (w[0] - n[0]) * q + "px," + (w[1] - n[1]) * q + "px) scale(" + lerp(w[2] / n[2], 1, p) + "," + lerp(w[3] / n[3], 1, p) + ")"; draw(p); };
-    const refit = ()=> requestAnimationFrame(()=>{ if(!alive()) return removeEventListener("resize", refit); fit(); draw(cam.p); }); addEventListener("resize", refit);
+    const prime = ()=>{ if(!im.ok) return; g.globalAlpha = gm.globalAlpha = .01; [im.near, im.wide, im.room].forEach(i =>{ if(i.width){ g.drawImage(i, V.x, V.y, 6, 4); gm.drawImage(i, V.x, V.y, 6, 4); } }); g.globalAlpha = gm.globalAlpha = 1; };
+    const place = p =>{ cam.p = p; for(const q of Z) put(q, p); draw(p); };
+    const refit = ()=> requestAnimationFrame(()=>{ if(!alive()) return removeEventListener("resize", refit); fit(); size(); draw(cam.p); G.old = ""; }); addEventListener("resize", refit);
 
-    /* ---- the machine's lights: a lamp's halo and its cone, the lamps on the roof, the three under the counter; .off: all of them out, the glass dim ---- */
-    const lamp = [[708, 710], [1257, 1259]].map(([a, b])=>{ const e = z(el(fr, "div", "cm-lamp"), nr(b - 160, 138, b + 160, 478), wr(a - 160, 258, a + 160, 591)); el(e, "i", "cm-cone", L4.bgi(CONE)); el(e, "i", "cm-halo"); return e; });
-    const toys = LIE.map(([k, n, w], i)=>{ const T = TOY[k], e = z(el(fr, "div", "cm-toy"), n, w); el(e, "i", "", L4.bgi(T.pic)); C.pre.push(T.pic); e.dataset.k = k; return { e, k, T, n, i, cx: n[0] + n[2] * T.mid, top: n[1] + n[3] * T.top, on: true }; }), byX = toys.slice().sort((a, b)=> a.cx - b.cx);
-    /* the claw in its glass: the trolley under the ceiling; the cable, the hub and two arms on it */
-    const well = z(el(fr, "div", "cm-well"), WELL, wr(505.5, 237.4, 1476.5, 588.4)), claw = el(well, "div", "cm-claw"), head = el(claw, "div", "cm-head"), pv = [CLAW, 117];
-    const armL = el(head, "i", "cm-part cm-arm", part("armL", ...pv) + ";transform-origin:" + (978.5 - 940) * NK + "px " + (247.5 - 243) * NH + "px"), armR = el(head, "i", "cm-part cm-arm", part("armR", ...pv) + ";transform-origin:" + (1008 - 1005) * NK + "px " + (247.5 - 243) * NH + "px"); el(head, "i", "cm-part", part("stem", ...pv)); el(claw, "i", "cm-part", part("trolley", ...pv));
-    const roof = [[234, 237], [1417, 1420]].map(([a, b])=> z(el(fr, "i", "cm-roof"), nr(b - 47, 82, b + 47, 106), wr(a - 47, 203, a + 47, 227)));
-    const led = [653.5, 786.5, 916.5].map((x, i)=> z(el(fr, "i", "cm-led" + (i === 1 ? " mid" : "")), nr(x - 50, 622, x + 50, 639), wr(x - 50, 731, x + 50, 748)));
-    const dark = el(fr, "div", "cm-dark", px(...wr(497, 237.5, 1480.5, 592.5))), dim = [[708, 258], [1257, 258]].map(([x, y])=> el(fr, "i", "cm-out", px(...wr(x - 38, y - 11, x + 38, y + 11)) + ";border-radius:50%")).concat([[234, 215, 41, 7], [1417, 215, 41, 7], [653.5, 739.5, 44, 5], [786.5, 739.5, 44, 5], [916.5, 739.5, 44, 5]].map(([x, y, w, h], i)=> el(fr, "i", "cm-out" + (i > 1 ? " led" : ""), px(...wr(x - w, y - h, x + w, y + h)) + ";border-radius:20px")));
+    /* ---- in the glass, back to front: the light on its walls, the toys, the claw, the neon light along its edge ---- */
+    const lb = z(el(mach, "canvas", "cm-light"), GN, GW), bin = el(mach, "div", "cm-toys");
+    const toys = LIE.map(([k, n, w, zw], i)=>{ const T = TOY[k], e = z(el(bin, "div", "cm-toy"), n, w.slice()), b = el(e, "i", "", L4.bgi(T.pic)); C.pre.push(T.pic); e.dataset.k = k; e.style.zIndex = zw; return { e, b, k, T, n, i, q: Z[Z.length - 1], cx: n[0] + n[2] * T.mid, top: n[1] + n[3] * T.top, at: (n[0] + n[2] / 2 - GN[0]) / GN[2], on: true }; }), byX = toys.slice().sort((a, b)=> a.cx - b.cx);
+    const well = z(el(mach, "div", "cm-well"), GN, GW), rc = el(well, "canvas", "cm-rig"), r2 = rc.getContext("2d"), RW = 480;
+    const lf = z(el(mach, "canvas", "cm-light"), GN, GW), fb = shade(lb, NEON), ff = shade(lf, NEON); if(!ff){ lb.remove(); lf.classList.add("plain"); }
+    const roof = [[236, 233], [1416, 1411]].map(([b, a])=> z(el(mach, "i", "cm-roof"), nr(b - 47, 80, b + 47, 104), wr(a - 47, 200, a + 47, 224)));
+    const led = [[653.5, 650.5], [786, 783.5], [917, 911.5]].map(([b, a], i)=> z(el(mach, "i", "cm-led" + (i === 1 ? " mid" : "")), nr(b - 50, 618.5, b + 50, 635.5), wr(a - 50, 729.5, a + 50, 746.5)));
     /* its buttons: a cap that goes down on its foot */
-    const B = {}; Object.keys(BTN).forEach(k =>{ const q = BTN[k], f = P["foot_" + k], w = P["wide_" + k], mapW = (x, y)=> [q.w[0] + (x - q.n[0]) * (q.w[2] - q.w[0]) / (q.n[2] - q.n[0]), q.w[1] + (y - q.n[1]) * (q.w[3] - q.w[1]) / (q.n[3] - q.n[1])];
-      const b = B[k] = z(el(fr, "button", "cm-btn"), nr(f[2], f[3], f[2] + f[4], f[3] + f[5]), wr(...mapW(f[2], f[3]), ...mapW(f[2] + f[4], f[3] + f[5]))); b.type = "button"; b.setAttribute("aria-label", q.say); b.dataset.k = k; b.disabled = true;
-      const mapN = (x, y)=> [q.n[0] + (x - q.w[0]) * (q.n[2] - q.n[0]) / (q.w[2] - q.w[0]), q.n[1] + (y - q.w[1]) * (q.n[3] - q.n[1]) / (q.w[3] - q.w[1])], a = mapN(w[2], w[3]), c = mapN(w[2] + w[4], w[3] + w[5]), W = (c[0] - a[0]) * NK, H = (c[1] - a[1]) * NH;
-      const inn = b._in = el(b, "span", "cm-bin"); el(inn, "i", "cm-part foot", part("foot_" + k, f[2], f[3])); el(inn, "i", "cm-part cap", part("cap_" + k, f[2], f[3]));
-      el(inn, "i", "cm-part far", px((a[0] - f[2]) * NK, (a[1] - f[3]) * NH, W, H) + ";" + L4.bgi(PARTS) + ";background-size:" + 380 * W / w[4] + "px " + 594 * H / w[5] + "px;background-position:" + -w[0] * W / w[4] + "px " + -w[1] * H / w[5] + "px"); });
+    const B = {}; Object.keys(BTN).forEach(k =>{ const q = BTN[k], f = P["foot_" + k], c0 = P["cap_" + k], w = P["wide_" + k], top = c0[3], bot = f[3] + f[5], mapW = (x, y)=> [q.w[0] + (x - q.n[0]) * (q.w[2] - q.w[0]) / (q.n[2] - q.n[0]), q.w[1] + (y - q.n[1]) * (q.w[3] - q.w[1]) / (q.n[3] - q.n[1])];
+      const b = B[k] = z(el(mach, "button", "cm-btn"), nr(f[2], top, f[2] + f[4], bot), wr(...mapW(f[2], top), ...mapW(f[2] + f[4], bot))); b.type = "button"; b.setAttribute("aria-label", q.say); b.dataset.k = k; b.disabled = true;
+      const mapN = (x, y)=> [q.n[0] + (x - q.w[0]) * (q.n[2] - q.n[0]) / (q.w[2] - q.w[0]), q.n[1] + (y - q.w[1]) * (q.n[3] - q.n[1]) / (q.w[3] - q.w[1])], a = mapN(w[2], w[3]), c = mapN(w[2] + w[4], w[3] + w[5]), W = (c[0] - a[0]) * NK, H = (c[1] - a[1]) * NK;
+      const inn = b._in = el(b, "span", "cm-bin"); el(inn, "i", "cm-part foot", part("foot_" + k, f[2], top)); el(inn, "i", "cm-part cap", part("cap_" + k, f[2], top));
+      el(inn, "i", "cm-part far", px((a[0] - f[2]) * NK, (a[1] - top) * NK, W, H) + ";" + L4.bgi(PARTS) + ";background-size:" + SHEET[0] * W / w[4] + "px " + SHEET[1] * H / w[5] + "px;background-position:" + -w[0] * W / w[4] + "px " + -w[1] * H / w[5] + "px"); });
 
-    /* ---- the machine's screen: dark; then a play button over four small bars; then the graph ---- */
-    const scr = z(el(fr, "div", "cm-scr"), [29, 255, 285, 323], wr(182, 261, 463, 588)), tv = el(scr, "div", "cm-tv"); el(tv, "i", "cm-rays");
-    KIND.forEach((k, i)=>{ const e = el(tv, "div", "cm-eq", "left:" + (27 + i * 62) + "px;--d:" + -i * .37 + "s;--h:" + [58, 38, 50, 28][i] + "px"); el(e, "i", "", "background:" + TOY[k].bar[1]); C.pic(e, TOY[k].pic, ""); });
-    const play = el(tv, "button", "cm-play"); play.type = "button"; play.setAttribute("aria-label", "शुरू करें"); play.dataset.k = "play"; el(play, "i", "cm-ring"); el(play, "i", "cm-ring b"); C.pic(play, PLAY, ""); play.disabled = true;
-    const gr = (()=>{ const X = 29, Y = 255, box = el(scr, "div", "cm-graph"), at = (x, y, w, h)=> px(x - X, y - Y, w, h), num = [], name = [], bars = [], val = KIND.map(()=> 0); const inn = el(box, "div", "cm-gin");
-      el(inn, "div", "cm-gt", at(47.5, 260.25, 240, 42)).textContent = "खिलौनों की संख्या"; el(inn, "i", "cm-field", at(73, 305, 211, 187));
-      KIND.forEach((k, i)=>{ const T = TOY[k], e = el(inn, "div", "cm-bar", at(T.bar[0], yOf(5), 23, 5 * U)), pop = el(e, "div", "cm-pop"), f = el(pop, "i", "cm-fill", "background:" + T.bar[1]); e._f = f; e._s = el(pop, "div", "cm-shine"); e._sw = el(e._s, "div", "l4-sweep"); e.dataset.k = k; bars.push(e);
-        e._tip = el(inn, "i", "l4-tip cm-tip", at(T.bar[0] - 5, 0, 33, 8)); });
-      for(let j = 1; j < 6; j++) el(inn, "i", "cm-gl", at(74, yOf(j) - 1, 210, 2));
-      el(inn, "i", "cm-ax", at(71.5, 303.5, 3, 190)); el(inn, "i", "cm-ax", at(71.5, 490.5, 214, 3));
-      for(let j = 0; j < 6; j++){ const e = el(inn, "b", "cm-num", at(34.5, yOf(j) - 21.9, 40, 40)); e.textContent = j; num.push(e); }
-      KIND.forEach((k, i)=>{ const e = el(inn, "div", "cm-name", at(TOY[k].name - 40, 491, 80, 38)); el(e, "span").textContent = TOY[k].hi; name.push(e); });
-      const tr = el(inn, "div", "cm-track", at(63, 547, 217, 12)), fl = el(tr, "i"), kn = el(inn, "i", "cm-knob", at(62, 543, 20, 20)); let sum = 0;
+    /* ---- the machine's screen: dark; then the play button in its own light; then the graph. The graph lies under the glass of the first (tv), which is laid out as large as it is seen in the wide view ---- */
+    const TW = 249, TH = 241.4, scr = z(el(mach, "div", "cm-scr"), [27, 254, 354, 322], [186.3, 253.4, TW, TH]);
+    const gr = (()=>{ const X = 27, Y = 254, box = el(scr, "div", "cm-graph"), at = (x, y, w, h)=> px(x - X, y - Y, w, h), num = [], name = [], bars = [], rule = [], pals = [], val = KIND.map(()=> 0); const inn = el(box, "div", "cm-gin");
+      el(inn, "div", "cm-gt", at(91.5, 253.4, 240, 46)).textContent = "खिलौनों की संख्या";
+      KIND.forEach((k, i)=>{ const [x, w] = TOY[k].bar, e = el(inn, "div", "cm-bar", at(x, yOf(5), w, 5 * U)), pop = el(e, "div", "cm-pop"), f = el(pop, "i", "cm-fill"); e._f = f; e._s = el(pop, "div", "cm-shine"); e._sw = el(e._s, "div", "l4-sweep"); e.dataset.k = k; bars.push(e);
+        e._tip = el(inn, "i", "l4-tip cm-tip", at(x - 5, 0, w + 10, 8)); });
+      for(let j = 1; j < 6; j++) rule.push(el(inn, "i", "cm-gl", at(78, yOf(j) - 1, 267, 2)));
+      el(inn, "i", "cm-ax", at(75.5, 260, 3, 250.5)); el(inn, "i", "cm-ax", at(75.5, 507.5, 271, 3));
+      for(let j = 0; j < 6; j++){ const e = el(inn, "b", "cm-num", at(34, yOf(j) - 22.4, 40, 40)); e.textContent = j; num.push(e); }
+      KIND.forEach((k, i)=>{ const e = el(inn, "div", "cm-name", at(TOY[k].name - 40, 508.5, 80, 38)); el(e, "span").textContent = TOY[k].hi; name.push(e); });
+      const tr = el(inn, "div", "cm-track", at(94, 551, 217, 12)), fl = el(tr, "i"), kn = el(inn, "i", "cm-knob", at(93, 547, 20, 20)); let sum = 0;
       const O = { box, bars, name, val, set(i, v){ val[i] = v; bars[i]._f.style.transform = "translateY(" + (5 - v) * U + "px)"; bars[i]._s.style.height = v * U + "px"; bars[i]._tip.style.top = (yOf(v) - Y - 4) + "px"; },
-        /* one more toy: its bar goes up by one, its name lights up, the slider moves on */
-        add(i){ O.set(i, val[i] + 1); again(bars[i], "up"); sum++; O.slide(sum / ALL); O.hi(i); clearTimeout(name[i]._t); name[i]._t = setTimeout(()=> O.hi(i, false), 720); S.chime(); spark(TOY[KIND[i]].bar[0] + 11.5, yOf(val[i])); return sum; },
+        /* its lines come in one after the other from the lowest up, each on a note of cm_lines.ogg (the user's "material buy success": five notes, up) */
+        lines(){ S.play("cm_lines"); rule.forEach((e, j)=> later(25 + j * 90, ()=>{ e.classList.add("in"); num[j + 1].classList.add("in"); })); },
+        /* one more toy: its bar goes up by one, its name lights up, the slider moves on; the coin rings a note higher each time (all in the music's key); a kind that is complete has its own little tune */
+        add(i){ const v = val[i] + 1, k = KIND[i]; O.set(i, v); again(bars[i], "up"); sum++; O.slide(sum / ALL); O.hi(i); clearTimeout(name[i]._t); name[i]._t = setTimeout(()=> O.hi(i, false), 720); S.play("cm_coin", null, { rate: Math.pow(2, [-4, -2, 0, 3, 5][v - 1] / 12) });
+          spark(TOY[k].bar[0] + TOY[k].bar[1] / 2, yOf(v)); if(v === TOY[k].n && sum < ALL) later(230, ()=>{ S.play("cm_combo"); O.sweep(i); }); return sum; },
         slide(t){ kn.style.transform = "translateX(" + t * 201 + "px)"; fl.style.clipPath = "inset(0 " + (1 - t) * 201 + "px 0 0 round 6px)"; },
-        hi(i, on){ name[i].classList.toggle("hi", on !== false); }, bar(i, on){ O.hi(i, on); lit(bars[i], on); }, tip(i, on){ bars[i]._tip.classList.toggle("on", on !== false); }, sweep(i){ again(bars[i]._sw, "go"); C.flashOne(bars[i], 620); } };
+        hi(i, on){ name[i].classList.toggle("hi", on !== false); }, bar(i, on){ O.hi(i, on); lit(bars[i], on); }, tip(i, on){ bars[i]._tip.classList.toggle("on", on !== false); }, sweep(i){ again(bars[i]._sw, "go"); C.flashOne(bars[i], 620); },
+        /* the finale: one toy of each kind on its bar, hopping on the beat */
+        pals(on){ if(on) KIND.forEach((k, i)=>{ const [x, w] = TOY[k].bar, e = el(inn, "div", "cm-pal", at(x + w / 2 - 19, yOf(val[i]) - 35, 38, 36)); el(e, "i", "", L4.bgi(TOY[k].pic)); pals.push(e); later(i * 110, ()=> e.classList.add("in")); }); else pals.splice(0).forEach((e, i)=>{ e.classList.remove("in"); setTimeout(()=> e.remove(), 400); }); },
+        hop(b){ pals.forEach((e, i)=>{ const f = (b / 2 + (i % 2) / 2) % 1, u = 4 * f * (1 - f); e.firstChild.style.transform = "translateY(" + (-15 * u).toFixed(2) + "px) rotate(" + (9 * sin((b / 4 + i / 4) * TAU) * u).toFixed(2) + "deg) scale(" + (1 + .12 * (.35 - u)).toFixed(3) + "," + (1 - .16 * (.35 - u)).toFixed(3) + ")"; }); } };
       KIND.forEach((k, i)=> O.set(i, 0)); O.slide(0); return O; })();
-    /* a few small stars where a bar has grown */
-    const spark = (x, y)=>{ for(let i = 0; i < 6; i++){ const a = (i / 6 + .06) * Math.PI * 2, e = el(fr, "i", "cm-star", px(x - 6, y - 6, 12, 12)); e.animate([{ transform: "scale(.2)", opacity: 1 }, { transform: "translate(" + Math.cos(a) * 25 + "px," + Math.sin(a) * 21 + "px) scale(1) rotate(60deg)", opacity: 1, offset: .5 }, { transform: "translate(" + Math.cos(a) * 33 + "px," + Math.sin(a) * 28 + "px) scale(.2) rotate(110deg)", opacity: 0 }], { duration: 620, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = ()=> e.remove(); } };
+    const tv = el(scr, "div", "cm-tv"), tx = el(tv, "div", "cm-tx", "width:" + TW + "px;height:" + TH + "px;transform:scale(" + 354 / TW + "," + 322 / TH + ")"), tc = el(tx, "canvas", ""); let ft = null, liq = null;
+    const pour = ()=>{ ft = shade(tc, TV, im.liq); if(!ft){ tx.classList.add("flat"); liq = el(tx, "i", "cm-liq", "background-image:url(" + LIQ + ")"); tx.insertBefore(liq, play); } };                      // (once the liquid's picture is there)
+    const play = el(tx, "button", "cm-play"); play.type = "button"; play.setAttribute("aria-label", "शुरू करें"); play.dataset.k = "play"; const face = C.pic(play, PLAY, ""); play.disabled = true;
+    /* the button and its liquid. s: how large (one number for the picture and for the liquid in it), o: how much of the ring and the triangle is seen, k: how large they are; the rest: TV, above */
+    const Q = { on: false, t: 0, s: 0, o: 1, k: 1, W: 0, G: 0, F: 0, H: 0, J: 0, E: 0, v: 1 };
+    const screen = (dt, b)=>{ if(!Q.on) return; Q.t += dt * Q.v; Q.E += dt * .23; const s = Q.s * (1 + .022 * (1 - cos((Q.E * 2 + .15) * TAU)) * (1 - Q.F));
+      play.style.transform = "scale(" + (s * Q.k).toFixed(4) + ")"; face.style.opacity = Q.o;
+      if(ft) ft.draw({ S: [TW, TH], K: tc.width / TW, T: Q.t, W: Q.W, C: [TW / 2, TH / 2], R: 68.3 * max(.02, s), G: Q.G, E: Q.E, F: Q.F, H: Q.H, J: Q.J, B: b }); else { liq.style.transform = "scale(" + (s * (1 + Q.F * 2.6)).toFixed(3) + ") rotate(" + (Q.t * 9).toFixed(2) + "deg)"; tv.style.opacity = 1 - Q.H; } };
+    /* how large the light's canvases are painted: the walls' light is all soft, a third is enough */
+    const size = ()=>{ const s = (c, w, h, k)=>{ c.width = Math.round(w * k); c.height = Math.round(h * k); }; s(rc, RW, GN[3], V.r); rc.style.cssText = px(-RW / 2, 0, RW, GN[3]); s(lf, GN[2], GN[3], V.k * LX.fine); s(lb, GN[2], GN[3], .34); s(tc, TW, TH, min(2, V.r * 1.05)); };
+
+    /* a few small stars where a bar has grown; colours: more than one */
+    const spark = (x, y, o)=>{ o = o || {}; const n = o.n || 6, R = o.r || 25, p = o.p || fr; for(let i = 0; i < n; i++){ const a = (i / n + .06) * TAU, r = R * (.85 + .3 * ((i * 7) % 5) / 4), e = el(p, "i", "cm-star", px(x - 6, y - 6, 12, 12) + (o.hues ? ";background:rgb(" + neon(i / n + (o.h || 0)) + ")" : "")); e.animate([{ transform: "scale(.2)", opacity: 1 }, { transform: "translate(" + cos(a) * r + "px," + sin(a) * r * .86 + "px) scale(" + (o.s || 1) + ") rotate(60deg)", opacity: 1, offset: .5 }, { transform: "translate(" + cos(a) * r * 1.32 + "px," + (sin(a) * r * 1.13 + (o.fall || 0)) + "px) scale(.2) rotate(110deg)", opacity: 0 }], { duration: o.ms || 620, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = ()=> e.remove(); } };
 
     /* ---- the bird: HI02H12_L01_S01's, its entrance value for value (its zoomBird, tempo 2.2), here at the size it has in the Figma frame (K times as large) ---- */
     const K = 254 / 220, bd = el(fr, "div", "cm-bird", px(155, 717.3)), bMove = el(bd, "div", "cm-bmove"); el(bMove, "i", "cm-bshd", px(-68.5 * K, -11.5 * K, 137 * K, 23 * K));
@@ -5017,40 +5129,115 @@ SlideModules.L4_CLAW = (function(){
       const f = ()=>{ if(!on || !alive()) return; const own = !voEl.paused && voEl.currentTime > 0 && isFinite(voEl.duration) && voEl.duration > 0, t = own ? voEl.currentTime / voEl.duration : (performance.now() - t0) / 1000 / D; bframe(Math.floor(clamp(t, 0, .9999) * loops * 36) % 36); requestAnimationFrame(f); }; f();
       return ()=>{ on = false; bframe(0); }; };
 
-    /* ---- the claw's motion. x: where it hangs; v: how fast it goes; th: how far the cable swings behind; dy: how far it is let down; op: how wide it is open ---- */
-    const G = fr._claw = { x: X0, v: 0, drive: 0, to: null, th: 0, om: 0, dy: 0, op: 0, up: 0, live: false, work: false, aim: null, toy: null, got: 0, toys, B, gr };
-    const show = ()=>{ claw.style.transform = "translate(" + (G.x - WELL[0]).toFixed(2) + "px," + (-G.up).toFixed(2) + "px)"; head.style.transform = "rotate(" + G.th.toFixed(3) + "deg) translateY(" + G.dy.toFixed(2) + "px)"; armL.style.transform = "rotate(" + G.op.toFixed(2) + "deg)"; armR.style.transform = "rotate(" + (-G.op).toFixed(2) + "deg)";
-      if(G.toy){ const t = G.toy; t.e.style.transform = "translate(" + (G.x - t.gx).toFixed(2) + "px," + (G.dy - t.gy).toFixed(2) + "px) rotate(" + (G.th * .9).toFixed(3) + "deg)"; } };
-    const aim = ()=>{ let b = null, m = 45; if(G.live && !G.work) for(const t of toys){ const q = Math.abs(t.cx - G.x); if(t.on && q < m){ m = q; b = t; } } if(!G.work && b !== G.aim){ if(G.aim) G.aim.e.classList.remove("aim"); if(b) b.e.classList.add("aim"); G.aim = b; } };
+
+    /* ---- the claw's state. x: where it hangs; v: how fast it goes; the rest: HANG, above; up: folded into the machine; act: a dance (then it alone says how the claw hangs, about bx) ---- */
+    const G = fr._claw = Object.assign({}, HANG, { x: XS, bx: XS, v: 0, px: XS, drive: 0, to: null, om: 0, up: 0, act: null, slide: false, slip: false, live: false, work: false, aim: null, toy: null, got: 0, hub: [XS, 280, 0], old: "", toys, B, gr });
+    /* the light, all of it numbers that glide (NEON, above); K: how much of the beat is in it, R: the lamps on the roof and under the counter, dusk: how much darker the room is, v: how fast its colours go, c: a toy's colour, C: how much of it */
+    const LX = { A: 0, D: 0, N: 0, P: 0, M: 0, X: 0, K: 0, C: 0, R: 0, dusk: 0, T: 0, v: 1, c: [1, 1, 1], fine: 1 }, LAMPS = [201.6, 20.6, 661.2, 20.6];
+    const flash = (c, a)=>{ LX.c = c; gsap.killTweensOf(LX, "C"); LX.C = a; gsap.to(LX, { C: 0, duration: .8, ease: "power2.out" }); };
+    /* the machine trembles a little, and it dies away (never for someone who has asked for less motion) */
+    const SH = { a: 0, t: 0, on: false }, shake = a =>{ if(!SW_STILL) SH.a = max(SH.a, a); };
+
+    /* ---- a clock beside a sound's own, whose time comes in small steps: it runs evenly and keeps to it. A sound that cannot be heard: the page's time ---- */
+    const clock = h =>{ const t0 = performance.now(); let t = 0; return (now, dt)=>{ const a = h.t(); if(a > 0 || h.dead || now - t0 > 900){ t += dt; if(a > 0 && !h.dead && !h.over){ const e = a - t; t += abs(e) > .12 ? e : e * .12; } } return t; }; };
+    /* the machine's music, from one of its bars on; b: the beats since then; till(b): when that beat comes */
+    const MU = { h: null, c: null, b: 0 }, TL = [], till = b => new Promise(r => TL.push([b, r])), LOUD = .8, LOW = .2, UNDER = .13;
+    const band = (bar, v, ms)=>{ const o = MU.h; MU.h = S.play("cm_music", 0, { at: LEAD + bar * 4 * BEAT, loop: [LEAD, LEAD + ROUND] }); MU.h.vol(v, ms || 30); MU.c = clock(MU.h); MU.b = 0; if(o) o.stop(140); };
+    const hit = x =>{ x /= .24; return x * exp(1 - x); };                                                                        // (a beat's light: quickly up, slowly down)
+
+    /* ---- the claw drawn joint by joint, in the drawing's own px: first the light line the drawing has round it, then the claw. The cable's ribs run out of the trolley's mouth; about its own axis (sp) one arm goes behind the hub ---- */
+    const halo = {}, halos = ()=>{ if(halo.hub || !im.parts.width) return; ["trolley", "rib", "hub", "armL", "armR"].forEach(n =>{ const [sx, sy,,, w, h] = P[n], c = halo[n] = document.createElement("canvas"), o = c.getContext("2d"); c.width = w * 2 + 16; c.height = h * 2 + 16; o.shadowColor = "rgba(255,243,230,.95)"; o.shadowBlur = 5; o.shadowOffsetX = 4000;
+      for(let i = 0; i < 3; i++) o.drawImage(im.parts, sx * 2, sy * 2, w * 2, h * 2, 8 - 4000, 8, w * 2, h * 2); }); };
+    const star = (o, x, y, r, a)=>{ o.beginPath(); for(let i = 0; i < 10; i++){ const q = a + i * Math.PI / 5, s = i % 2 ? r * .45 : r; o[i ? "lineTo" : "moveTo"](x + sin(q) * s, y - cos(q) * s); } o.closePath(); o.fillStyle = "#FFC62B"; o.strokeStyle = "#B56A00"; o.lineWidth = 1.1; o.lineJoin = "round"; o.fill(); o.stroke(); };
+    const rig = now =>{ if(!halo.hub) return; const q = G, dz = q.dz || 0, up = q.up / NK, key = [q.dy, q.th, q.bd, q.hu, q.op, q.da, q.sx, q.sy, q.sp, up].map(v => v.toFixed(3)).join() + (dz ? now : "") + cam.p, sx = lerp(GW[2] / GN[2], 1, cam.p), sy = lerp(GW[3] / GN[3], 1, cam.p), s = lerp(CK, 1, cam.p);
+      rc.style.transform = "translate(" + (q.x - GN[0]).toFixed(2) + "px,0) scale(" + (s / sx).toFixed(5) + "," + (s / sy).toFixed(5) + ")";
+      const th = q.th * RAD, bd = q.bd * RAD, L = 26.5 + q.dy / NK, y0 = 184 - up, at = d =>{ if(d <= 0 || abs(bd) < .003) return [-sin(th) * d, cos(th) * d, th + (d > 0 ? bd * d / L : 0)]; const a = th + bd * d / L, c = bd / L; return [(cos(a) - cos(th)) / c, (sin(a) - sin(th)) / c, a]; }, H = at(L), a = H[2] + q.hu * RAD;
+      q.hub = [q.x + H[0] * NK, GN[1] + (y0 + H[1] - 116) * NK, a]; if(key === q.old) return; q.old = key;
+      const o = r2, m = rc.width / RW * NK, base = ()=> o.setTransform(m, 0, 0, m, rc.width / 2 - MX * m, -116 * m), ca = cos(q.sp), sa = sin(q.sp), back = sa > 0 ? -1 : 1, turned = abs(sa) > .24, fl = ca < 0 ? min(ca, -.07) : max(ca, .07);
+      const one = (n, h)=>{ const [sx, sy, x, y, w, k] = P[n]; if(h) o.drawImage(halo[n], x - 4, y - 4, w + 8, k + 8); else o.drawImage(im.parts, sx * 2, sy * 2, w * 2, k * 2, x, y, w, k); };
+      const stars = f =>{ for(let i = 0; i < 4; i++){ const w = now * .0072 + i * TAU / 4, z = sin(w); if((z > 0) === f){ base(); o.globalAlpha = dz * (.75 + .25 * z); star(o, MX + H[0] + cos(w) * 29, y0 + H[1] + 1 + z * 7.5, 5 + 1.3 * z, w * .7); o.globalAlpha = 1; } } };
+      o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, rc.width, rc.height); o.imageSmoothingQuality = "high"; if(dz) stars(false);
+      for(const h of [1, 0]){
+        for(let d = L - 3.4; d > -9; d -= 7){ const [x, y, r] = at(d); base(); o.translate(MX + x, y0 + y); o.rotate(r); o.translate(-MX, -201); one("rib", h); }
+        base(); o.translate(MX + H[0], y0 + H[1]); o.rotate(a); o.scale(q.sx, q.sy);
+        const arm = e =>{ o.save(); o.translate(e * 13.72 * ca, 30.4); o.scale(fl, 1); o.rotate((e < 0 ? q.op + q.da : -q.op + q.da) * RAD); o.translate(-MX - e * 13.72, -240.9); one(e < 0 ? "armL" : "armR", h); o.restore(); };
+        if(turned) arm(back); o.save(); o.translate(-MX, -210.5); one("hub", h); o.restore(); if(!turned) arm(back); arm(-back);
+        base(); o.translate(0, -up); one("trolley", h); }
+      if(dz) stars(true); };
+    /* the toy it holds hangs from its hub, and has its own way of hanging there */
+    const HOLD = 62, grip = ()=>{ const [x, y, a] = G.hub; return [x - sin(a) * HOLD, y + cos(a) * HOLD, a]; };
+    const WAG = { joker: s => [9 * sin(s * 30), 0], car: s => [3.2 * sin(s * 66), 0], ball: s => [0, .09 * sin(s * 32)], teddy: s => [6 * sin(s * 17), .05 * sin(s * 34)] };
+    const carry = now =>{ const t = G.toy; if(!t) return; const [x, y, a] = grip(), s = (now - t.t0) / 1000, w = WAG[t.k](s), f = exp(-s * 2.4); t.e.style.transform = "translate(" + (x - t.g[0]).toFixed(2) + "px," + (y - t.g[1]).toFixed(2) + "px) rotate(" + ((a - t.g[2]) / RAD + w[0] * f).toFixed(3) + "deg) scale(" + (1 - w[1] * f).toFixed(4) + "," + (1 + w[1] * f).toFixed(4) + ")"; };
+
+    const aim = ()=>{ let b = null, m = 45; if(G.live && !G.work) for(const t of toys){ const q = abs(t.cx - G.x); if(t.on && q < m){ m = q; b = t; } } if(!G.work && b !== G.aim){ if(G.aim) G.aim.e.classList.remove("aim"); if(b) b.e.classList.add("aim"); G.aim = b; } };
     let motor = null; const hum = on =>{ if(on){ if(!motor) motor = S.play("cm_motor"); } else if(motor){ motor.stop(170); motor = null; } };
-    const step = dt =>{ const v0 = G.v;
+    const swing = dt =>{ const v0 = G.v;
       if(G.drive){ G.v += clamp(G.drive * 430 - G.v, -2700 * dt, 2700 * dt); G.x += G.v * dt; if(G.x < LEFT || G.x > RIGHT){ G.x = clamp(G.x, LEFT, RIGHT); G.v = 0; hum(false); } }
-      else if(G.to !== null){ const w = 10, r = G.to - G.x; G.v = clamp(G.v + (r * w * w - 2 * w * G.v) * dt, -480, 480); G.x += G.v * dt; if(Math.abs(r) < 14) hum(false); if(Math.abs(G.to - G.x) < .25 && Math.abs(G.v) < 4){ G.x = G.to; G.v = 0; G.to = null; } }
+      else if(G.to !== null){ const w = 10, r = G.to - G.x; G.v = clamp(G.v + (r * w * w - 2 * w * G.v) * dt, -480, 480); G.x += G.v * dt; if(abs(r) < 14) hum(false); if(abs(G.to - G.x) < .25 && abs(G.v) < 4){ G.x = G.to; G.v = 0; G.to = null; } }
       G.om += (.12 * (G.v - v0) / dt - 52 * G.th - 4.4 * G.om) * dt; G.th += G.om * dt; };
-    let run = false; const loop = ()=>{ if(run) return; run = true; let last = performance.now(); const f = now =>{ if(!alive()){ hum(false); return; } if(!run) return; let dt = GamePause.paused ? 0 : clamp((now - last) / 1000, 0, .05); last = now; while(dt > 0){ const s = Math.min(dt, 1 / 120); step(s); dt -= s; } aim(); show(); requestAnimationFrame(f); }; requestAnimationFrame(f); };
+
+    /* ---- what the toys do to the music: a small hop on each beat, running along the row; one big jump on the crash and one on the last beat, from the claw outwards ---- */
+    const jump = (b, t, w)=>{ const q = (b - abs(t.at - .42) * .55) / w; return q > 0 && q < 1 ? 4 * q * (1 - q) : 0; };
+    const hops = b => toys.forEach((t, i)=>{ if(!t.on || (i === DRIVER && b > 5 && b < 7.9)) return; const e = step(.9, 1.5, b) * (1 - step(7.2, 7.8, b)), f = ((b - t.at * .4) % 1 + 1) % 1, u = 4 * f * (1 - f), h = 6 * u * e + 15 * jump(b, t, .95) + 17 * jump(b - 8, t, .95), s = .05 * (.4 - u) * e;
+      t.b.style.transform = h > .02 || s ? "translateY(" + (-h).toFixed(2) + "px) scale(" + (1 + s).toFixed(4) + "," + (1 - s * 1.3).toFixed(4) + ")" : ""; });
+    /* the first car: tapped on its roof it sounds its horn twice, and off it goes to its place in the game, past the toys in front of which it stood */
+    const car = toys[DRIVER], away = b =>{ if(b < 5 || car.home) return; const u = step(5.9, 7.45, b), w = car.q[2], L0 = LIE[DRIVER][2], go = step(5.8, 6, b) * (1 - step(7.2, 7.5, b)), beep = hill(b, 5.06, .16) * 1.5 + hill(b, 5.32, .15) + hill(b, 5.66, .19);
+      w[0] = lerp(L0[0], PARK[0], u); w[1] = lerp(L0[1], PARK[1], u); put(car.q, cam.p);
+      car.b.style.transform = "translateY(" + (-1.7 * abs(sin(b * TAU * 2)) * go).toFixed(2) + "px) rotate(" + (5.5 * hill(b, 6.12, .34) - 6.5 * hill(b, 7.42, .3)).toFixed(2) + "deg) scale(" + (1 + .05 * beep).toFixed(4) + "," + (1 - .09 * beep).toFixed(4) + ")"; if(b > 7.95){ car.home = true; car.b.style.transform = ""; } };
+    const puff = (x, y)=>{ for(let i = 0; i < 4; i++) later(i * 60, ()=>{ const e = el(mach, "i", "cm-puff", px(x + i * 3, y - i * 2, 16, 16)); e.animate([{ transform: "scale(.3)", opacity: .85 }, { transform: "translate(" + (16 + i * 6) + "px," + (-8 - i * 4) + "px) scale(1.25)", opacity: 0 }], { duration: 560, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = ()=> e.remove(); }); };
+
+    /* ---- every frame: the music's beat, the claw, the toys, the light, the screen, the machine's trembling ---- */
+    let run = false, last = 0, busy = 0, seen = 0; const SHOWN = { dusk: -1, R: -1, light: false };
+    const quit = ()=>{ run = false; if(MU.h){ MU.h.stop(80); MU.h = null; } hum(false); [fb, ff, ft].forEach(x => x && x.gone()); };
+    const frame = now =>{ if(!run) return; if(!alive()) return quit(); requestAnimationFrame(frame);
+      const real = last ? now - last : 16, dt = GamePause.paused ? 0 : clamp(real / 1000, 0, .05); last = now;
+      if(MU.h) MU.b = MU.c(now, dt) / BEAT; const b = MU.b, bt = MU.h && LX.K ? LX.K * (hit((b + .1) % 2) + .3 * hit((b + 1.1) % 2)) : 0;
+      if(MU.h) for(let i = TL.length; i--;) if(b >= TL[i][0]) TL.splice(i, 1)[0][1]();
+      if(G.act){ const q = G.act(b, now, dt); Object.assign(G, q, { x: G.bx + q.x, om: 0, v: 0 }); }
+      else { if(G.slide && dt){ const v = (G.x - G.px) / dt; G.om += .12 * (v - G.v); G.v = v; } let s = dt; while(s > 0){ const q = min(s, 1 / 120); swing(q); s -= q; } const k = 1 - exp(-dt * 16); G.bd += (clamp(-G.om * .10, -11, 11) - G.bd) * k; G.hu += (clamp(-G.om * .05, -7, 7) - G.hu) * k; }
+      G.px = G.x; aim(); rig(now); carry(now); if(G.hop) G.hop(b);
+      /* the light: painted only while there is some */
+      LX.T += dt * LX.v; const lit = LX.A + LX.D + LX.N + LX.M + LX.X + LX.C > .004;
+      if(ff && (lit || SHOWN.light)){ const u = { S: [GN[2], GN[3]], T: LX.T, A: LX.A, D: LX.D, N: LX.N, P: LX.P, M: LX.M, B: bt, X: [G.hub[0] - GN[0], G.hub[1] - GN[1] + 26, LX.X], C: [LX.c[0], LX.c[1], LX.c[2], LX.C], Q: LAMPS }; ff.draw(Object.assign({ Z: 1, K: lf.width / GN[2] }, u)); if(fb) fb.draw(Object.assign({ Z: 0, K: lb.width / GN[2] }, u)); }
+      else if(!ff && (lit || SHOWN.light)){ lf.style.setProperty("--n", neon(LX.T * .13)); lf.style.opacity = LX.N * LX.P * (.75 + .25 * bt); } SHOWN.light = lit;
+      if(LX.dusk !== SHOWN.dusk) dusk.style.opacity = SHOWN.dusk = LX.dusk;
+      if(LX.R > 0 || SHOWN.R > 0){ roof.concat(led).forEach((e, i)=>{ if(LX.R > 0){ e.style.setProperty("--g", neon(LX.T * .13 + (i < 2 ? i * .5 : (i - 2) * .17))); e.style.opacity = (LX.R * (.45 + .5 * bt)).toFixed(3); } else { e.style.removeProperty("--g"); e.style.opacity = ""; } }); SHOWN.R = LX.R; }
+      screen(dt, bt);
+      if(SH.a > .05){ SH.t += dt; SH.on = true; const a = SH.a; mach.style.transform = "translate(" + (a * sin(SH.t * 84)).toFixed(2) + "px," + (a * .7 * sin(SH.t * 111 + 1)).toFixed(2) + "px) rotate(" + (a * .03 * sin(SH.t * 69)).toFixed(4) + "deg)"; SH.a *= exp(-dt / .17); } else if(SH.on){ SH.on = false; SH.a = 0; mach.style.transform = "none"; }
+      /* a slow machine: the light is painted less finely */
+      if(lit && !document.hidden && real < 400){ busy = lerp(busy || real, real, .04); if(++seen > 50 && busy > 25 && LX.fine === 1){ LX.fine = .55; lf.width = Math.round(GN[2] * V.k * .55); lf.height = Math.round(GN[3] * V.k * .55); } } };
+
     /* let go of: it runs out onto the next toy that way, if one is near. A short tap: on to the next toy; over bare floor a good step at a time */
     const settle = (dir, x0, tap)=>{ const nat = G.x + G.v / 10; let c = null; for(const t of toys){ if(!t.on) continue; const q = (t.cx - (tap ? x0 : nat)) * dir; if(q > (tap ? 13 : -9) && (t.cx - nat) * dir > -12 && (c === null || (t.cx - c) * dir < 0)) c = t.cx; }
       const far = c === null ? 0 : (c - (tap ? x0 : nat)) * dir;
-      G.drive = 0; G.to = clamp(tap ? (c === null ? x0 + dir * 62 : far > 240 ? x0 + dir * 170 : c) : c !== null && far < 58 ? c : nat, LEFT, RIGHT); if(Math.abs(G.to - G.x) < 14) hum(false); };
+      G.drive = 0; G.to = clamp(tap ? (c === null ? x0 + dir * 62 : far > 240 ? x0 + dir * 170 : c) : c !== null && far < 58 ? c : nat, LEFT, RIGHT); if(abs(G.to - G.x) < 14) hum(false); };
     let held = 0, heldAt = 0, heldX = 0, next = 0;
     const go = dir =>{ G.to = null; G.drive = dir; heldAt = performance.now(); heldX = G.x; hum(true); };
     const press = dir =>{ held = dir; S.play("cm_btn"); if(G.work) next = dir; else go(dir); }, free = dir =>{ if(held !== dir) return; held = 0; if(!G.work && G.drive === dir) settle(dir, heldX, performance.now() - heldAt < 230); };
 
-    /* ---- पकड़ो: open, down, shut on the toy, up; there it goes over to its bar, and the claw can go on. Nothing under it: it comes up empty ---- */
-    const T = v => new Promise(r => v.eventCallback("onComplete", ()=>{ if(alive()) r(); }));
-    async function grab(){ if(!G.live || G.work) return; const t = G.aim; G.work = true; next = 0; G.drive = 0; hum(false); G.to = t ? t.cx : clamp(G.x + G.v / 10, LEFT, RIGHT); gsap.killTweensOf(G); S.play("cm_btn");
-      const deep = t ? t.top + t.T.dip - HUB : 138, down = .24 + deep / 430, up = .27 + deep / 420; if(t) t.e.classList.add("aim");
-      await T(gsap.timeline().to(G, { op: 26, duration: .2, ease: "power2.out" }, 0).add(()=> S.play("cm_drop"), .1).to(G, { dy: deep, duration: down, ease: "sine.inOut" }, .1).to(G, { op: t ? t.T.grip : -14, duration: .13, ease: "power2.in" }).add(()=>{ S.play(t ? "cm_grab" : "cm_miss"); if(t){ t.e.classList.remove("aim"); again(t.e, "got"); } }).to({}, { duration: t ? .09 : .16 }));
-      if(t){ t.on = false; t.e.style.transformOrigin = "50% 0"; t.gx = G.x; t.gy = G.dy; G.toy = t; G.aim = null; t.e.classList.add("held"); }
-      S.play("cm_lift"); await T(gsap.timeline().to(G, { dy: 0, duration: up, ease: "power2.inOut" }).to({}, { duration: t ? .05 : 0 }));
-      if(t){ G.toy = null; G.got++; fly(t); gsap.to(G, { op: 15, duration: .12, ease: "power2.out" }); gsap.to(G, { op: 0, duration: .26, delay: .14, ease: "power2.inOut" }); } else gsap.to(G, { op: 0, duration: .22 });
-      if(G.got === ALL){ G.live = false; return; } await wait(t ? 110 : 60); G.work = false;
-      /* a button held or tapped meanwhile */
-      if(held) go(held); else if(next){ const n = next; next = 0; go(n); later(90, ()=>{ if(!held && G.drive === n && !G.work) settle(n, heldX, true); }); } }
+    /* ---- पकड़ो: open, down, shut on the toy, up; there it goes over to its bar, and the claw can go on. Nothing under it: the first time its little accident (cm_oops.ogg, its picture on the sound's own
+       clock); from then on it goes over to the nearest toy by itself and catches that one ---- */
+    const T = v => new Promise(r => v.eventCallback("onComplete", ()=>{ if(alive()) r(); })), near = ()=> toys.filter(t => t.on).sort((a, c)=> abs(a.cx - G.x) - abs(c.cx - G.x))[0];
+    const oops = ()=> new Promise(done =>{ const c = clock(S.play("cm_oops")), x = clamp(G.x + G.v / 10, LEFT + 14, RIGHT - 14), x0 = G.x; let hitf = false, ring = false;
+      G.act = (b, now, dt)=>{ const t = c(now, dt); G.bx = lerp(x0, x, step(0, .3, t));
+        if(t > .62 && !hitf){ hitf = true; shake(4.6); flash([1, .22, .36], .9); spark(G.hub[0], 562, { n: 11, r: 78, s: 1.35, ms: 760 }); } if(t > 2.34 && !ring){ ring = true; flash([.40, .42, 1], .4); }
+        if(t >= 3.12){ G.act = null; G.dz = 0; done(); return HANG; } return accident(t); }; });
+    async function grab(){ if(!G.live || G.work) return; let t = G.aim; G.work = true; next = 0; G.drive = 0; hum(false); gsap.killTweensOf(G); S.play("cm_btn");
+      if(!t && !G.slip){ G.slip = true; G.to = null; await oops(); const n = near(); if(n) later(120, ()=> again(B[n.cx < G.x ? "l" : "r"]._in, "hey")); return onward(); }
+      if(t) G.to = t.cx; else { t = near(); G.to = null; G.slide = true; hum(true); t.e.classList.add("aim"); await T(gsap.to(G, { x: t.cx, duration: clamp(.18 + abs(t.cx - G.x) / 1200, .22, .85), ease: "power2.inOut" })); G.slide = false; G.v = 0; hum(false); }
+      const deep = t.top + t.T.dip - HUB, down = .24 + deep / 430, up = .27 + deep / 420; t.e.classList.add("aim");
+      await T(gsap.timeline().to(G, { op: 27, sy: .94, sx: 1.04, duration: .2, ease: "power2.out" }, 0).add(()=> S.play("cm_drop"), .1).to(G, { dy: deep, duration: down, ease: "sine.inOut" }, .1).to(G, { sy: 1.05, sx: .98, duration: down * .6, ease: "sine.inOut" }, .16).to(G, { op: t.T.grip, duration: .13, ease: "power2.in" }).to(G, { sy: .93, sx: 1.05, duration: .13, ease: "power2.in" }, "<")
+        .add(()=>{ S.play(t.T.say); flash(t.T.rgb, .85); shake(1.3); t.e.classList.remove("aim"); again(t.e, "got"); }).to(G, { sy: 1, sx: 1, duration: .16, ease: "back.out(2.4)" }).to({}, { duration: .02 }));
+      t.on = false; t.e.style.transformOrigin = t.T.mid * 100 + "% " + t.T.top * 100 + "%"; t.g = grip(); t.t0 = performance.now(); G.toy = t; G.aim = null; t.e.classList.add("held");
+      S.play("cm_lift"); await T(gsap.timeline().to(G, { dy: 0, duration: up, ease: "power2.inOut" }).to(G, { sy: 1.06, sx: .97, duration: up * .5, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0).to({}, { duration: .05 }));
+      G.toy = null; G.got++; fly(t); gsap.to(G, { op: 17, duration: .12, ease: "power2.out" }); gsap.to(G, { op: 0, duration: .26, delay: .14, ease: "power2.inOut" });
+      if(G.got === ALL){ G.live = false; return; } await wait(110); onward(); }
+    /* the claw is free again; a button held or tapped meanwhile */
+    const onward = ()=>{ G.work = false; if(held) go(held); else if(next){ const n = next; next = 0; go(n); later(90, ()=>{ if(!held && G.drive === n && !G.work) settle(n, heldX, true); }); } };
     const flown = KIND.map(()=> 0); let landed; const done = new Promise(r => landed = r);
-    function fly(t){ const i = KIND.indexOf(t.k), [x, y, w, h] = t.n, a = { x: x + w / 2 + G.x - t.gx, y: y + h / 2 - t.gy }, b = { x: t.T.bar[0] + 11.5, y: yOf(flown[i]++ + .6) }, c = { x: lerp(a.x, b.x, .42), y: Math.min(a.y, b.y) - 130 }, f = el(fr, "div", "cm-fly", px(-w / 2, -h / 2, w, h) + ";" + L4.bgi(t.T.pic)), o = { t: 0 };
-      const at = ()=>{ const q = 1 - o.t; f.style.transform = "translate(" + (q * q * a.x + 2 * q * o.t * c.x + o.t * o.t * b.x).toFixed(2) + "px," + (q * q * a.y + 2 * q * o.t * c.y + o.t * o.t * b.y).toFixed(2) + "px) scale(" + lerp(1, .27, soft((o.t - .12) / .84)).toFixed(4) + ") rotate(" + (-14 * Math.sin(o.t * Math.PI)).toFixed(2) + "deg)"; };
-      at(); t.e.remove(); gsap.to(o, { t: 1, duration: .46 + (a.x - b.x) / 3000, ease: "sine.inOut", onUpdate(){ if(alive()) at(); }, onComplete(){ if(!alive()) return; f.classList.add("in"); setTimeout(()=> f.remove(), 170); pulse(led[1]); if(gr.add(i) === ALL) landed(); } }); }
+    function fly(t){ const i = KIND.indexOf(t.k), [x, y, w, h] = t.n, [gx, gy] = grip(), a = { x: x + w / 2 + gx - t.g[0], y: y + h / 2 + gy - t.g[1] }, b = { x: t.T.bar[0] + t.T.bar[1] / 2, y: yOf(flown[i]++ + .6) }, c = { x: lerp(a.x, b.x, .42), y: min(a.y, b.y) - 130 }, f = el(fr, "div", "cm-fly", px(-w / 2, -h / 2, w, h) + ";" + L4.bgi(t.T.pic)), o = { t: 0 };
+      const at = ()=>{ const q = 1 - o.t; f.style.transform = "translate(" + (q * q * a.x + 2 * q * o.t * c.x + o.t * o.t * b.x).toFixed(2) + "px," + (q * q * a.y + 2 * q * o.t * c.y + o.t * o.t * b.y).toFixed(2) + "px) scale(" + lerp(1, .27, soft((o.t - .12) / .84)).toFixed(4) + ") rotate(" + (-14 * sin(o.t * Math.PI)).toFixed(2) + "deg)"; };
+      at(); t.e.remove(); gsap.to(o, { t: 1, duration: .46 + (a.x - b.x) / 3000, ease: "sine.inOut", onUpdate(){ if(alive()) at(); }, onComplete(){ if(!alive()) return; f.classList.add("in"); setTimeout(()=> f.remove(), 170); pulse(led[1]); shake(.7); if(gr.add(i) === ALL) landed(); } }); }
     const pulse = e =>{ again(e, "go"); };
 
     /* ---- the three buttons under a finger (or ← → and the space bar) ---- */
@@ -5061,10 +5248,10 @@ SlideModules.L4_CLAW = (function(){
     const key = e =>{ if(!alive()){ removeEventListener("keydown", key); removeEventListener("keyup", key); return; } if(!G.live) return; const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = dir && B[dir < 0 ? "l" : "r"];
       if(dir){ e.preventDefault(); if(e.type === "keyup"){ b.classList.remove("down"); free(dir); } else if(!e.repeat){ b.classList.add("down"); press(dir); } } else if(e.type === "keydown" && !e.repeat && (e.key === " " || e.key === "Enter" || e.key === "ArrowDown")){ e.preventDefault(); again(B.g, "tap"); grab(); } }; addEventListener("keydown", key); addEventListener("keyup", key);
 
-    /* ---- the questions, in the machine's glass: the shell of page 13's (options, hints, 12 s of stillness) ---- */
-    const CARDS = [["joker", 437, 159, [437, 420, 68, 62], 543], ["ball", 635, 158, [650, 423, 56, 56], 740.5], ["teddy", 832, 158, [843, 421, 64, 59], 939.5], ["car", 1029, 158, [1034, 423, 78, 52], 1144.5]];
-    const ask = (q, text, right)=> new Promise(res =>{ const set = el(fr, "div", "cm-set"), txt = el(set, "div", "cm-q", px(806.75 - 460, 327.75 - 32, 920, 64)), ri = KIND.indexOf(right), last = q === 2; C.wrongs = 0; C.setBusy(true);
-      const opts = CARDS.map(([k, x, w, im, tx], j)=>{ const b = el(set, "div", "l4-opt cm-opt", px(x, 417, w, 72) + ";--i:" + j + ";--c:#5A300E"), f = el(el(b, "div", "l4-up"), "div", "l4-face"); el(f, "i", "l4-lip"); el(f, "i", "l4-top", "width:" + w + "px;height:68px"); C.pic(f, TOY[k].pic, "l4-oimg", px(im[0] - x, im[1] - 417, im[2], im[3])); el(f, "span", "l4-olab", "left:" + (tx - x) + "px;top:36.25px").textContent = TOY[k].hi;
+    /* ---- the questions, in the machine's glass: the shell of page 13's (options, hints, 12 s of stillness). Figma 735:17266, 739:2: four cards, their places, their pictures' and their words' ---- */
+    const CARDS = [["joker", 444, [444, 416, 81, 74], 572], ["teddy", 654, [666, 420, 72, 66], 782], ["car", 864, [871, 424, 86, 58], 999.5], ["ball", 1074, [1095, 422, 64, 64], 1209]];
+    const ask = (q, text, right)=> new Promise(res =>{ const set = el(fr, "div", "cm-set"), txt = el(set, "div", "cm-q", px(848.5 - 460, 339 - 32, 920, 64)), ri = KIND.indexOf(right), last = q === 2; C.wrongs = 0; C.setBusy(true);
+      const opts = CARDS.map(([k, x, im, tx], j)=>{ const b = el(set, "div", "l4-opt cm-opt", px(x, 413, 187, 84) + ";--i:" + j + ";--c:#5A300E"), f = el(el(b, "div", "l4-up"), "div", "l4-face"); el(f, "i", "l4-lip"); el(f, "i", "l4-top", "width:187px;height:79px"); C.pic(f, TOY[k].pic, "l4-oimg", px(im[0] - x, im[1] - 413, im[2], im[3])); el(f, "span", "l4-olab", "left:" + (tx - x) + "px;top:46px").textContent = TOY[k].hi;
         b.setAttribute("role", "button"); b.setAttribute("aria-label", TOY[k].hi); b.dataset.k = k; b._right = k === right; b._f = f; return b; });
       const ok = opts.find(o => o._right), beat = optPulser(opts, o => o._f), calm = ()=>{ C.unlit(); KIND.forEach((k, i)=>{ gr.hi(i, false); gr.tip(i, false); }); };
       let inAt = 0; const come = ()=>{ if(inAt) return; inAt = performance.now(); set.classList.add("opts"); S.play("opts"); };
@@ -5080,9 +5267,9 @@ SlideModules.L4_CLAW = (function(){
         C.setBusy(false); if(w < 3) later(900, ()=>{ if(!C.solved && !isPlaying && !C.busy) calm(); }); }); });
 
     /* ============ the page ============ */
-    fit(); fr.classList.add("off"); place(0); show(); el(fr, "i", "cm-veil"); if(im.ok) fr.classList.add("ready");   // (its pictures are there already: the machine stands there from the first frame, under the bird screen's grey)
+    fit(); size(); place(0); el(fr, "i", "cm-veil"); if(im.ok){ halos(); rig(0); fr.classList.add("ready"); }   // (its pictures are there already: the machine stands there from the first frame, under the bird screen's grey)
     C.enter(async ()=>{
-      if(!im.ok){ await im.all; if(!alive()) return; } fit(); place(0); bframe(0); fr.classList.add("ready");
+      if(!im.ok){ await im.all; if(!alive()) return; } fit(); size(); halos(); place(0); bframe(0); pour(); run = true; requestAnimationFrame(frame); fr.classList.add("ready");
       bTilt.animate([{ filter: "blur(2px)" }, { filter: "blur(1px)", offset: .5 }, { filter: "blur(0px)" }], { duration: 300 });   // (the first blur of the entrance is then not its first)
       await wait(400); await bird(false); await wait(200);
       /* 1. the bird says what to do: the toys, their four kinds, the button and the screen, each on its word */
@@ -5090,26 +5277,41 @@ SlideModules.L4_CLAW = (function(){
       await line("intro", [["खिलौने", ()=> all(true)], [4.15, ()=> all(false)]].concat(KIND.map((k, i)=> ["कौन-से", ()=> kind(k, true), i * .4]), KIND.map((k, i)=> ["कौन-से", ()=> kind(k, false), i * .4 + .52]),
         [["एक-एक", ()=> byX.forEach((t, i)=> later(i * 60, ()=>{ lit(t.e); later(260, ()=> lit(t.e, false)); }))], ["पकड़िए", ()=> lit(B.g._in)], ["और#2", ()=> lit(B.g._in, false)], ["स्तम्भ", ()=> lit(scr)]]));
       stop(); C.unlit(); await wait(300); await bird(true); bd.remove(); if(im.bird.close) im.bird.close(); IM = null; await wait(250);
-      /* 2. the screen lights up: play */
-      scr.classList.add("on"); S.play("cm_on"); await wait(900); play.disabled = false;
+      /* 2. the screen lights up: the play button comes in, and its colours begin to flow */
+      SND.forEach(S.ready); scr.classList.add("on"); S.play("cm_on"); Q.on = true; gsap.to(Q, { s: 1, duration: .62, delay: .4, ease: "back.out(1.7)" }); gsap.to(Q, { G: 1, duration: .9, delay: .5, ease: "sine.inOut" }); gsap.to(Q, { W: 1, duration: 3.4, delay: .5, ease: "sine.inOut" });
+      await wait(1000); play.disabled = false;
       await new Promise(r =>{ C.onIdle = ()=>{ C.idleHand = true; C.handAt(play, 16, 26); }; C.open = true; C.setBusy(false); play.addEventListener("click", ()=>{ if(!C.alive() || play.disabled) return; play.disabled = true; r(); }); });
-      C.setBusy(true); C.stopIdle(); C.handOff(); C.onIdle = null; again(play, "go"); S.play("cm_btn"); S.play("cm_start"); fr.classList.add("mv"); prime();
-      /* 3. the machine starts: its lamps, one and two, then all its lights and the claw */
-      const flick = (e, i)=> [[0, 1], [70, 0], [150, 1]].forEach(([t, v])=> later(t, ()=>{ e.classList.toggle("lit", !!v); dim[i].style.opacity = v ? 0 : 1; dark.style.opacity = v ? (i ? .1 : .55) : (i ? .55 : 1); }));
-      await wait(300); flick(lamp[0], 0); S.play("cm_lamp"); await wait(210); flick(lamp[1], 1); S.play("cm_lamp"); await wait(240);
-      dark.style.opacity = 0; roof.concat(led).forEach((e, i)=> later(i * 90, ()=>{ e.classList.add("lit"); dim[i + 2].style.opacity = 0; if(i > 1) pulse(e); })); fr.classList.remove("off"); loop();
-      hum(true); await T(gsap.timeline().to(G, { x: X0 - 16, op: 14, duration: .3, ease: "sine.inOut" }).to(G, { x: X0 + 14, op: 4, duration: .4, ease: "sine.inOut" }).to(G, { x: X0, op: 0, duration: .28, ease: "sine.inOut" })); hum(false);
-      /* 4. the camera goes in; the screen turns into the graph */
-      S.play("cm_zoom"); scr.classList.add("graph"); fr.classList.add("near"); await T(gsap.timeline().to(cam, { p: 1, duration: 2, ease: "power2.inOut", onUpdate(){ if(alive()) place(cam.p); } })); place(1); fr.classList.add("game"); later(350, ()=>{ fr.classList.remove("mv"); tv.remove(); dark.remove(); dim.forEach(e => e.remove()); });
+      C.setBusy(true); C.stopIdle(); C.handOff(); C.onIdle = null; BGM.page(false); S.play("cm_btn"); S.play("cm_liquid"); fr.classList.add("mv"); prime(); gsap.killTweensOf(Q); Q.G = 1;
+      gsap.timeline().to(Q, { s: .88, duration: .1, ease: "power2.out" }).to(Q, { s: 1, duration: .22, ease: "power2.out" }).to(Q, { k: 1.42, duration: .42, ease: "power2.out" }, .14).to(Q, { o: 0, duration: .3, ease: "power1.in" }, .2); gsap.to(Q, { F: 1, duration: 1, delay: .16, ease: "power2.inOut" }); gsap.to(Q, { v: 1.8, W: 1.25, duration: .8 });
+      await wait(470);
+      /* 3. the machine wakes up: to its own music, from the bar before a crash on */
+      bin.classList.add("dance"); G.bx = XS; G.act = b => opening(b - 4); G.hop = b =>{ hops(b - 4); away(b - 4); }; band(7, LOUD, 60); S.play("cm_show"); LX.N = 1; LX.T = 2; LX.v = 2.2;
+      gsap.to(LX, { D: .16, dusk: 1, duration: .9, ease: "sine.inOut" }); gsap.to(LX, { P: 1, duration: 1.2, delay: .4, ease: "sine.inOut" }); gsap.to(LX, { A: .74, R: 1, duration: 1.3, delay: .35, ease: "sine.inOut" });
+      await till(4); shake(2.6); gsap.to(LX, { M: .85, X: .7, K: 1, duration: .16 }); flash([1, 1, 1], .35);
+      for(const b of [6, 8]) till(b).then(()=> shake(1)); till(9).then(()=>{ shake(1.4); flash(TOY.car.rgb, .7); }); till(9.92).then(()=> puff(784, 480)); till(11.35).then(()=>{ again(toys[4].b, "bump"); });
+      await till(12); shake(2.8); flash([1, .95, .8], .5); toys.forEach((t, i)=> t.e.style.zIndex = i); const hw = [672 + (G.hub[0] - XS) * .77 + 110, 350]; spark(hw[0], hw[1], { n: 12, r: 92, s: 1.7, hues: true, ms: 900 });   // (from here on the toys lie as in the game: the one that was further to the front may now be behind)
+      /* 4. the camera goes in; the liquid runs off, and under it is the graph */
+      await till(13.05); S.play("cm_zoom"); fr.classList.add("near"); MU.h.vol(LOW, 1900); gsap.to(Q, { H: 1, duration: 1.15, delay: .3, ease: "power2.inOut" }); gsap.to(LX, { D: .025, dusk: 0, A: .34, M: .2, X: .25, K: .4, N: .66, R: 0, v: 1, duration: 1.9, ease: "sine.inOut" }); later(1500, ()=> gr.lines());
+      await T(gsap.timeline().to(cam, { p: 1, duration: 2, ease: "power2.inOut", onUpdate(){ if(alive()){ G.bx = lerp(XS, X0, cam.p); place(cam.p); } } })); G.bx = X0; place(1); G.act = null; G.hop = null; Object.assign(G, HANG, { x: X0, v: 0, om: 0 }); toys.forEach(t => t.b.style.transform = ""); bin.classList.remove("dance"); Q.on = false; tv.style.visibility = "hidden"; play.remove();
+      roof.concat(led).forEach(e => e.classList.add("lit")); fr.classList.add("game"); later(350, ()=> fr.classList.remove("mv"));
       /* 5. the game */
       ["l", "r", "g"].forEach((k, i)=> later(120 + i * 130, ()=> again(B[k]._in, "hey"))); await wait(260);
-      Object.values(B).forEach(b => b.disabled = false); G.live = true; C.onIdle = ()=>{ C.idleHand = true; const b = G.aim ? null : byX.filter(t => t.on).sort((a, c)=> Math.abs(a.cx - G.x) - Math.abs(c.cx - G.x))[0], e = G.aim ? B.g : B[b && b.cx < G.x ? "l" : "r"]; C.handAt(e, 12, 16); }; C.open = true; C.setBusy(false);
-      await done; C.setBusy(true); C.open = false; C.onIdle = null; Object.values(B).forEach(b =>{ b.classList.remove("down"); }); hum(false);
-      /* 6. the graph is complete: its bars in a wave, the lights once round, the claw back to the middle; there it folds up and goes back into the machine, and its buttons go dead */
-      await wait(520); playSfxFile("sfx_fb_correct", .55); KIND.forEach((k, i)=> later(i * 120, ()=>{ gr.bar(i); later(760, ()=> gr.bar(i, false)); })); led.concat(roof).forEach((e, i)=> later(i * 110, ()=> pulse(e)));
-      G.work = true; G.drive = 0; later(250, ()=>{ G.to = X0; if(Math.abs(G.x - X0) > 20) hum(true); }); await wait(1600 + Math.max(0, Math.abs(G.x - X0) - 260) * 1.6); hum(false);
+      Object.values(B).forEach(b => b.disabled = false); G.live = true; C.onIdle = ()=>{ C.idleHand = true; const b = G.aim ? null : near(), e = G.aim ? B.g : B[b && b.cx < G.x ? "l" : "r"]; C.handAt(e, 12, 16); }; C.open = true; C.setBusy(false);
+      await done; C.setBusy(true); C.open = false; C.onIdle = null; Object.values(B).forEach(b =>{ b.classList.remove("down"); }); hum(false); G.work = true; G.drive = 0; G.to = null;
+      /* 6. all 14 are in: the finale, on the music's strongest bars: the claw dances over the whole glass, a toy of each kind on its bar, the liquid round the edge of the screen; and the voice */
+      await wait(430); const x0 = G.x; band(16, LOUD, 20); const pt = S.play("cm_party"); G.bx = X0; G.act = b =>{ const q = finale(b); q.x += (x0 - X0) * (1 - step(0, 1.6, b)); return q; }; G.hop = b => gr.hop(b);
+      LX.v = 2.2; shake(3); flash([1, .95, .8], .5); gsap.to(LX, { D: .14, dusk: .85, A: .74, M: .85, X: .7, K: 1, N: 1, R: 1, duration: .5, ease: "sine.out" }); gr.pals(true); Q.on = true; Q.F = 1; Q.H = 1; Q.o = 0; Q.v = 1.8; tv.style.visibility = "visible"; gsap.to(Q, { J: 1, duration: .8, ease: "back.out(1.6)" });
+      try{ FLNMotion.confetti.burst({ host: "#fxLayer", phase: slide.phase, phases: [], count: 70, fall: [1.6, 2.6] }); }catch(e){}
+      const fire = (n, b)=> till(b).then(()=>{ const [x, y] = [[70, 74], [292, 92], [250, 60], [96, 120], [300, 150], [180, 66]][n]; spark(x, y, { p: scr, n: 11, r: 34, s: .95, fall: 12, hues: true, h: n * .17, ms: 820 }); shake(.8); });
+      [3, 5.5, 8, 10.5, 13, 16].forEach((b, n)=> fire(n, b)); [2, 4, 6, 10, 12, 14].forEach(b => till(b).then(()=> shake(.8)));
+      till(1.1).then(()=>{ MU.h.vol(UNDER, 240); pt.vol(.5, 240); }); await till(1.5);
+      await line("done", [["स्तम्भ", ()=> KIND.forEach((k, i)=>{ later(i * 150, ()=>{ gr.bar(i); later(900, ()=> gr.bar(i, false)); }); })]]);
+      if(MU.h){ MU.h.vol(LOUD, 260); pt.vol(1, 260); } await till(16); shake(3); flash([1, .95, .8], .5); spark(G.hub[0], G.hub[1] + 40, { n: 14, r: 120, s: 1.9, hues: true, ms: 950 });
+      await till(18.2); MU.h.vol(0, 900); gr.pals(false); gsap.to(Q, { J: 0, duration: .8, ease: "sine.inOut" }); gsap.to(LX, { D: 0, dusk: 0, A: 0, M: 0, X: 0, K: 0, N: 0, R: 0, duration: 1.1, ease: "sine.inOut" });
+      await till(20); G.act = null; G.hop = null; Object.assign(G, HANG, { x: X0, bx: X0, v: 0, om: 0 }); MU.h.stop(60); MU.h = null; Q.on = false; tv.remove(); BGM.page(true); led.concat(roof).forEach((e, i)=> later(i * 110, ()=> pulse(e)));
+      /* the claw folds up and goes back into the machine, and its buttons go dead */
       S.play("cm_fold"); Object.values(B).forEach((b, i)=> later(i * 90, ()=>{ b.disabled = true; b.classList.add("dead"); }));
-      await T(gsap.timeline().to(G, { dy: 10, op: 11, duration: .24, ease: "sine.out" }).to(G, { op: -33, duration: .44, ease: "back.in(1.3)" }, .2).to(G, { dy: -150, duration: .8, ease: "power1.in" }, .56).to(G, { up: 66, duration: .42, ease: "power2.in" }, 1.14)); run = false; well.remove(); await wait(420);
+      await T(gsap.timeline().to(G, { dy: 10, op: 11, duration: .24, ease: "sine.out" }).to(G, { op: -25, duration: .44, ease: "back.in(1.3)" }, .2).to(G, { dy: -150, duration: .8, ease: "power1.in" }, .56).to(G, { up: 78, duration: .42, ease: "power2.in" }, 1.14)); quit(); [well, lb, lf, dusk].forEach(e => e.remove()); await wait(420);
       /* 7. two questions about it */
       await ask(1, "सबसे कम कौन-सा खिलौना है?", "teddy"); await ask(2, "सबसे ज़्यादा कौन-सा खिलौना है?", "joker"); C.finish();
     });
@@ -6314,6 +6516,7 @@ const ASSET_SIZES = {
  "assets/Audio/vo_p3_wa1.mp3": 35468,
  "assets/Audio/vo_p3_wa2.mp3": 31436,
  "assets/Audio/vo_p3_wa3.mp3": 61676,
+ "assets/Audio/vo_p4_done.mp3": 57932,
  "assets/Audio/vo_p4_intro.mp3": 142604,
  "assets/Audio/vo_p4_que_1.mp3": 25964,
  "assets/Audio/vo_p4_que_2.mp3": 27980,
@@ -6381,11 +6584,12 @@ const ASSET_SIZES = {
  "assets/l4/cm_car.webp": 9896,
  "assets/l4/cm_cone.webp": 6932,
  "assets/l4/cm_joker.webp": 15508,
- "assets/l4/cm_near.webp": 90390,
- "assets/l4/cm_parts.webp": 152098,
+ "assets/l4/cm_near.webp": 64934,
+ "assets/l4/cm_parts.webp": 70402,
+ "assets/l4/cm_play.webp": 33548,
  "assets/l4/cm_room.webp": 17532,
  "assets/l4/cm_teddy.webp": 10352,
- "assets/l4/cm_wide.webp": 75214,
+ "assets/l4/cm_wide.webp": 60172,
  "assets/l4/cover_board.webp": 184108,
  "assets/l4/cover_boy.webp": 164176,
  "assets/l4/cover_lids.webp": 64076,
@@ -6432,16 +6636,28 @@ const ASSET_SIZES = {
  "assets/nudge_fx_sparks.svg": 2476,
  "assets/nudge_hand_new.svg": 6860,
  "assets/sfx/bgm.ogg": 1443997,
+ "assets/sfx/cm_ball.ogg": 8179,
  "assets/sfx/cm_btn.ogg": 2001,
+ "assets/sfx/cm_car.ogg": 11582,
+ "assets/sfx/cm_coin.ogg": 7521,
+ "assets/sfx/cm_combo.ogg": 9344,
  "assets/sfx/cm_drop.ogg": 5233,
  "assets/sfx/cm_fold.ogg": 12689,
  "assets/sfx/cm_grab.ogg": 4727,
+ "assets/sfx/cm_joker.ogg": 11492,
  "assets/sfx/cm_lamp.ogg": 2037,
  "assets/sfx/cm_lift.ogg": 5985,
+ "assets/sfx/cm_lines.ogg": 11849,
+ "assets/sfx/cm_liquid.ogg": 7946,
  "assets/sfx/cm_miss.ogg": 6685,
  "assets/sfx/cm_motor.ogg": 44669,
+ "assets/sfx/cm_music.ogg": 366325,
  "assets/sfx/cm_on.ogg": 13528,
+ "assets/sfx/cm_oops.ogg": 27941,
+ "assets/sfx/cm_party.ogg": 71277,
+ "assets/sfx/cm_show.ogg": 58921,
  "assets/sfx/cm_start.ogg": 19470,
+ "assets/sfx/cm_teddy.ogg": 7318,
  "assets/sfx/cm_zoom.ogg": 16643,
  "assets/sfx/l4_btn_in.ogg": 3102,
  "assets/sfx/l4_camera3.mp3": 64617,
