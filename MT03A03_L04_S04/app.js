@@ -5042,18 +5042,19 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
     const cv = el(fr, "canvas", "cm-cv"), g = cv.getContext("2d"), dusk = el(fr, "i", "cm-dusk"), mach = el(fr, "div", "cm-mach"), mv = el(mach, "canvas", "cm-cv"), gm = mv.getContext("2d"), cam = { p: 0 }, Z = []; let V = null;
     const z = (e, n, w)=>{ e.classList.add("cm-z"); e.style.left = n[0] + "px"; e.style.top = n[1] + "px"; e.style.width = n[2] + "px"; e.style.height = n[3] + "px"; const q = [e, n, w]; Z.push(q); return e; };
     const put = ([e, n, w], p)=>{ const q = 1 - p; e.style.transform = p === 1 ? "none" : "translate(" + (w[0] - n[0]) * q + "px," + (w[1] - n[1]) * q + "px) scale(" + lerp(w[2] / n[2], 1, p) + "," + lerp(w[3] / n[3], 1, p) + ")"; };
+    const OUT = 12;                                                                                                              // (the machine's canvas goes on so far past the screen: trembling, it never shows an end)
     const fit = ()=>{ const r = fr.getBoundingClientRect(), s = r.width / 1333 || 1, dpr = window.devicePixelRatio || 1, k = min(1.5, dpr * s), w = max(1333, innerWidth / s), h = max(750, innerHeight / s); V = { x: min(0, -r.left / s), y: min(0, -r.top / s), w, h, k, r: min(2, dpr * s) };
-      [cv, mv].forEach(c =>{ c.width = Math.round(w * k); c.height = Math.round(h * k); c.style.cssText = px(V.x, V.y, w, h); }); };
+      [[cv, 0], [mv, OUT]].forEach(([c, m])=>{ c.width = Math.round((w + 2 * m) * k); c.height = Math.round((h + 2 * m) * k); c.style.cssText = px(V.x - m, V.y - m, w + 2 * m, h + 2 * m); }); };
     function draw(p){
       if(!im.ok) return; const { x, y, w, h, k } = V, R = ROOM[0].map((a, i)=> lerp(a, ROOM[1][i], p)), pic = (g, i, ...a)=>{ if(i.width) g.drawImage(i, ...a); };
-      [g, gm].forEach(g =>{ g.setTransform(k, 0, 0, k, -x * k, -y * k); g.imageSmoothingQuality = "high"; }); gm.clearRect(x, y, w, h);
+      [[g, 0], [gm, OUT]].forEach(([g, m])=>{ g.setTransform(k, 0, 0, k, (m - x) * k, (m - y) * k); g.imageSmoothingQuality = "high"; }); gm.clearRect(x - OUT, y - OUT, w + 2 * OUT, h + 2 * OUT);
       /* the room; past its own edges it goes on mirrored; the machine's shadow on its floor */
       for(const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0], [0, 0]]){ const l = R[0] + i * (R[2] - 1), t = R[1] + j * (R[3] - 1); if(l > x + w || l + R[2] < x || t > y + h || t + R[3] < y) continue;
         g.save(); g.translate(i ? l + R[2] : l, j ? t + R[3] : t); g.scale(i ? -1 : 1, j ? -1 : 1); pic(g, im.room, 0, 0, R[2], R[3]); g.restore(); }
       const [sx, sy, sw, sh] = SHADE[0].map((a, i)=> lerp(a, SHADE[1][i], p)), sr = lerp(25, 34, p); g.fillStyle = "rgba(196,93,38,.206)"; for(const o of [1.5, 0, -1.5]){ const b = sy + sh + o, a = sx - o, e = sx + sw + o, c = sr + o; g.beginPath(); g.moveTo(a, sy); g.lineTo(e, sy); g.lineTo(e, b - c); g.quadraticCurveTo(e, b, e - c, b); g.lineTo(a + c, b); g.quadraticCurveTo(a, b, a, b - c); g.closePath(); g.fill(); }   // (three times a fifth: Figma's half, its edge blurred)
       if(p <= 0) return pic(gm, im.wide, wx(0), wy(0), 1677 * WK, 938 * WK); if(p >= 1) return pic(gm, im.near, nx(0), ny(0), 1672 * NK, 941 * NK);
       const mix = (a, b, f, h)=> a.map((v, i)=> lerp(f(v), h(b[i]), p)), X1 = mix(XW, XN, wx, nx), X2 = mix(XV, XM, wx, nx), Y = mix(YW, YN, wy, ny), a = soft((p - .1) / .5), o = 1.2 / k;
-      const tiles = (i, xa, xb, ys, o)=>{ for(let r = 0; r < ys.length - 1; r++){ const low = r >= LOW, xs = low ? xb : xa, X = low ? X2 : X1, n = xs.length - 1; for(let c = 0; c < n; c++){ const dw = X[c + 1] - X[c], dh = Y[r + 1] - Y[r]; if(X[c] > x + w || X[c + 1] < x || Y[r] > y + h || Y[r + 1] < y) continue;
+      const tiles = (i, xa, xb, ys, o)=>{ for(let r = 0; r < ys.length - 1; r++){ const low = r >= LOW, xs = low ? xb : xa, X = low ? X2 : X1, n = xs.length - 1; for(let c = 0; c < n; c++){ const dw = X[c + 1] - X[c], dh = Y[r + 1] - Y[r]; if(X[c] > x + w + OUT || X[c + 1] < x - OUT || Y[r] > y + h + OUT || Y[r + 1] < y - OUT) continue;
           const sw = xs[c + 1] - xs[c], sh = ys[r + 1] - ys[r], ex = c < n - 1 ? o : 0, ey = r < ys.length - 2 ? o : 0; pic(gm, i, xs[c], ys[r], sw * (1 + ex / dw), sh * (1 + ey / dh), X[c], Y[r], dw + ex, dh + ey); } } };
       if(a < 1) tiles(im.wide, XW, XV, YW, o); if(a > 0){ gm.globalAlpha = a; tiles(im.near, XN, XM, YN, a < 1 ? 0 : o); gm.globalAlpha = 1; } }
     /* each picture painted once, unseen, while nothing moves: the first painting of one is slow */
@@ -5094,9 +5095,9 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
           spark(TOY[k].bar[0] + TOY[k].bar[1] / 2, yOf(v)); if(v === TOY[k].n && sum < ALL) later(230, ()=>{ S.play("cm_combo"); O.sweep(i); }); return sum; },
         slide(t){ kn.style.transform = "translateX(" + t * 201 + "px)"; fl.style.clipPath = "inset(0 " + (1 - t) * 201 + "px 0 0 round 6px)"; },
         hi(i, on){ name[i].classList.toggle("hi", on !== false); }, bar(i, on){ O.hi(i, on); lit(bars[i], on); }, tip(i, on){ bars[i]._tip.classList.toggle("on", on !== false); }, sweep(i){ again(bars[i]._sw, "go"); C.flashOne(bars[i], 620); },
-        /* the finale: one toy of each kind on its bar, hopping on the beat */
-        pals(on){ if(on) KIND.forEach((k, i)=>{ const [x, w] = TOY[k].bar, e = el(inn, "div", "cm-pal", at(x + w / 2 - 19, yOf(val[i]) - 35, 38, 36)); el(e, "i", "", L4.bgi(TOY[k].pic)); pals.push(e); later(i * 110, ()=> e.classList.add("in")); }); else pals.splice(0).forEach((e, i)=>{ e.classList.remove("in"); setTimeout(()=> e.remove(), 400); }); },
-        hop(b){ pals.forEach((e, i)=>{ const f = (b / 2 + (i % 2) / 2) % 1, u = 4 * f * (1 - f); e.firstChild.style.transform = "translateY(" + (-15 * u).toFixed(2) + "px) rotate(" + (9 * sin((b / 4 + i / 4) * TAU) * u).toFixed(2) + "deg) scale(" + (1 + .12 * (.35 - u)).toFixed(3) + "," + (1 - .16 * (.35 - u)).toFixed(3) + ")"; }); } };
+        /* the finale: one toy of each kind on its bar, hopping on the beat; the graph draws in a little, to give them and the liquid round it room */
+        pals(on){ box.classList.add("fin"); box.classList.toggle("party", on); if(on) KIND.forEach((k, i)=>{ const [x, w] = TOY[k].bar, e = el(inn, "div", "cm-pal", at(x + w / 2 - 19, yOf(val[i]) - 35, 38, 36)); el(e, "i", "", L4.bgi(TOY[k].pic)); pals.push(e); later(i * 110, ()=> e.classList.add("in")); }); else pals.splice(0).forEach((e, i)=>{ e.classList.remove("in"); setTimeout(()=> e.remove(), 400); }); },
+        hop(b){ pals.forEach((e, i)=>{ const f = (b / 2 + (i % 2) / 2) % 1, u = 4 * f * (1 - f); e.firstChild.style.transform = "translateY(" + (-11 * u).toFixed(2) + "px) rotate(" + (9 * sin((b / 4 + i / 4) * TAU) * u).toFixed(2) + "deg) scale(" + (1 + .12 * (.35 - u)).toFixed(3) + "," + (1 - .16 * (.35 - u)).toFixed(3) + ")"; }); } };
       KIND.forEach((k, i)=> O.set(i, 0)); O.slide(0); return O; })();
     const tv = el(scr, "div", "cm-tv"), tx = el(tv, "div", "cm-tx", "width:" + TW + "px;height:" + TH + "px;transform:scale(" + 354 / TW + "," + 322 / TH + ")"), tc = el(tx, "canvas", ""); let ft = null, liq = null;
     const pour = ()=>{ ft = shade(tc, TV, im.liq); if(!ft){ tx.classList.add("flat"); liq = el(tx, "i", "cm-liq", "background-image:url(" + LIQ + ")"); tx.insertBefore(liq, play); } };                      // (once the liquid's picture is there)
@@ -5132,7 +5133,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
 
     /* ---- the claw's state. x: where it hangs; v: how fast it goes; the rest: HANG, above; up: folded into the machine; act: a dance (then it alone says how the claw hangs, about bx) ---- */
     const G = fr._claw = Object.assign({}, HANG, { x: XS, bx: XS, v: 0, px: XS, drive: 0, to: null, om: 0, up: 0, act: null, slide: false, slip: false, live: false, work: false, aim: null, toy: null, got: 0, hub: [XS, 280, 0], old: "", toys, B, gr });
-    /* the light, all of it numbers that glide (NEON, above); K: how much of the beat is in it, R: the lamps on the roof and under the counter, dusk: how much darker the room is, v: how fast its colours go, c: a toy's colour, C: how much of it */
+    /* the light, all of it numbers that glide (NEON, above); K: how much of the beat is in it, R: the lamps on the roof (they also go with N) and under the counter, dusk: how much darker the room is, v: how fast its colours go, c: a toy's colour, C: how much of it */
     const LX = { A: 0, D: 0, N: 0, P: 0, M: 0, X: 0, K: 0, C: 0, R: 0, dusk: 0, T: 0, v: 1, c: [1, 1, 1], fine: 1 }, LAMPS = [201.6, 20.6, 661.2, 20.6];
     const flash = (c, a)=>{ LX.c = c; gsap.killTweensOf(LX, "C"); LX.C = a; gsap.to(LX, { C: 0, duration: .8, ease: "power2.out" }); };
     /* the machine trembles a little, and it dies away (never for someone who has asked for less motion) */
@@ -5201,7 +5202,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
       if(ff && (lit || SHOWN.light)){ const u = { S: [GN[2], GN[3]], T: LX.T, A: LX.A, D: LX.D, N: LX.N, P: LX.P, M: LX.M, B: bt, X: [G.hub[0] - GN[0], G.hub[1] - GN[1] + 26, LX.X], C: [LX.c[0], LX.c[1], LX.c[2], LX.C], Q: LAMPS }; ff.draw(Object.assign({ Z: 1, K: lf.width / GN[2] }, u)); if(fb) fb.draw(Object.assign({ Z: 0, K: lb.width / GN[2] }, u)); }
       else if(!ff && (lit || SHOWN.light)){ lf.style.setProperty("--n", neon(LX.T * .13)); lf.style.opacity = LX.N * LX.P * (.75 + .25 * bt); } SHOWN.light = lit;
       if(LX.dusk !== SHOWN.dusk) dusk.style.opacity = SHOWN.dusk = LX.dusk;
-      if(LX.R > 0 || SHOWN.R > 0){ roof.concat(led).forEach((e, i)=>{ if(LX.R > 0){ e.style.setProperty("--g", neon(LX.T * .13 + (i < 2 ? i * .5 : (i - 2) * .17))); e.style.opacity = (LX.R * (.45 + .5 * bt)).toFixed(3); } else { e.style.removeProperty("--g"); e.style.opacity = ""; } }); SHOWN.R = LX.R; }
+      const rf = max(LX.R, LX.N * LX.P * .8); if(rf > 0 || SHOWN.R > 0){ roof.concat(led).forEach((e, i)=>{ const a = i < 2 ? rf : LX.R; if(a > 0){ e.style.setProperty("--g", neon(LX.T * .13 + (i < 2 ? i * .5 : (i - 2) * .17))); e.style.opacity = (a * (.45 + .5 * bt)).toFixed(3); } else { e.style.removeProperty("--g"); e.style.opacity = ""; } }); SHOWN.R = rf; }
       screen(dt, bt);
       if(SH.a > .05){ SH.t += dt; SH.on = true; const a = SH.a; mach.style.transform = "translate(" + (a * sin(SH.t * 84)).toFixed(2) + "px," + (a * .7 * sin(SH.t * 111 + 1)).toFixed(2) + "px) rotate(" + (a * .03 * sin(SH.t * 69)).toFixed(4) + "deg)"; SH.a *= exp(-dt / .17); } else if(SH.on){ SH.on = false; SH.a = 0; mach.style.transform = "none"; }
       /* a slow machine: the light is painted less finely */
@@ -5250,7 +5251,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
 
     /* ---- the questions, in the machine's glass: the shell of page 13's (options, hints, 12 s of stillness). Figma 735:17266, 739:2: four cards, their places, their pictures' and their words' ---- */
     const CARDS = [["joker", 444, [444, 416, 81, 74], 572], ["teddy", 654, [666, 420, 72, 66], 782], ["car", 864, [871, 424, 86, 58], 999.5], ["ball", 1074, [1095, 422, 64, 64], 1209]];
-    const ask = (q, text, right)=> new Promise(res =>{ const set = el(fr, "div", "cm-set"), txt = el(set, "div", "cm-q", px(848.5 - 460, 339 - 32, 920, 64)), ri = KIND.indexOf(right), last = q === 2; C.wrongs = 0; C.setBusy(true);
+    const ask = (q, text, right)=> new Promise(res =>{ const set = el(fr, "div", "cm-set"), txt = el(set, "div", "cm-q", px(848.5 - 460, 336 - 32, 920, 64)), ri = KIND.indexOf(right), last = q === 2; C.wrongs = 0; C.setBusy(true);
       const opts = CARDS.map(([k, x, im, tx], j)=>{ const b = el(set, "div", "l4-opt cm-opt", px(x, 413, 187, 84) + ";--i:" + j + ";--c:#5A300E"), f = el(el(b, "div", "l4-up"), "div", "l4-face"); el(f, "i", "l4-lip"); el(f, "i", "l4-top", "width:187px;height:79px"); C.pic(f, TOY[k].pic, "l4-oimg", px(im[0] - x, im[1] - 413, im[2], im[3])); el(f, "span", "l4-olab", "left:" + (tx - x) + "px;top:46px").textContent = TOY[k].hi;
         b.setAttribute("role", "button"); b.setAttribute("aria-label", TOY[k].hi); b.dataset.k = k; b._right = k === right; b._f = f; return b; });
       const ok = opts.find(o => o._right), beat = optPulser(opts, o => o._f), calm = ()=>{ C.unlit(); KIND.forEach((k, i)=>{ gr.hi(i, false); gr.tip(i, false); }); };
@@ -5289,11 +5290,11 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
       gsap.to(LX, { D: .16, dusk: 1, duration: .9, ease: "sine.inOut" }); gsap.to(LX, { P: 1, duration: 1.2, delay: .4, ease: "sine.inOut" }); gsap.to(LX, { A: .74, R: 1, duration: 1.3, delay: .35, ease: "sine.inOut" });
       await till(4); shake(2.6); gsap.to(LX, { M: .85, X: .7, K: 1, duration: .16 }); flash([1, 1, 1], .35);
       for(const b of [6, 8]) till(b).then(()=> shake(1)); till(9).then(()=>{ shake(1.4); flash(TOY.car.rgb, .7); }); till(9.92).then(()=> puff(784, 480)); till(11.35).then(()=>{ again(toys[4].b, "bump"); });
-      await till(12); shake(2.8); flash([1, .95, .8], .5); toys.forEach((t, i)=> t.e.style.zIndex = i); const hw = [672 + (G.hub[0] - XS) * .77 + 110, 350]; spark(hw[0], hw[1], { n: 12, r: 92, s: 1.7, hues: true, ms: 900 });   // (from here on the toys lie as in the game: the one that was further to the front may now be behind)
+      await till(12); shake(2.8); flash([1, .95, .8], .5); toys.forEach((t, i)=> t.e.style.zIndex = i); const hw = [672 + (G.hub[0] - XS) * .77 + 110, 350]; spark(hw[0], hw[1], { n: 12, r: 96, s: 1.8, hues: true, ms: 900 }); spark(hw[0], hw[1], { n: 8, r: 60, s: 1.2, hues: true, h: .5, ms: 780 });   // (from here on the toys lie as in the game: the one that was further to the front may now be behind)
       /* 4. the camera goes in; the liquid runs off, and under it is the graph */
       await till(13.05); S.play("cm_zoom"); fr.classList.add("near"); MU.h.vol(LOW, 1900); gsap.to(Q, { H: 1, duration: 1.15, delay: .3, ease: "power2.inOut" }); gsap.to(LX, { D: .025, dusk: 0, A: .34, M: .2, X: .25, K: .4, N: .66, R: 0, v: 1, duration: 1.9, ease: "sine.inOut" }); later(1500, ()=> gr.lines());
       await T(gsap.timeline().to(cam, { p: 1, duration: 2, ease: "power2.inOut", onUpdate(){ if(alive()){ G.bx = lerp(XS, X0, cam.p); place(cam.p); } } })); G.bx = X0; place(1); G.act = null; G.hop = null; Object.assign(G, HANG, { x: X0, v: 0, om: 0 }); toys.forEach(t => t.b.style.transform = ""); bin.classList.remove("dance"); Q.on = false; tv.style.visibility = "hidden"; play.remove();
-      roof.concat(led).forEach(e => e.classList.add("lit")); fr.classList.add("game"); later(350, ()=> fr.classList.remove("mv"));
+      led.forEach(e => e.classList.add("lit")); fr.classList.add("game"); later(350, ()=> fr.classList.remove("mv"));
       /* 5. the game */
       ["l", "r", "g"].forEach((k, i)=> later(120 + i * 130, ()=> again(B[k]._in, "hey"))); await wait(260);
       Object.values(B).forEach(b => b.disabled = false); G.live = true; C.onIdle = ()=>{ C.idleHand = true; const b = G.aim ? null : near(), e = G.aim ? B.g : B[b && b.cx < G.x ? "l" : "r"]; C.handAt(e, 12, 16); }; C.open = true; C.setBusy(false);
@@ -5302,13 +5303,13 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
       await wait(430); const x0 = G.x; band(16, LOUD, 20); const pt = S.play("cm_party"); G.bx = X0; G.act = b =>{ const q = finale(b); q.x += (x0 - X0) * (1 - step(0, 1.6, b)); return q; }; G.hop = b => gr.hop(b);
       LX.v = 2.2; shake(3); flash([1, .95, .8], .5); gsap.to(LX, { D: .14, dusk: .85, A: .74, M: .85, X: .7, K: 1, N: 1, R: 1, duration: .5, ease: "sine.out" }); gr.pals(true); Q.on = true; Q.F = 1; Q.H = 1; Q.o = 0; Q.v = 1.8; tv.style.visibility = "visible"; gsap.to(Q, { J: 1, duration: .8, ease: "back.out(1.6)" });
       try{ FLNMotion.confetti.burst({ host: "#fxLayer", phase: slide.phase, phases: [], count: 70, fall: [1.6, 2.6] }); }catch(e){}
-      const fire = (n, b)=> till(b).then(()=>{ const [x, y] = [[70, 74], [292, 92], [250, 60], [96, 120], [300, 150], [180, 66]][n]; spark(x, y, { p: scr, n: 11, r: 34, s: .95, fall: 12, hues: true, h: n * .17, ms: 820 }); shake(.8); });
+      const fire = (n, b)=> till(b).then(()=>{ const [x, y] = [[70, 74], [292, 92], [250, 60], [96, 120], [300, 150], [180, 66]][n]; spark(x, y, { p: scr, n: 12, r: 44, s: 1.3, fall: 12, hues: true, h: n * .17, ms: 900 }); spark(x, y, { p: scr, n: 7, r: 23, s: .95, fall: 9, hues: true, h: n * .17 + .5, ms: 760 }); shake(.8); });
       [3, 5.5, 8, 10.5, 13, 16].forEach((b, n)=> fire(n, b)); [2, 4, 6, 10, 12, 14].forEach(b => till(b).then(()=> shake(.8)));
       till(1.1).then(()=>{ MU.h.vol(UNDER, 240); pt.vol(.5, 240); }); await till(1.5);
       await line("done", [["स्तम्भ", ()=> KIND.forEach((k, i)=>{ later(i * 150, ()=>{ gr.bar(i); later(900, ()=> gr.bar(i, false)); }); })]]);
-      if(MU.h){ MU.h.vol(LOUD, 260); pt.vol(1, 260); } await till(16); shake(3); flash([1, .95, .8], .5); spark(G.hub[0], G.hub[1] + 40, { n: 14, r: 120, s: 1.9, hues: true, ms: 950 });
+      if(MU.h){ MU.h.vol(LOUD, 260); pt.vol(1, 260); } await till(16); shake(3); flash([1, .95, .8], .5); spark(G.hub[0], G.hub[1] + 40, { n: 14, r: 128, s: 2.1, hues: true, ms: 950 }); spark(G.hub[0], G.hub[1] + 40, { n: 9, r: 80, s: 1.4, hues: true, h: .5, ms: 820 });
       await till(18.2); MU.h.vol(0, 900); gr.pals(false); gsap.to(Q, { J: 0, duration: .8, ease: "sine.inOut" }); gsap.to(LX, { D: 0, dusk: 0, A: 0, M: 0, X: 0, K: 0, N: 0, R: 0, duration: 1.1, ease: "sine.inOut" });
-      await till(20); G.act = null; G.hop = null; Object.assign(G, HANG, { x: X0, bx: X0, v: 0, om: 0 }); MU.h.stop(60); MU.h = null; Q.on = false; tv.remove(); BGM.page(true); led.concat(roof).forEach((e, i)=> later(i * 110, ()=> pulse(e)));
+      await till(20); G.act = null; G.hop = null; Object.assign(G, HANG, { x: X0, bx: X0, v: 0, om: 0 }); MU.h.stop(60); MU.h = null; Q.on = false; tv.remove(); BGM.page(true); led.forEach((e, i)=> later(i * 110, ()=> pulse(e)));
       /* the claw folds up and goes back into the machine, and its buttons go dead */
       S.play("cm_fold"); Object.values(B).forEach((b, i)=> later(i * 90, ()=>{ b.disabled = true; b.classList.add("dead"); }));
       await T(gsap.timeline().to(G, { dy: 10, op: 11, duration: .24, ease: "sine.out" }).to(G, { op: -25, duration: .44, ease: "back.in(1.3)" }, .2).to(G, { dy: -150, duration: .8, ease: "power1.in" }, .56).to(G, { up: 78, duration: .42, ease: "power2.in" }, 1.14)); quit(); [well, lb, lf, dusk].forEach(e => e.remove()); await wait(420);
@@ -6584,12 +6585,12 @@ const ASSET_SIZES = {
  "assets/l4/cm_car.webp": 9896,
  "assets/l4/cm_cone.webp": 6932,
  "assets/l4/cm_joker.webp": 15508,
- "assets/l4/cm_near.webp": 64934,
+ "assets/l4/cm_near.webp": 61340,
  "assets/l4/cm_parts.webp": 70402,
  "assets/l4/cm_play.webp": 33548,
  "assets/l4/cm_room.webp": 17532,
  "assets/l4/cm_teddy.webp": 10352,
- "assets/l4/cm_wide.webp": 60172,
+ "assets/l4/cm_wide.webp": 57584,
  "assets/l4/cover_board.webp": 184108,
  "assets/l4/cover_boy.webp": 164176,
  "assets/l4/cover_lids.webp": 64076,

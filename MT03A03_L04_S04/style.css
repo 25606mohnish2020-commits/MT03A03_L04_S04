@@ -4317,8 +4317,8 @@ body.loaded .l4t-lids img{animation:l4tBlink 10s step-end 3s infinite;}
 .cm-roof,.cm-led{border-radius:20px;opacity:0;transition:opacity .25s ease;--g:255,214,130;box-shadow:0 0 13px 4px rgba(var(--g),.85),inset 0 0 9px rgba(255,250,226,.9);}
 .cm-led{--g:255,168,76;}
 .cm-led.mid{--g:44,214,112;}
-.cm-roof.lit,.cm-led.lit{opacity:.5;}
-.cm-roof.go,.cm-led.go{animation:cmLed .55s ease-out;}
+.cm-led.lit{opacity:.5;}
+.cm-led.go{animation:cmLed .55s ease-out;}
 @keyframes cmLed{0%,100%{opacity:.5;}28%{opacity:1;}}
 /* the toys. Spoken of: a slight pop and a white rim, as the birds on page 2; under the claw: the same, less. .dance: they hop to the music, app.js moves them */
 .cm-toys{left:0;top:0;width:0;height:0;isolation:isolate;}
@@ -4373,7 +4373,8 @@ body.loaded .l4t-lids img{animation:l4tBlink 10s step-end 3s infinite;}
 .cm-graph{position:absolute;inset:0;border-radius:19px;background:#FDDEC8;opacity:0;pointer-events:none;isolation:isolate;}
 .cm.near .cm-graph{opacity:1;}
 .cm-gin{position:absolute;inset:0;transform-origin:50% 48%;transition:transform .42s cubic-bezier(.3,1.6,.5,1);}
-.cm-graph.ph .cm-gin{transform:scale(1.035);}
+.cm-graph.fin .cm-gin{transition:transform .8s cubic-bezier(.45,0,.2,1);}
+.cm-graph.party .cm-gin{transform:translateY(12px) scale(.92);}
 .cm-gin > *{position:absolute;}
 .cm-gt{text-align:center;font-weight:700;font-size:22px;line-height:46px;white-space:nowrap;}
 .cm-ax{background:#5A300E;border-radius:2px;z-index:3;}
