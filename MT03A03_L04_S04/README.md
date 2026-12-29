@@ -8,8 +8,8 @@
 - **Speaker button:** in the title bar as in MT02A05_L01_S01, in the blue card of T1 to T3 as in MT03A03_L03_S03.
 - **Options:** the four cards come in and sound as in MT03A01_L03_S11. The three number cards of G2 and G4 look like those on page 12 of MT03A03_L03_S03, in turquoise to go with these pages. They come in one after another with the cards' pop.
 - **Check button of G5, G6, G7 and P1 (जाँचें):** the Figma frame 724:3, in its size there (102 x 62). It stands under the column being made, and on G7 beside the + and − buttons.
-- **Page P4, the claw machine:** the Figma frames 492:2253 (the machine), 490:2020 (the game), 492:2446 and 494:2692 (its two questions). The bird screen before it and the bird's entrance are those of HI02H12_L01_S01.
-- **Background music:** that of HI02H12_L01_S01, the same file at the same levels. It starts with the tap on the cover's play button, drops while any voice or sound effect plays, and fades out on the end screen.
+- **Page P4, the claw machine:** the Figma frames 734:15950 (the machine), 734:16143 (the game), 735:17042 (all toys caught), 735:17266 and 739:2 (its two questions). The play button on its screen is the picture given on 29 December 2026. The music and some of the sounds come from the folder `Claw game sound effects`. The bird screen before it and the bird's entrance are those of HI02H12_L01_S01.
+- **Background music:** that of HI02H12_L01_S01, the same file at the same levels. It starts with the tap on the cover's play button, drops while any voice or sound effect plays, and fades out on the end screen. On P4 the claw machine's own music takes its place, from the tap on the machine's play button until the celebration is over.
 - **Title page:** the white frame is the Figma frame 684:5. The standing bird and its speaker are those of MT03A01_L01_S05. The title's lettering, and the stars that fly into the table after the greeting with their chime, are those of MT02A05_L01_S01 (its smileys). The boy blinks every 10 seconds.
 - **End screen:** as before (MT03A01_L03_S11).
 
@@ -33,7 +33,7 @@ Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.ht
 | 10 | P1 | Table to bar graph, breakfast: all four columns |
 | 11 | P2 | Most-liked breakfast (पराठा) |
 | 12 | P3 | Least-liked breakfast (इडली) |
-| 13 | P4 | Claw machine: the child catches 14 toys and each one raises its bar (जोकर 5, गाड़ी 3, गेंद 4, टेडी 2). Then two questions: fewest (टेडी), most (जोकर) |
+| 13 | P4 | Claw machine: the child catches 14 toys and each one raises its bar (जोकर 5, गाड़ी 3, गेंद 4, टेडी 2). The machine celebrates, then come two questions: fewest (टेडी), most (जोकर) |
 | 14 | End | Swiftee celebrates |
 
 In the charts of T2 to G4 कबूतर stands first, then तोता, कोयल and मोर, in the order T2's recording names them. The PPT and Figma have तोता, कोयल, कबूतर, मोर.
@@ -55,13 +55,15 @@ A touch ends it. The code is `how` in the class `Bar` in `app.js`. The right hei
 
 **Page changes:** T1 to T3, G1 to G2, G3 to G4 and G7 to P3 run on as one screen. The options and the question go together, the chart and title bar stay, and the next question comes in with its voice. In `card.json`, `"runs_on": true` marks a page that runs on into the next.
 
-**Claw machine (P4):**
+**Claw machine (P4)** (redesigned on 29-Dec-2026):
 
 1. The screen "अब आपकी बारी!" comes once more (`"gate_to": "practice"` in P3's data in `card.json`). Then the bird comes in, says what to do and leaves.
-2. The machine's screen lights up with a play button. A tap starts the machine: its lamps come on, the claw wakes up and the camera moves in.
-3. ← and → move the claw. A tap takes it to the next toy, holding the button drives it on. पकड़ो lets it down on the toy under it, the one with the white rim. With no toy under it, it comes up empty. On a keyboard, ←, → and the space bar do the same.
-4. After the 14th toy the claw folds up into the machine, the buttons turn grey, and the two questions come up in the glass. The first two hints are spoken. On the third wrong answer only the right option is left, and the hand taps on it.
-5. After 12 seconds of no activity the hand shows which button to press.
+2. The machine's screen lights up with the play button. Its colours flow slowly, like a liquid. After a tap the liquid floods the screen, the room gets a little darker, a neon light runs round the inside of the glass, and the claw dances to the machine's music for five seconds. It taps a car on the roof, and the car drives to its place in the game. Then the camera moves in, the liquid runs off, and the empty graph is there.
+3. ← and → move the claw. A tap takes it to the next toy, holding the button drives it on. पकड़ो lets it down where it hangs. If a toy is under it, the one with the white rim, it brings the toy up. If the claw is still moving, it stops first, within about 17 px, and catches a toy within 45 px of that place. If not, the claw has a funny accident the first time and simply comes up empty after that. On a keyboard, ←, → and the space bar do the same.
+4. Each kind of toy has its own sound. The caught toy flies to the graph, its bar goes up by one, and the coin rings one note higher than for the toy before in that bar. All bars have one colour.
+5. After the 14th toy the machine celebrates for eight seconds. The claw dances across the whole glass, one toy of each kind hops on its bar, the liquid frames the screen, and the voice says vo_p4_done. The machine trembles in the two dances only, not during the game.
+6. Then the claw folds up into the machine, the buttons turn grey, and the two questions come up in the glass. The first two hints are spoken. On the third wrong answer only the right option is left, and the hand taps on it.
+7. After 12 seconds of no activity the hand shows which button to press.
 
 ## Open points for the SME
 
@@ -71,21 +73,23 @@ A touch ends it. The code is `how` in the class `Bar` in `app.js`. The right hei
 4. टेनिस is 4 in the PPT and in the table, but its bar is drawn at 5 in Figma. The lesson uses 4.
 5. The fourth sweet is रसगुल्ला in the PPT and गुलाब जामुन in Figma. The lesson shows गुलाब जामुन. No voice line names it.
 6. Figma writes चित्रलेख and पुरी. The lesson keeps the PPT's चित्रालेख and पूरी.
-7. P4: Figma shows two cars in the first frame and three in the game. The lesson shows three from the start.
-8. P4: in Figma the lines of the toy graph are up to 5 px unevenly spaced. The lesson spaces them evenly, so that every bar is as high as its number.
-9. P4 has no recorded line for the completed graph, the right answers or the third hint. These have a sound and a movement only.
-10. "अब आपकी बारी!" now comes twice: before P1 and before P4.
+7. P4: in Figma the lines of the toy graph are up to 5 px unevenly spaced. The lesson spaces them evenly, so that every bar is as high as its number.
+8. P4 has no recorded line for the right answers or the third hint. These have a sound and a movement only.
+9. "अब आपकी बारी!" now comes twice: before P1 and before P4.
 
 ## Changing things
 
 - `card.json` holds the text, answers and voice list. After editing it, or replacing any file in `assets/`, run `python3 tools/sync.py`.
 - The lesson's own code is marked `[L4S04]` in `app.js` and `style.css`; the rest is the shared shell.
 - `AUDIO_RECORDING_LIST.md` lists every voice line with its file name and length, and says how to replace one.
-- The machine's sounds are `assets/sfx/cm_*.ogg`, made for this lesson. To use another sound, save it under the same name and run `python3 tools/sync.py`.
+- The machine's sounds are `assets/sfx/cm_*.ogg`. From the folder `Claw game sound effects` come the music (`cm_music`, there "game music loop 7"), the coin (`cm_coin`), the tune of a finished bar (`cm_combo`), the graph's lines (`cm_lines`), and parts of `cm_liquid`, `cm_show` and `cm_party`. The others were made for this lesson. To use another sound, save it under the same name and run `python3 tools/sync.py`.
+- The claw's dances, the lights and the hopping toys follow the beat of `cm_music.ogg`, 145 beats a minute. `cm_show.ogg` (first dance) and `cm_party.ogg` (celebration) have their hits on the same beats. With other music, change `BEAT`, `LEAD` and `ROUND` in `L4_CLAW` in `app.js` as well, and make those two sounds anew. The movements are the functions `opening`, `finale` and `accident` there.
+- The neon light and the liquid are drawn with WebGL. On a device without it, the glass gets a plain neon edge and the liquid's picture turns slowly. That picture is stored inside `app.js` (`LIQ`), because a page opened from the disk may not give a picture file to WebGL.
 - The background music is `assets/sfx/standard_background_music_2.ogg`. Its levels are at the top of the block "the background music" in `app.js`: `BASE` 0.13 on its own, `DUCK` 0.03 under a voice or a sound. Safari on iPad and iPhone does not let a page change the volume, so `assets/sfx/bgm.ogg` plays there: the same music, made quiet in the file.
 - The title page's pictures are `assets/l4/cover_*`. `cover_board.webp` is Figma's easel with its ten stars lifted off, `cover_stars.webp` holds those stars in the order they come. The block each star leaves, its place in the table and all the timings are at the top of the block "THE TITLE PAGE" in `app.js` (`ROWS`, `T`). So are the places of the boy, the easel and the room (`PICS`), in px of the white frame as in Figma. If you move the boy or the easel there, the stars' flight and the blink move along; each shadow has its own entry (`sh-boy`, `sh-board`). The chime is `assets/sfx/l4_title_star.ogg`.
 - The boy's blink is `assets/l4/cover_lids.webp`, a strip of 25 lid positions made for this picture of him, and `l4tBlink` in `style.css`. The first blink comes 3 seconds after the page shows (`3s`), the next ones every 10 seconds (`10s`). The steps in `l4tBlink` are parts of those 10 seconds: with another interval, change them in proportion, or the blink itself gets faster or slower.
 - The जाँचें button is `assets/l4/btn_check.webp`, Figma's own picture. Its size and shadow are in the rule `.l4-btn.check` in `style.css`, its places in `L4_BUILD` and `L4_SCENE` in `app.js`. `FINGER` in `app.js` is where the hint hand points on it: at its right end, so that the word stays readable.
+- `_backup_2026-12-29_before_claw_redesign/` holds the pages, `app.js`, `style.css`, `card.json`, the lists, this file and the claw machine's pictures and sounds from before its redesign. To go back, copy everything in it over the current files, `assets` included, and run `python3 tools/sync.py`. `_art_src/replaced_2026-12-29/` holds the four sounds and the picture the redesign put out of use.
 - `_backup_2026-12-28_before_bar_nudge/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the 12-second prompt on T3, G6 and P1 stopped showing the right height. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-28_before_check_button/` holds the pages, `app.js`, `style.css`, `card.json`, this file and the tick button's picture from before the जाँचें button. To go back, copy them over the current ones and run `python3 tools/sync.py`. The older versions below use the tick too: for them, also copy `btn_tick.webp` from `_art_src/replaced_2026-12-28/l4/` into `assets/l4/`.
 - `_backup_2026-12-28_before_page_changes/` holds the pages, `app.js`, `style.css`, `card.json`, the lists, the eleven replaced recordings and two pictures from before the changes to pages 2 to 8 (T2 to G5). To go back, copy them over the current ones and run `python3 tools/sync.py`.
@@ -101,4 +105,4 @@ A touch ends it. The code is `how` in the class `Bar` in `app.js`. The right hei
 
 ## Status
 
-Review build. All 113 voice lines are in: 94 from the recordings of 23 December 2026, P4's seven from `Game Vos/`, and twelve given on 28 December 2026 (eleven replaced, and vo_t3_s4b, which is new).
+Review build. All 114 voice lines are in: 94 from the recordings of 23 December 2026, seven of P4's eight from `Game Vos/`, twelve given on 28 December 2026 (eleven replaced, and vo_t3_s4b, which is new), and vo_p4_done, given on 29 December 2026.

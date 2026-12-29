@@ -1,12 +1,12 @@
 # Audio recording list: MT03A03_L04_S04, चित्रालेख और स्तम्भ आरेख
 
-**All 113 lines are recorded and in the lesson**: 94 from the recordings of 23 December 2026, P4's seven, given on 24 December, and twelve given on 28 December (vo_t2_s2, the new vo_t3_s4b, and the five lines each of G3 and G4). The highlights are timed to these recordings.
+**All 114 lines are recorded and in the lesson**: 94 from the recordings of 23 December 2026, seven of P4's eight, given on 24 December, twelve given on 28 December (vo_t2_s2, the new vo_t3_s4b, and the five lines each of G3 and G4), and the new vo_p4_done, given on 29 December. The highlights are timed to these recordings.
 
-- The clips in `assets/Audio/` are made from the WAV files in `voiceovers/` and, for P4, in `Game Vos/`: silence at the ends was trimmed, all clips were set to the same loudness, and they were saved as mp3. The lesson does not use these two folders, so leave them out of the upload.
+- The clips in `assets/Audio/` are made from the WAV files in `voiceovers/` and, for P4 except vo_p4_done, in `Game Vos/`: silence at the ends was trimmed, all clips were set to the same loudness, and they were saved as mp3. The lesson does not use these two folders, so leave them out of the upload.
 - To replace a line, save the new recording in `assets/Audio/` under the same file name (mp3), then run `python3 tools/sync.py`. Highlights are tied to words and stretch with the clip. If its pauses or pace differ from the old recording, check that line on its page.
 - The text is the PPT's, word for word. In P1, the PPT gives hint lines for पोहा and asks for the same structure for पराठा, पूरी and इडली, so those nine lines were written from its pattern.
 - In the counting lines (vo_t2_s4, vo_t3_s4b and vo_g7_wa3_1 to vo_g7_wa3_4), a star, a box of the bar or a child lights up on each number. If you record them again, say the numbers slowly, about one a second.
-- The script sheet is `MT03A03_L04_S04_VO_Manifest.xlsx`: column A is the Audio ID (the file name), column B is the line. It lists all 113 lines in playing order.
+- The script sheet is `MT03A03_L04_S04_VO_Manifest.xlsx`: column A is the Audio ID (the file name), column B is the line. It lists all 114 lines in playing order.
 
 ## Listen to these before release
 
@@ -198,6 +198,7 @@ The twelve recordings of 28 December were heard as written. One of them, vo_g4_w
 | File | When | Line | Length |
 |---|---|---|---|
 | vo_p4_intro.mp3 | the bird says what to do | आज माधव बाज़ार से अपने और अपने दोस्तों के लिए खिलौने लाया। माधव के पास कौन-से खिलौने कितने हैं? चलिए, जानने के लिए एक-एक करके खिलौने पकड़िए और स्तम्भ आरेख बनाइए। | 11.8 s |
+| vo_p4_done.mp3 | all 14 toys are caught | वाह! आपने सारे खिलौने पकड़ लिए और स्तम्भ आरेख भी बना लिया। | 4.7 s |
 | vo_p4_que_1.mp3 | question 1 | सबसे कम कौन-सा खिलौना है? | 2.1 s |
 | vo_p4_wa1_1.mp3 | 1st wrong, question 1 | सभी स्तम्भों की ऊँचाई ध्यान से देखिए। | 2.9 s |
 | vo_p4_wa2_1.mp3 | 2nd wrong, question 1 | किस खिलौने का स्तम्भ सबसे छोटा है? | 2.3 s |

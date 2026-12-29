@@ -4068,7 +4068,7 @@ const L4 = (function(){
                 /* the claw machine's (P4), each made as loud as it is to be heard. From the user's folder "Claw game sound effects": the music, cm_coin, cm_combo, cm_lines, and in cm_liquid, cm_show and cm_party */
                 cm_btn: ["cm_btn.ogg", 1, 3], cm_on: ["cm_on.ogg", 1, 1], cm_zoom: ["cm_zoom.ogg", 1, 1], cm_motor: ["cm_motor.ogg", 1, 2], cm_drop: ["cm_drop.ogg", 1, 1], cm_lift: ["cm_lift.ogg", 1, 1], cm_fold: ["cm_fold.ogg", 1, 1],
                 cm_liquid: ["cm_liquid.ogg", 1, 1], cm_music: ["cm_music.ogg", .8, 2], cm_show: ["cm_show.ogg", 1, 1], cm_party: ["cm_party.ogg", 1, 1], cm_lines: ["cm_lines.ogg", 1, 1], cm_coin: ["cm_coin.ogg", 1, 3], cm_combo: ["cm_combo.ogg", 1, 1],
-                cm_joker: ["cm_joker.ogg", 1, 2], cm_car: ["cm_car.ogg", 1, 2], cm_ball: ["cm_ball.ogg", 1, 2], cm_teddy: ["cm_teddy.ogg", 1, 2], cm_oops: ["cm_oops.ogg", 1, 1],
+                cm_joker: ["cm_joker.ogg", 1, 2], cm_car: ["cm_car.ogg", 1, 2], cm_ball: ["cm_ball.ogg", 1, 2], cm_teddy: ["cm_teddy.ogg", .8, 2], cm_oops: ["cm_oops.ogg", 1, 1],
                 /* the title page: a row's first star reaches the table (MT02A05_L01_S01's sfx_title_smiley, the same file) */
                 title_star: ["l4_title_star.ogg", 1, 3] };
     const P = {}, B = {};
@@ -4907,7 +4907,7 @@ SlideModules.L4_SCENE = (function(){
    The bird comes in, says what to do and leaves. The machine's screen lights up: the user's play button, its colours flowing slowly like a liquid. Tapped, the
    liquid floods the screen, the room goes a little darker, a neon light runs round the inside of the glass, and to the machine's own music the claw wakes up and
    dances for five seconds; then the camera goes in. ← → move the claw, पकड़ो catches the toy under it, and each toy caught is one more on its bar. The first time
-   there is nothing under it, the claw has a little accident; after that it finds the nearest toy by itself. All 14 caught: the finale (claw, lights, toys on their
+   there is nothing under it, the claw has a little accident; after that it goes down where it is and comes up empty. All 14 caught: the finale (claw, lights, toys on their
    bars, the voice), then the claw folds away, two questions.
    The claw, the lights, the toys' hops and the machine's trembling are all worked out from one clock, the music's own, in beats (MU): they cannot run apart. */
 SlideModules.L4_CLAW = (function(){
@@ -5043,7 +5043,8 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
     const z = (e, n, w)=>{ e.classList.add("cm-z"); e.style.left = n[0] + "px"; e.style.top = n[1] + "px"; e.style.width = n[2] + "px"; e.style.height = n[3] + "px"; const q = [e, n, w]; Z.push(q); return e; };
     const put = ([e, n, w], p)=>{ const q = 1 - p; e.style.transform = p === 1 ? "none" : "translate(" + (w[0] - n[0]) * q + "px," + (w[1] - n[1]) * q + "px) scale(" + lerp(w[2] / n[2], 1, p) + "," + lerp(w[3] / n[3], 1, p) + ")"; };
     const OUT = 12;                                                                                                              // (the machine's canvas goes on so far past the screen: trembling, it never shows an end)
-    const fit = ()=>{ const r = fr.getBoundingClientRect(), s = r.width / 1333 || 1, dpr = window.devicePixelRatio || 1, k = min(1.5, dpr * s), w = max(1333, innerWidth / s), h = max(750, innerHeight / s); V = { x: min(0, -r.left / s), y: min(0, -r.top / s), w, h, k, r: min(2, dpr * s) };
+    /* fine: how finely the two are painted at most, in px a stage px. While the camera moves 1.15 is enough (the drawing has 1.02 close by), and on a large screen it then keeps up with every frame */
+    const fit = fine =>{ const r = fr.getBoundingClientRect(), s = r.width / 1333 || 1, dpr = window.devicePixelRatio || 1, k = min(fine || 1.5, dpr * s), w = max(1333, innerWidth / s), h = max(750, innerHeight / s); V = { x: min(0, -r.left / s), y: min(0, -r.top / s), w, h, k, r: min(2, dpr * s) };
       [[cv, 0], [mv, OUT]].forEach(([c, m])=>{ c.width = Math.round((w + 2 * m) * k); c.height = Math.round((h + 2 * m) * k); c.style.cssText = px(V.x - m, V.y - m, w + 2 * m, h + 2 * m); }); };
     function draw(p){
       if(!im.ok) return; const { x, y, w, h, k } = V, R = ROOM[0].map((a, i)=> lerp(a, ROOM[1][i], p)), pic = (g, i, ...a)=>{ if(i.width) g.drawImage(i, ...a); };
@@ -5089,7 +5090,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
       const tr = el(inn, "div", "cm-track", at(94, 551, 217, 12)), fl = el(tr, "i"), kn = el(inn, "i", "cm-knob", at(93, 547, 20, 20)); let sum = 0;
       const O = { box, bars, name, val, set(i, v){ val[i] = v; bars[i]._f.style.transform = "translateY(" + (5 - v) * U + "px)"; bars[i]._s.style.height = v * U + "px"; bars[i]._tip.style.top = (yOf(v) - Y - 4) + "px"; },
         /* its lines come in one after the other from the lowest up, each on a note of cm_lines.ogg (the user's "material buy success": five notes, up) */
-        lines(){ S.play("cm_lines"); rule.forEach((e, j)=> later(25 + j * 90, ()=>{ e.classList.add("in"); num[j + 1].classList.add("in"); })); },
+        lines(){ sing("cm_lines"); rule.forEach((e, j)=> later(25 + j * 90, ()=>{ e.classList.add("in"); num[j + 1].classList.add("in"); })); },
         /* one more toy: its bar goes up by one, its name lights up, the slider moves on; the coin rings a note higher each time (all in the music's key); a kind that is complete has its own little tune */
         add(i){ const v = val[i] + 1, k = KIND[i]; O.set(i, v); again(bars[i], "up"); sum++; O.slide(sum / ALL); O.hi(i); clearTimeout(name[i]._t); name[i]._t = setTimeout(()=> O.hi(i, false), 720); S.play("cm_coin", null, { rate: Math.pow(2, [-4, -2, 0, 3, 5][v - 1] / 12) });
           spark(TOY[k].bar[0] + TOY[k].bar[1] / 2, yOf(v)); if(v === TOY[k].n && sum < ALL) later(230, ()=>{ S.play("cm_combo"); O.sweep(i); }); return sum; },
@@ -5132,18 +5133,20 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
 
 
     /* ---- the claw's state. x: where it hangs; v: how fast it goes; the rest: HANG, above; up: folded into the machine; act: a dance (then it alone says how the claw hangs, about bx) ---- */
-    const G = fr._claw = Object.assign({}, HANG, { x: XS, bx: XS, v: 0, px: XS, drive: 0, to: null, om: 0, up: 0, act: null, slide: false, slip: false, live: false, work: false, aim: null, toy: null, got: 0, hub: [XS, 280, 0], old: "", toys, B, gr });
+    const G = fr._claw = Object.assign({}, HANG, { x: XS, bx: XS, v: 0, drive: 0, to: null, om: 0, up: 0, act: null, slip: false, live: false, work: false, aim: null, toy: null, got: 0, hub: [XS, 280, 0], old: "", toys, B, gr });
     /* the light, all of it numbers that glide (NEON, above); K: how much of the beat is in it, R: the lamps on the roof (they also go with N) and under the counter, dusk: how much darker the room is, v: how fast its colours go, c: a toy's colour, C: how much of it */
     const LX = { A: 0, D: 0, N: 0, P: 0, M: 0, X: 0, K: 0, C: 0, R: 0, dusk: 0, T: 0, v: 1, c: [1, 1, 1], fine: 1 }, LAMPS = [201.6, 20.6, 661.2, 20.6];
     const flash = (c, a)=>{ LX.c = c; gsap.killTweensOf(LX, "C"); LX.C = a; gsap.to(LX, { C: 0, duration: .8, ease: "power2.out" }); };
-    /* the machine trembles a little, and it dies away (never for someone who has asked for less motion) */
+    /* the machine trembles a little in its two dances, never in the game itself (user 2026-12-29), and it dies away (never for someone who has asked for less motion); to the right only: in the game its right side stands at the very edge of the screen */
     const SH = { a: 0, t: 0, on: false }, shake = a =>{ if(!SW_STILL) SH.a = max(SH.a, a); };
 
     /* ---- a clock beside a sound's own, whose time comes in small steps: it runs evenly and keeps to it. A sound that cannot be heard: the page's time ---- */
     const clock = h =>{ const t0 = performance.now(); let t = 0; return (now, dt)=>{ const a = h.t(); if(a > 0 || h.dead || now - t0 > 900){ t += dt; if(a > 0 && !h.dead && !h.over){ const e = a - t; t += abs(e) > .12 ? e : e * .12; } } return t; }; };
     /* the machine's music, from one of its bars on; b: the beats since then; till(b): when that beat comes */
-    const MU = { h: null, c: null, b: 0 }, TL = [], till = b => new Promise(r => TL.push([b, r])), LOUD = .8, LOW = .2, UNDER = .13;
+    const MU = { h: null, c: null, b: 0 }, TL = [], till = b => new Promise(r => TL.push([b, r])), LOUD = .8, QUIET = .2, UNDER = .13;
     const band = (bar, v, ms)=>{ const o = MU.h; MU.h = S.play("cm_music", 0, { at: LEAD + bar * 4 * BEAT, loop: [LEAD, LEAD + ROUND] }); MU.h.vol(v, ms || 30); MU.c = clock(MU.h); MU.b = 0; if(o) o.stop(140); };
+    /* the longer sounds: should the page be left in the middle of one, it goes with it */
+    const ON = [], sing = (n, v, o)=>{ const h = S.play(n, v, o); ON.push(h); return h; };
     const hit = x =>{ x /= .24; return x * exp(1 - x); };                                                                        // (a beat's light: quickly up, slowly down)
 
     /* ---- the claw drawn joint by joint, in the drawing's own px: first the light line the drawing has round it, then the claw. The cable's ribs run out of the trolley's mouth; about its own axis (sp) one arm goes behind the hub ---- */
@@ -5190,13 +5193,13 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
     /* ---- every frame: the music's beat, the claw, the toys, the light, the screen, the machine's trembling ---- */
     let run = false, last = 0, busy = 0, seen = 0; const SHOWN = { dusk: -1, R: -1, light: false };
     const quit = ()=>{ run = false; if(MU.h){ MU.h.stop(80); MU.h = null; } hum(false); [fb, ff, ft].forEach(x => x && x.gone()); };
-    const frame = now =>{ if(!run) return; if(!alive()) return quit(); requestAnimationFrame(frame);
+    const frame = now =>{ if(!run) return; if(!alive()){ ON.forEach(h => h.over || h.stop(120)); return quit(); } requestAnimationFrame(frame);
       const real = last ? now - last : 16, dt = GamePause.paused ? 0 : clamp(real / 1000, 0, .05); last = now;
       if(MU.h) MU.b = MU.c(now, dt) / BEAT; const b = MU.b, bt = MU.h && LX.K ? LX.K * (hit((b + .1) % 2) + .3 * hit((b + 1.1) % 2)) : 0;
       if(MU.h) for(let i = TL.length; i--;) if(b >= TL[i][0]) TL.splice(i, 1)[0][1]();
       if(G.act){ const q = G.act(b, now, dt); Object.assign(G, q, { x: G.bx + q.x, om: 0, v: 0 }); }
-      else { if(G.slide && dt){ const v = (G.x - G.px) / dt; G.om += .12 * (v - G.v); G.v = v; } let s = dt; while(s > 0){ const q = min(s, 1 / 120); swing(q); s -= q; } const k = 1 - exp(-dt * 16); G.bd += (clamp(-G.om * .10, -11, 11) - G.bd) * k; G.hu += (clamp(-G.om * .05, -7, 7) - G.hu) * k; }
-      G.px = G.x; aim(); rig(now); carry(now); if(G.hop) G.hop(b);
+      else { let s = dt; while(s > 0){ const q = min(s, 1 / 120); swing(q); s -= q; } const k = 1 - exp(-dt * 16); G.bd += (clamp(-G.om * .10, -11, 11) - G.bd) * k; G.hu += (clamp(-G.om * .05, -7, 7) - G.hu) * k; }
+      aim(); rig(now); carry(now); if(G.hop) G.hop(b);
       /* the light: painted only while there is some */
       LX.T += dt * LX.v; const lit = LX.A + LX.D + LX.N + LX.M + LX.X + LX.C > .004;
       if(ff && (lit || SHOWN.light)){ const u = { S: [GN[2], GN[3]], T: LX.T, A: LX.A, D: LX.D, N: LX.N, P: LX.P, M: LX.M, B: bt, X: [G.hub[0] - GN[0], G.hub[1] - GN[1] + 26, LX.X], C: [LX.c[0], LX.c[1], LX.c[2], LX.C], Q: LAMPS }; ff.draw(Object.assign({ Z: 1, K: lf.width / GN[2] }, u)); if(fb) fb.draw(Object.assign({ Z: 0, K: lb.width / GN[2] }, u)); }
@@ -5204,7 +5207,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
       if(LX.dusk !== SHOWN.dusk) dusk.style.opacity = SHOWN.dusk = LX.dusk;
       const rf = max(LX.R, LX.N * LX.P * .8); if(rf > 0 || SHOWN.R > 0){ roof.concat(led).forEach((e, i)=>{ const a = i < 2 ? rf : LX.R; if(a > 0){ e.style.setProperty("--g", neon(LX.T * .13 + (i < 2 ? i * .5 : (i - 2) * .17))); e.style.opacity = (a * (.45 + .5 * bt)).toFixed(3); } else { e.style.removeProperty("--g"); e.style.opacity = ""; } }); SHOWN.R = rf; }
       screen(dt, bt);
-      if(SH.a > .05){ SH.t += dt; SH.on = true; const a = SH.a; mach.style.transform = "translate(" + (a * sin(SH.t * 84)).toFixed(2) + "px," + (a * .7 * sin(SH.t * 111 + 1)).toFixed(2) + "px) rotate(" + (a * .03 * sin(SH.t * 69)).toFixed(4) + "deg)"; SH.a *= exp(-dt / .17); } else if(SH.on){ SH.on = false; SH.a = 0; mach.style.transform = "none"; }
+      if(SH.a > .05){ SH.t += dt; SH.on = true; const a = SH.a; const q = sin(SH.t * 42); mach.style.transform = "translate(" + (a * (.3 + .7 * q * q)).toFixed(2) + "px," + (a * .7 * sin(SH.t * 111 + 1)).toFixed(2) + "px) rotate(" + (a * .03 * sin(SH.t * 69)).toFixed(4) + "deg)"; SH.a *= exp(-dt / .17); } else if(SH.on){ SH.on = false; SH.a = 0; mach.style.transform = "none"; }
       /* a slow machine: the light is painted less finely */
       if(lit && !document.hidden && real < 400){ busy = lerp(busy || real, real, .04); if(++seen > 50 && busy > 25 && LX.fine === 1){ LX.fine = .55; lf.width = Math.round(GN[2] * V.k * .55); lf.height = Math.round(GN[3] * V.k * .55); } } };
 
@@ -5217,20 +5220,22 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
     const press = dir =>{ held = dir; S.play("cm_btn"); if(G.work) next = dir; else go(dir); }, free = dir =>{ if(held !== dir) return; held = 0; if(!G.work && G.drive === dir) settle(dir, heldX, performance.now() - heldAt < 230); };
 
     /* ---- पकड़ो: open, down, shut on the toy, up; there it goes over to its bar, and the claw can go on. Nothing under it: the first time its little accident (cm_oops.ogg, its picture on the sound's own
-       clock); from then on it goes over to the nearest toy by itself and catches that one ---- */
+       clock); from then on it goes down right there and comes up empty. It never goes over to a toy by itself (user 2026-12-29): one on the move is stopped short, and what is under it there counts ---- */
     const T = v => new Promise(r => v.eventCallback("onComplete", ()=>{ if(alive()) r(); })), near = ()=> toys.filter(t => t.on).sort((a, c)=> abs(a.cx - G.x) - abs(c.cx - G.x))[0];
-    const oops = ()=> new Promise(done =>{ const c = clock(S.play("cm_oops")), x = clamp(G.x + G.v / 10, LEFT + 14, RIGHT - 14), x0 = G.x; let hitf = false, ring = false;
+    const oops = ()=> new Promise(done =>{ const c = clock(sing("cm_oops")), x = clamp(G.x + G.v / 10, LEFT + 14, RIGHT - 14), x0 = G.x; let hitf = false, ring = false;
       G.act = (b, now, dt)=>{ const t = c(now, dt); G.bx = lerp(x0, x, step(0, .3, t));
-        if(t > .62 && !hitf){ hitf = true; shake(4.6); flash([1, .22, .36], .9); spark(G.hub[0], 562, { n: 11, r: 78, s: 1.35, ms: 760 }); } if(t > 2.34 && !ring){ ring = true; flash([.40, .42, 1], .4); }
+        if(t > .62 && !hitf){ hitf = true; flash([1, .22, .36], .9); spark(G.hub[0], 562, { n: 11, r: 78, s: 1.35, ms: 760 }); } if(t > 2.34 && !ring){ ring = true; flash([.40, .42, 1], .4); }
         if(t >= 3.12){ G.act = null; G.dz = 0; done(); return HANG; } return accident(t); }; });
     async function grab(){ if(!G.live || G.work) return; let t = G.aim; G.work = true; next = 0; G.drive = 0; hum(false); gsap.killTweensOf(G); S.play("cm_btn");
+      if(!t){ const v = G.v * .4; G.om += .12 * (v - G.v); G.v = v; const x = G.to = clamp(G.x + v / 10, LEFT, RIGHT); t = toys.filter(q => q.on && abs(q.cx - x) < 45).sort((a, c)=> abs(a.cx - x) - abs(c.cx - x))[0] || null; }
       if(!t && !G.slip){ G.slip = true; G.to = null; await oops(); const n = near(); if(n) later(120, ()=> again(B[n.cx < G.x ? "l" : "r"]._in, "hey")); return onward(); }
-      if(t) G.to = t.cx; else { t = near(); G.to = null; G.slide = true; hum(true); t.e.classList.add("aim"); await T(gsap.to(G, { x: t.cx, duration: clamp(.18 + abs(t.cx - G.x) / 1200, .22, .85), ease: "power2.inOut" })); G.slide = false; G.v = 0; hum(false); }
-      const deep = t.top + t.T.dip - HUB, down = .24 + deep / 430, up = .27 + deep / 420; t.e.classList.add("aim");
-      await T(gsap.timeline().to(G, { op: 27, sy: .94, sx: 1.04, duration: .2, ease: "power2.out" }, 0).add(()=> S.play("cm_drop"), .1).to(G, { dy: deep, duration: down, ease: "sine.inOut" }, .1).to(G, { sy: 1.05, sx: .98, duration: down * .6, ease: "sine.inOut" }, .16).to(G, { op: t.T.grip, duration: .13, ease: "power2.in" }).to(G, { sy: .93, sx: 1.05, duration: .13, ease: "power2.in" }, "<")
-        .add(()=>{ S.play(t.T.say); flash(t.T.rgb, .85); shake(1.3); t.e.classList.remove("aim"); again(t.e, "got"); }).to(G, { sy: 1, sx: 1, duration: .16, ease: "back.out(2.4)" }).to({}, { duration: .02 }));
-      t.on = false; t.e.style.transformOrigin = t.T.mid * 100 + "% " + t.T.top * 100 + "%"; t.g = grip(); t.t0 = performance.now(); G.toy = t; G.aim = null; t.e.classList.add("held");
+      if(t){ G.to = t.cx; t.e.classList.add("aim"); }
+      const deep = t ? t.top + t.T.dip - HUB : 150, down = .24 + deep / 430, up = .27 + deep / 420;                                  // (150: its closed fingers just above the floor)
+      await T(gsap.timeline().to(G, { op: 27, sy: .94, sx: 1.04, duration: .2, ease: "power2.out" }, 0).add(()=> S.play("cm_drop"), .1).to(G, { dy: deep, duration: down, ease: "sine.inOut" }, .1).to(G, { sy: 1.05, sx: .98, duration: down * .6, ease: "sine.inOut" }, .16).to(G, { op: t ? t.T.grip : -12, duration: .13, ease: "power2.in" }).to(G, { sy: .93, sx: 1.05, duration: .13, ease: "power2.in" }, "<")
+        .add(()=>{ if(!t) return; S.play(t.T.say); flash(t.T.rgb, .85); t.e.classList.remove("aim"); again(t.e, "got"); }).to(G, { sy: 1, sx: 1, duration: .16, ease: "back.out(2.4)" }).to({}, { duration: .02 }));
+      if(t){ t.on = false; t.e.style.transformOrigin = t.T.mid * 100 + "% " + t.T.top * 100 + "%"; t.g = grip(); t.t0 = performance.now(); G.toy = t; G.aim = null; t.e.classList.add("held"); }
       S.play("cm_lift"); await T(gsap.timeline().to(G, { dy: 0, duration: up, ease: "power2.inOut" }).to(G, { sy: 1.06, sx: .97, duration: up * .5, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0).to({}, { duration: .05 }));
+      if(!t){ gsap.to(G, { op: 0, duration: .22 }); await wait(60); return onward(); }
       G.toy = null; G.got++; fly(t); gsap.to(G, { op: 17, duration: .12, ease: "power2.out" }); gsap.to(G, { op: 0, duration: .26, delay: .14, ease: "power2.inOut" });
       if(G.got === ALL){ G.live = false; return; } await wait(110); onward(); }
     /* the claw is free again; a button held or tapped meanwhile */
@@ -5238,7 +5243,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
     const flown = KIND.map(()=> 0); let landed; const done = new Promise(r => landed = r);
     function fly(t){ const i = KIND.indexOf(t.k), [x, y, w, h] = t.n, [gx, gy] = grip(), a = { x: x + w / 2 + gx - t.g[0], y: y + h / 2 + gy - t.g[1] }, b = { x: t.T.bar[0] + t.T.bar[1] / 2, y: yOf(flown[i]++ + .6) }, c = { x: lerp(a.x, b.x, .42), y: min(a.y, b.y) - 130 }, f = el(fr, "div", "cm-fly", px(-w / 2, -h / 2, w, h) + ";" + L4.bgi(t.T.pic)), o = { t: 0 };
       const at = ()=>{ const q = 1 - o.t; f.style.transform = "translate(" + (q * q * a.x + 2 * q * o.t * c.x + o.t * o.t * b.x).toFixed(2) + "px," + (q * q * a.y + 2 * q * o.t * c.y + o.t * o.t * b.y).toFixed(2) + "px) scale(" + lerp(1, .27, soft((o.t - .12) / .84)).toFixed(4) + ") rotate(" + (-14 * sin(o.t * Math.PI)).toFixed(2) + "deg)"; };
-      at(); t.e.remove(); gsap.to(o, { t: 1, duration: .46 + (a.x - b.x) / 3000, ease: "sine.inOut", onUpdate(){ if(alive()) at(); }, onComplete(){ if(!alive()) return; f.classList.add("in"); setTimeout(()=> f.remove(), 170); pulse(led[1]); shake(.7); if(gr.add(i) === ALL) landed(); } }); }
+      at(); t.e.remove(); gsap.to(o, { t: 1, duration: .46 + (a.x - b.x) / 3000, ease: "sine.inOut", onUpdate(){ if(alive()) at(); }, onComplete(){ if(!alive()) return; f.classList.add("in"); setTimeout(()=> f.remove(), 170); pulse(led[1]); if(gr.add(i) === ALL) landed(); } }); }
     const pulse = e =>{ again(e, "go"); };
 
     /* ---- the three buttons under a finger (or ← → and the space bar) ---- */
@@ -5282,25 +5287,25 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
       SND.forEach(S.ready); scr.classList.add("on"); S.play("cm_on"); Q.on = true; gsap.to(Q, { s: 1, duration: .62, delay: .4, ease: "back.out(1.7)" }); gsap.to(Q, { G: 1, duration: .9, delay: .5, ease: "sine.inOut" }); gsap.to(Q, { W: 1, duration: 3.4, delay: .5, ease: "sine.inOut" });
       await wait(1000); play.disabled = false;
       await new Promise(r =>{ C.onIdle = ()=>{ C.idleHand = true; C.handAt(play, 16, 26); }; C.open = true; C.setBusy(false); play.addEventListener("click", ()=>{ if(!C.alive() || play.disabled) return; play.disabled = true; r(); }); });
-      C.setBusy(true); C.stopIdle(); C.handOff(); C.onIdle = null; BGM.page(false); S.play("cm_btn"); S.play("cm_liquid"); fr.classList.add("mv"); prime(); gsap.killTweensOf(Q); Q.G = 1;
+      C.setBusy(true); C.stopIdle(); C.handOff(); C.onIdle = null; BGM.page(false); S.play("cm_btn"); sing("cm_liquid"); fr.classList.add("mv"); prime(); gsap.killTweensOf(Q); Q.G = 1;
       gsap.timeline().to(Q, { s: .88, duration: .1, ease: "power2.out" }).to(Q, { s: 1, duration: .22, ease: "power2.out" }).to(Q, { k: 1.42, duration: .42, ease: "power2.out" }, .14).to(Q, { o: 0, duration: .3, ease: "power1.in" }, .2); gsap.to(Q, { F: 1, duration: 1, delay: .16, ease: "power2.inOut" }); gsap.to(Q, { v: 1.8, W: 1.25, duration: .8 });
       await wait(470);
       /* 3. the machine wakes up: to its own music, from the bar before a crash on */
-      bin.classList.add("dance"); G.bx = XS; G.act = b => opening(b - 4); G.hop = b =>{ hops(b - 4); away(b - 4); }; band(7, LOUD, 60); S.play("cm_show"); LX.N = 1; LX.T = 2; LX.v = 2.2;
+      bin.classList.add("dance"); G.bx = XS; G.act = b => opening(b - 4); G.hop = b =>{ hops(b - 4); away(b - 4); }; band(7, LOUD, 60); sing("cm_show"); LX.N = 1; LX.T = 2; LX.v = 2.2;
       gsap.to(LX, { D: .16, dusk: 1, duration: .9, ease: "sine.inOut" }); gsap.to(LX, { P: 1, duration: 1.2, delay: .4, ease: "sine.inOut" }); gsap.to(LX, { A: .74, R: 1, duration: 1.3, delay: .35, ease: "sine.inOut" });
       await till(4); shake(2.6); gsap.to(LX, { M: .85, X: .7, K: 1, duration: .16 }); flash([1, 1, 1], .35);
       for(const b of [6, 8]) till(b).then(()=> shake(1)); till(9).then(()=>{ shake(1.4); flash(TOY.car.rgb, .7); }); till(9.92).then(()=> puff(784, 480)); till(11.35).then(()=>{ again(toys[4].b, "bump"); });
       await till(12); shake(2.8); flash([1, .95, .8], .5); toys.forEach((t, i)=> t.e.style.zIndex = i); const hw = [672 + (G.hub[0] - XS) * .77 + 110, 350]; spark(hw[0], hw[1], { n: 12, r: 96, s: 1.8, hues: true, ms: 900 }); spark(hw[0], hw[1], { n: 8, r: 60, s: 1.2, hues: true, h: .5, ms: 780 });   // (from here on the toys lie as in the game: the one that was further to the front may now be behind)
       /* 4. the camera goes in; the liquid runs off, and under it is the graph */
-      await till(13.05); S.play("cm_zoom"); fr.classList.add("near"); MU.h.vol(LOW, 1900); gsap.to(Q, { H: 1, duration: 1.15, delay: .3, ease: "power2.inOut" }); gsap.to(LX, { D: .025, dusk: 0, A: .34, M: .2, X: .25, K: .4, N: .66, R: 0, v: 1, duration: 1.9, ease: "sine.inOut" }); later(1500, ()=> gr.lines());
+      await till(12.6); fit(1.15); draw(0); await till(13.05); sing("cm_zoom"); fr.classList.add("near"); MU.h.vol(QUIET, 1900); gsap.to(Q, { H: 1, duration: 1.15, delay: .3, ease: "power2.inOut" }); gsap.to(LX, { D: .025, dusk: 0, A: .34, M: .2, X: .25, K: .4, N: .66, R: 0, v: 1, duration: 1.9, ease: "sine.inOut" }); later(1500, ()=> gr.lines());
       await T(gsap.timeline().to(cam, { p: 1, duration: 2, ease: "power2.inOut", onUpdate(){ if(alive()){ G.bx = lerp(XS, X0, cam.p); place(cam.p); } } })); G.bx = X0; place(1); G.act = null; G.hop = null; Object.assign(G, HANG, { x: X0, v: 0, om: 0 }); toys.forEach(t => t.b.style.transform = ""); bin.classList.remove("dance"); Q.on = false; tv.style.visibility = "hidden"; play.remove();
-      led.forEach(e => e.classList.add("lit")); fr.classList.add("game"); later(350, ()=> fr.classList.remove("mv"));
+      led.forEach(e => e.classList.add("lit")); fr.classList.add("game"); later(350, ()=>{ fr.classList.remove("mv"); fit(); draw(1); });
       /* 5. the game */
       ["l", "r", "g"].forEach((k, i)=> later(120 + i * 130, ()=> again(B[k]._in, "hey"))); await wait(260);
       Object.values(B).forEach(b => b.disabled = false); G.live = true; C.onIdle = ()=>{ C.idleHand = true; const b = G.aim ? null : near(), e = G.aim ? B.g : B[b && b.cx < G.x ? "l" : "r"]; C.handAt(e, 12, 16); }; C.open = true; C.setBusy(false);
       await done; C.setBusy(true); C.open = false; C.onIdle = null; Object.values(B).forEach(b =>{ b.classList.remove("down"); }); hum(false); G.work = true; G.drive = 0; G.to = null;
       /* 6. all 14 are in: the finale, on the music's strongest bars: the claw dances over the whole glass, a toy of each kind on its bar, the liquid round the edge of the screen; and the voice */
-      await wait(430); const x0 = G.x; band(16, LOUD, 20); const pt = S.play("cm_party"); G.bx = X0; G.act = b =>{ const q = finale(b); q.x += (x0 - X0) * (1 - step(0, 1.6, b)); return q; }; G.hop = b => gr.hop(b);
+      await wait(430); const x0 = G.x; band(16, LOUD, 20); const pt = sing("cm_party"); G.bx = X0; G.act = b =>{ const q = finale(b); q.x += (x0 - X0) * (1 - step(0, 1.6, b)); return q; }; G.hop = b => gr.hop(b);
       LX.v = 2.2; shake(3); flash([1, .95, .8], .5); gsap.to(LX, { D: .14, dusk: .85, A: .74, M: .85, X: .7, K: 1, N: 1, R: 1, duration: .5, ease: "sine.out" }); gr.pals(true); Q.on = true; Q.F = 1; Q.H = 1; Q.o = 0; Q.v = 1.8; tv.style.visibility = "visible"; gsap.to(Q, { J: 1, duration: .8, ease: "back.out(1.6)" });
       try{ FLNMotion.confetti.burst({ host: "#fxLayer", phase: slide.phase, phases: [], count: 70, fall: [1.6, 2.6] }); }catch(e){}
       const fire = (n, b)=> till(b).then(()=>{ const [x, y] = [[70, 74], [292, 92], [250, 60], [96, 120], [300, 150], [180, 66]][n]; spark(x, y, { p: scr, n: 12, r: 44, s: 1.3, fall: 12, hues: true, h: n * .17, ms: 900 }); spark(x, y, { p: scr, n: 7, r: 23, s: .95, fall: 9, hues: true, h: n * .17 + .5, ms: 760 }); shake(.8); });
@@ -5311,7 +5316,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,S.y*K-gl_FragCoord.y)/K;float h=T*.06;vec
       await till(18.2); MU.h.vol(0, 900); gr.pals(false); gsap.to(Q, { J: 0, duration: .8, ease: "sine.inOut" }); gsap.to(LX, { D: 0, dusk: 0, A: 0, M: 0, X: 0, K: 0, N: 0, R: 0, duration: 1.1, ease: "sine.inOut" });
       await till(20); G.act = null; G.hop = null; Object.assign(G, HANG, { x: X0, bx: X0, v: 0, om: 0 }); MU.h.stop(60); MU.h = null; Q.on = false; tv.remove(); BGM.page(true); led.forEach((e, i)=> later(i * 110, ()=> pulse(e)));
       /* the claw folds up and goes back into the machine, and its buttons go dead */
-      S.play("cm_fold"); Object.values(B).forEach((b, i)=> later(i * 90, ()=>{ b.disabled = true; b.classList.add("dead"); }));
+      sing("cm_fold"); Object.values(B).forEach((b, i)=> later(i * 90, ()=>{ b.disabled = true; b.classList.add("dead"); }));
       await T(gsap.timeline().to(G, { dy: 10, op: 11, duration: .24, ease: "sine.out" }).to(G, { op: -25, duration: .44, ease: "back.in(1.3)" }, .2).to(G, { dy: -150, duration: .8, ease: "power1.in" }, .56).to(G, { up: 78, duration: .42, ease: "power2.in" }, 1.14)); quit(); [well, lb, lf, dusk].forEach(e => e.remove()); await wait(420);
       /* 7. two questions about it */
       await ask(1, "सबसे कम कौन-सा खिलौना है?", "teddy"); await ask(2, "सबसे ज़्यादा कौन-सा खिलौना है?", "joker"); C.finish();
@@ -6583,7 +6588,6 @@ const ASSET_SIZES = {
  "assets/l4/cm_ball.webp": 8552,
  "assets/l4/cm_bird.webp": 1025912,
  "assets/l4/cm_car.webp": 9896,
- "assets/l4/cm_cone.webp": 6932,
  "assets/l4/cm_joker.webp": 15508,
  "assets/l4/cm_near.webp": 61340,
  "assets/l4/cm_parts.webp": 70402,
@@ -6644,20 +6648,16 @@ const ASSET_SIZES = {
  "assets/sfx/cm_combo.ogg": 9344,
  "assets/sfx/cm_drop.ogg": 5233,
  "assets/sfx/cm_fold.ogg": 12689,
- "assets/sfx/cm_grab.ogg": 4727,
  "assets/sfx/cm_joker.ogg": 11492,
- "assets/sfx/cm_lamp.ogg": 2037,
  "assets/sfx/cm_lift.ogg": 5985,
  "assets/sfx/cm_lines.ogg": 11849,
  "assets/sfx/cm_liquid.ogg": 7946,
- "assets/sfx/cm_miss.ogg": 6685,
  "assets/sfx/cm_motor.ogg": 44669,
  "assets/sfx/cm_music.ogg": 366325,
  "assets/sfx/cm_on.ogg": 13528,
  "assets/sfx/cm_oops.ogg": 27941,
  "assets/sfx/cm_party.ogg": 71277,
  "assets/sfx/cm_show.ogg": 58921,
- "assets/sfx/cm_start.ogg": 19470,
  "assets/sfx/cm_teddy.ogg": 7318,
  "assets/sfx/cm_zoom.ogg": 16643,
  "assets/sfx/l4_btn_in.ogg": 3102,

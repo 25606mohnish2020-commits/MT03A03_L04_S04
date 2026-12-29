@@ -4306,8 +4306,8 @@ body.loaded .l4t-lids img{animation:l4tBlink 10s step-end 3s infinite;}
 .cm-z{transform-origin:0 0;}
 .cm.mv .cm-z{will-change:transform;}
 .cm-veil{left:-1400px;top:-800px;width:4133px;height:2350px;background:rgba(57,55,55,.6);pointer-events:none;z-index:30;}   /* (the bird screen's grey: it lifts off the new page) */
-.cm.ready .cm-veil{animation:cmVeil .5s ease-out both;}
-@keyframes cmVeil{to{opacity:0;}}
+.cm.ready .cm-veil{opacity:0;animation:cmVeil .5s ease-out;}   /* (gone also where nothing is animated: "reduce motion") */
+@keyframes cmVeil{from{opacity:1;}to{opacity:0;}}
 /* the room a little darker while the claw dances, least of all round the machine */
 .cm-dusk{left:-1400px;top:-800px;width:4133px;height:2350px;opacity:0;background:radial-gradient(ellipse 780px 540px at 2190px 1150px,rgba(44,20,92,.13),rgba(34,14,78,.32));}
 /* the light in the glass: two canvases (app.js NEON); .plain: no WebGL, only the neon line */
