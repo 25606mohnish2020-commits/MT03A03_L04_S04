@@ -3,10 +3,12 @@
 (function(global){
   'use strict';
   const sheets=global.SWIFTY_SHEETS||{},cache=new Map(),players=new WeakMap();
+  // (the lesson's own copy of a file, or its one address: app.js Assets - never a second download)
+  const at=f=>{try{return Assets.url(f);}catch(e){return f;}};
   function prepare(key){
     if(!sheets[key])return Promise.resolve(null);
     if(!cache.has(key))cache.set(key,new Promise(resolve=>{
-      const image=new Image(); image.onload=()=>resolve({image,meta:sheets[key]});image.onerror=()=>resolve(null);image.src=sheets[key].src;
+      const image=new Image(); image.onload=()=>resolve({image,meta:sheets[key]});image.onerror=()=>resolve(null);image.src=at(sheets[key].src);
     }));return cache.get(key);
   }
   function clear(img){const p=players.get(img);if(p)p.stop();players.delete(img);delete img.dataset.swiftieSprite;delete img.dataset.swiftieFrame;
@@ -21,7 +23,7 @@
       if(!asset||stopped||!img.isConnected)return;
       const m=asset.meta;img.dataset.swiftieSprite=key;
       img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${m.w}" height="${m.h}"/>`);
-      img.style.backgroundImage=`url("${m.src}")`;img.style.backgroundRepeat='no-repeat';
+      img.style.backgroundImage=`url("${at(m.src)}")`;img.style.backgroundRepeat='no-repeat';
       let index=0;const paint=()=>{const w=img.clientWidth,h=img.clientHeight;if(!w||!h)return;const cell=m.frameMap?m.frameMap[index]:index;
         const cover=getComputedStyle(img).objectFit==='cover',scale=(cover?Math.max:Math.min)(w/m.w,h/m.h),fw=m.w*scale,fh=m.h*scale;
         img.style.backgroundSize=`${fw*m.cols}px ${fh*m.rows}px`;img.style.backgroundPosition=`${(w-fw)/2-cell%m.cols*fw}px ${(h-fh)/2-Math.floor(cell/m.cols)*fh}px`;img.dataset.swiftieFrame=index;

@@ -1,5 +1,32 @@
 {
   "redirects": [
     { "source": "/", "destination": "/MT03A03_L04_S04/", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/MT03A03_L04_S04/assets/(.*)",
+      "has": [{ "type": "query", "key": "v" }],
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/MT03A03_L04_S04/app.min.js",
+      "has": [{ "type": "query", "key": "v" }],
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/MT03A03_L04_S04/style.min.css",
+      "has": [{ "type": "query", "key": "v" }],
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/MT03A03_L04_S04/swiftpal-bridge.js",
+      "has": [{ "type": "query", "key": "v" }],
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/MT03A03_L04_S04/swifty-sprites.js",
+      "has": [{ "type": "query", "key": "v" }],
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
   ]
 }
