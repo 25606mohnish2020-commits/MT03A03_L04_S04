@@ -12618,6 +12618,21 @@ PVModules.HTO_ROCKET = {
   const card = gate.querySelector(".sg-card"), ttl = $("sgTitle"), spk = $("sgVo"); if(!card) return;
   gate.classList.add("sg-tt", "sg-story", "l4-cover");
   ttl.dataset.t = ttl.textContent;   // (the gold is a copy of the text, laid over it: style.css)
+  /* the title comes in word by word from above, then a light passes once over the gold (user 2026-12-30; style.css: l4tWord, l4tLight). For that long each word is a piece of its own
+     at the very place it has in the line; after it the line is one text again, just as it was. It is made ready under the loader, as soon as the title's font is in. Where the loader
+     has lifted without it, and with reduced motion, the title simply stands there.
+     f: a moving piece is drawn from a whole px on, and the words do not begin on one. So the piece begins on it and the word stands that fraction further in: nothing shifts as the line is made one again */
+  const enter = ()=>{
+    if(document.body.classList.contains("loaded")) return;
+    const line = ttl.textContent, text = ttl.firstChild, left = e => e.getBoundingClientRect().left, x0 = left($("stage")), z = ttl.getBoundingClientRect().width / parseFloat(getComputedStyle(ttl).width);
+    const piece = (cls, t, x)=>{ const e = document.createElement("span"), f = (x - x0) / z % 1; e.className = cls; e.textContent = t; e.style.marginLeft = -f + "px"; e.style.textIndent = f + "px"; return e; };
+    let n = 0; const words = line.split(" ").map((w, i)=>{ const r = document.createRange(); r.setStart(text, n); r.setEnd(text, n += w.length); n++;
+      const e = piece("l4t-w", w, left(r)); e.dataset.t = w; e.style.setProperty("--i", i); return e; });
+    const light = piece("l4t-light", "", left(ttl)); light.setAttribute("aria-hidden", "true"); light.style.setProperty("--i", words.length); light.append(document.createElement("span")); light.firstChild.textContent = line;
+    ttl.textContent = ""; ttl.classList.add("l4t-words"); words.forEach((e, i)=> ttl.append(i ? " " : "", e)); ttl.append(light);
+    light.addEventListener("animationend", e =>{ if(e.target === light){ ttl.textContent = line; ttl.classList.remove("l4t-words"); } });
+  };
+  if(document.fonts && document.fonts.load && !matchMedia("(prefers-reduced-motion:reduce)").matches) document.fonts.load('800 64px "Baloo 2"').then(enter, ()=>{});
   const scene = document.createElement("div"); scene.className = "cb-scene l4t-scene"; scene.setAttribute("role", "img"); scene.setAttribute("aria-label", CARD.title.hi);
   scene.dataset.phase = "empty"; card.insertBefore(scene, card.firstChild);
   const mk = cls =>{ const e = document.createElement("i"); e.className = cls; scene.appendChild(e); return e; };

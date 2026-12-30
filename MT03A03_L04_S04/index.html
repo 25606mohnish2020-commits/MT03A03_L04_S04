@@ -15,7 +15,7 @@
 <!-- [smooth load] a code file that got lost on a shaky line: the page opens once more by itself (three times at most; app.js forgets the count once
      the loader lifts), and what has come already is in the browser's own store. Without it the lesson stayed on its loader -->
 <script>function __again(){ try{ var n = +sessionStorage.getItem("again") || 0; if(n < 3){ sessionStorage.setItem("again", n + 1); setTimeout(function(){ location.reload(); }, 500 * (n + 1)); } }catch(e){} }</script>
-<link rel="stylesheet" href="style.min.css?v=70a56e9e" onerror="__again()">   <!-- [smooth load] made from style.css (and app.min.js, below, from app.js) by tools/sync.py: change those, then run it. It also writes the ?v= marks: each file's fingerprint -->
+<link rel="stylesheet" href="style.min.css?v=b0944d5e" onerror="__again()">   <!-- [smooth load] made from style.css (and app.min.js, below, from app.js) by tools/sync.py: change those, then run it. It also writes the ?v= marks: each file's fingerprint -->
 <!-- [loading] the landing's own files start downloading with the page, alongside style.css - not only once app.js has
      arrived and asked for them (the boot loader waits for exactly these: app.js Assets, CRIT). http(s) only: on
      file:// a preload of a fetch() fails, and local files need no head start. -->
@@ -159,6 +159,6 @@
 <script src="assets/lib/gsap.min.js?v=2d26f4c0" fetchpriority="high" onerror="__again()"></script>   <!-- (build 6) GSAP 3.12.5, local: the sweet factory game's motion -->
 <script src="assets/swifty/sheets.js?v=98c514f4" onerror="__again()"></script>
 <script src="swifty-sprites.js?v=67d7b964" onerror="__again()"></script>
-<script src="app.min.js?v=de455f11" fetchpriority="high" onerror="__again()"></script>
+<script src="app.min.js?v=4ec540c1" fetchpriority="high" onerror="__again()"></script>
 </body>
 </html>
