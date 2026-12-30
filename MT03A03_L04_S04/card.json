@@ -102,15 +102,23 @@
      "assets/l4/t1_pic_teddy.webp",
      "assets/l4/t1_pic_ball.webp",
      "assets/l4/t1_window.webp",
-     "assets/l4/t1_happy.webp",
-     "assets/l4/t1_confused.webp",
+     "assets/l4/t1_bedroom.webp",
+     "assets/l4/t1_living.webp",
+     "assets/l4/t1_stairs.webp",
+     "assets/l4/t1_nook.webp",
+     "assets/l4/t1_floor.webp",
+     "assets/l4/t1_sit.webp",
+     "assets/l4/t1_laid.webp",
+     "assets/l4/t1_face.webp",
      "assets/l4/yard_clean.webp",
      "assets/l4/yard_birds.webp",
      "assets/sfx/l4_click.mp3",
      "assets/sfx/l4_chicks.mp3",
      "assets/sfx/l4_option_pop.ogg",
-     "assets/l4/t1_shoot.webp",
-     "assets/sfx/l4_camera3.mp3"
+     "assets/l4/t1_legs.webp",
+     "assets/l4/t1_body.webp",
+     "assets/l4/t1_turn.webp",
+     "assets/sfx/l4_walk.ogg"
     ]
    }
   },

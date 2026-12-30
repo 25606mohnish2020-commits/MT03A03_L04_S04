@@ -4,6 +4,7 @@
 
 - **Content, voice lines and what moves when:** `Pictograph and Bargraph.pptx` (review of 10-Dec-2026), up to slide 17.
 - **Layout and pictures of pages T1 to P3:** the Figma file "FLN by MJ - G3", slides 3 to 17. Its frames are 1333 x 750, the size of the lesson's stage.
+- **Page T1, the walk through the house:** the Figma frames 859:2 (bedroom), 862:191 and 866:947 (living room), 862:376 (stairs), 863:562 (window), 347:997 and 865:759 (on the floor with his photographs). The walking boy is made from `Animations/Curious photographer walk cycle.png`.
 - **Bird screens, counting with the hand, button sounds:** the reference lesson MT02A05_L01_S01. The bird screens speak this lesson's own recordings.
 - **Speaker button:** in the title bar as in MT02A05_L01_S01, in the blue card of T1 to T3 as in MT03A03_L03_S03.
 - **Options:** the four cards come in and sound as in MT03A01_L03_S11. The three number cards of G2 and G4 look like those on page 12 of MT03A03_L03_S03, in turquoise to go with these pages. They come in one after another with the cards' pop.
@@ -20,7 +21,7 @@ Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.ht
 | # | Page | What happens |
 |---|---|---|
 | - | Title page | The greeting, with the table on the easel empty. Then ten stars fly from the boy's blocks into the table, row by row, with a chime for each row. Then the play button comes. The boy blinks every 10 seconds |
-| 0 | T1 | Story: माधव takes three pictures at home, then photographs 16 birds from the window and loses count |
+| 0 | T1 | Story: माधव gets a camera and walks through the house. He photographs the ball in the bedroom, the teddy in the living room and the blocks by the stairs, then the 16 birds outside the window. On the floor, with his four photographs, he tries to count the birds and loses count. The photograph then sails over to its place on page T2 |
 | 1 | T2 | Photo to pictograph, one star in each box of the squared paper: कबूतर counted with the hand on +, then the child adds stars for तोता 3, कोयल 6, मोर 2 |
 | 2 | T3 | Pictograph to bar graph: कबूतर shown, one box filled with each number the voice counts, then the child colours तोता 3, कोयल 6, मोर 2 |
 | 3 | G1 | Most birds (कोयल). The stars come in row by row while the voice says "चित्रालेख देखिए और बताइए". The title bar and its text come in with the question |
@@ -29,7 +30,7 @@ Open `index.html` in Chrome (`MT03A03_L04_S04.html` is the same page). `index.ht
 | 6 | G4 | कबूतर − मोर (3), three number cards: 5, 2, 3 |
 | 7 | G5 | Table to bar graph, games: खो-खो shown, child does टेनिस 4 |
 | 8 | G6 | Table to bar graph, sweets: child does बर्फी 6 |
-| 9 | G7 | Picture of 14 children to pictograph: 4, 5, 3, 2 |
+| 9 | G7 | Picture of 14 children to pictograph: 4, 5, 3, 2. The page opens with the picture alone. The line and the four names come in with the introduction; the key, the box with − and + and जाँचें with the first question, each on its own word. The dashed star (the next star's place) shows only until the column has its right number |
 | 10 | P1 | Table to bar graph, breakfast: all four columns |
 | 11 | P2 | Most-liked breakfast (पराठा) |
 | 12 | P3 | Least-liked breakfast (इडली) |
@@ -103,7 +104,13 @@ The lesson opens and runs without waits, on the live link and from the disk:
 - The background music is `assets/sfx/standard_background_music_2.ogg`. Its levels are at the top of the block "the background music" in `app.js`: `BASE` 0.13 on its own, `DUCK` 0.03 under a voice or a sound. Safari on iPad and iPhone does not let a page change the volume, so `assets/sfx/bgm.ogg` plays there: the same music, made quiet in the file.
 - The title page's pictures are `assets/l4/cover_*`. `cover_board.webp` is Figma's easel with its ten stars lifted off, `cover_stars.webp` holds those stars in the order they come. The block each star leaves, its place in the table and all the timings are at the top of the block "THE TITLE PAGE" in `app.js` (`ROWS`, `T`). So are the places of the boy, the easel and the room (`PICS`), in px of the white frame as in Figma. If you move the boy or the easel there, the stars' flight and the blink move along; each shadow has its own entry (`sh-boy`, `sh-board`). The chime is `assets/sfx/l4_title_star.ogg`.
 - The boy's blink is `assets/l4/cover_lids.webp`, a strip of 25 lid positions made for this picture of him, and `l4tBlink` in `style.css`. The first blink comes 3 seconds after the page shows (`3s`), the next ones every 10 seconds (`10s`). The steps in `l4tBlink` are parts of those 10 seconds: with another interval, change them in proportion, or the blink itself gets faster or slower.
+- The walk on T1 is `WALK` in the block `L4_STORY` in `app.js`: his ways (`GO`), where he stands and how large he is (`AT`), when he clicks (`CLICK`), how the view moves (`PAN`). He is drawn on a canvas from three sheets: `assets/l4/t1_legs.webp`, `t1_body.webp` and `t1_turn.webp`.
+- His steps, the camera and the flying photographs are heard in one sound, `assets/sfx/l4_walk.ogg` (with its `.m4a` copy). It is made from the numbers in `WALK`, so after a change to them it has to be made again: `_art_src/t1_walk/` holds the scripts and a note on how. The footsteps in it are Kenney's free sounds (CC0). There is no voice line for this part, and the background music plays on under it.
+- `assets/l4/t1_nook.webp` is the piece of the window's room that the boy hides in Figma's picture. It lies over the picture until he has walked there.
 - The जाँचें button is `assets/l4/btn_check.webp`, Figma's own picture. Its size and shadow are in the rule `.l4-btn.check` in `style.css`, its places in `L4_BUILD` and `L4_SCENE` in `app.js`. `FINGER` in `app.js` is where the hint hand points on it: at its right end, so that the word stays readable.
+- On G7 the words on which the line and the names come in are in the line `intro` of `L4_SCENE` in `app.js`; those for the key, the box with − and + and जाँचें are in `HOW` there. How the last three move is `.soft-in` in `style.css`.
+- `_backup_2026-12-30_before_t1_walk/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the walk through the house on T1. `_art_src/replaced_2026-12-30/` holds the four files that change put out of use. To go back, copy the first over the current ones and the second into `assets/`, then run `python3 tools/sync.py`.
+- `_backup_2026-12-30_before_g7_sequence/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before G7's pictograph came in part by part. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-30_before_smooth_loading/` holds the pages, `app.js`, `style.css`, `card.json`, `swifty-sprites.js`, this file, `tools/sync.py` and `vercel.json` from before the work on loading. To go back, copy them over the current ones (`vercel.json` into the folder above) and run `python3 tools/sync.py`. **For every older version below, also copy `tools/sync.py` from this folder**, since the present script does not fit them.
 - `_backup_2026-12-29_before_claw_redesign/` holds the pages, `app.js`, `style.css`, `card.json`, the lists, this file and the claw machine's pictures and sounds from before its redesign. To go back, copy everything in it over the current files, `assets` included, and run `python3 tools/sync.py`. `_art_src/replaced_2026-12-29/` holds the four sounds and the picture the redesign put out of use.
 - `_backup_2026-12-28_before_bar_nudge/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the 12-second prompt on T3, G6 and P1 stopped showing the right height. To go back, copy them over the current ones and run `python3 tools/sync.py`.
