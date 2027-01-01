@@ -82,7 +82,7 @@ The lesson opens and runs without waits, on the live link and from the disk:
 
 ## Open points for the SME
 
-1. The word for bar: the voice now says स्तम्भ everywhere except in vo_g4_wa1, G4's first hint, which still says दण्डों. To match the rest, that one line has to be recorded again. The speaker note on slide 5 asks for पट्टी; T3 uses it once, to explain the word स्तम्भ.
+1. The word for bar: the voice says स्तम्भ everywhere except in vo_g4_wa1, G4's first hint, which says दण्डों, in the script and in the recording of 1 January 2027. To match the rest, that one line has to be changed and recorded again. The speaker note on slide 5 asks for पट्टी; T3 uses it once, to explain the word स्तम्भ.
 2. Slides 18 (travel) and 19 (toy-shop game) are hidden in the PPT and are not built.
 3. The PPT has G6 before G5. The build follows the numbers.
 4. टेनिस is 4 in the PPT and in the table, but its bar is drawn at 5 in Figma. The lesson uses 4.
@@ -110,6 +110,7 @@ The lesson opens and runs without waits, on the live link and from the disk:
 - `assets/l4/t1_nook.webp` is the piece of the window's room that the boy hides in Figma's picture. It lies over the picture until he has walked there.
 - The जाँचें button is `assets/l4/btn_check.webp`, Figma's own picture. Its size and shadow are in the rule `.l4-btn.check` in `style.css`, its places in `L4_BUILD` and `L4_SCENE` in `app.js`. `FINGER` in `app.js` is where the hint hand points on it: at its right end, so that the word stays readable.
 - On G7 the words on which the line and the names come in are in the line `intro` of `L4_SCENE` in `app.js`; those for the key, the box with − and + and जाँचें are in `HOW` there. How the last three move is `.soft-in` in `style.css`.
+- `_backup_2027-01-01_before_new_voices/` holds the pages, `app.js`, `style.css`, `card.json`, `AUDIO_RECORDING_LIST.md`, this file and all 114 voice clips from before the recordings of 1 January 2027. To go back, copy everything in it over the current files, `assets` included, and run `python3 tools/sync.py`.
 - `_backup_2026-12-30_before_title_entrance/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the title came in word by word. To go back, copy them over the current ones and run `python3 tools/sync.py`.
 - `_backup_2026-12-30_before_t1_walk/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before the walk through the house on T1. `_art_src/replaced_2026-12-30/` holds the four files that change put out of use. To go back, copy the first over the current ones and the second into `assets/`, then run `python3 tools/sync.py`.
 - `_backup_2026-12-30_before_g7_sequence/` holds the pages, `app.js`, `style.css`, `card.json` and this file from before G7's pictograph came in part by part. To go back, copy them over the current ones and run `python3 tools/sync.py`.
@@ -130,4 +131,4 @@ The lesson opens and runs without waits, on the live link and from the disk:
 
 ## Status
 
-Review build. All 114 voice lines are in: 94 from the recordings of 23 December 2026, seven of P4's eight from `Game Vos/`, twelve given on 28 December 2026 (eleven replaced, and vo_t3_s4b, which is new), and vo_p4_done, given on 29 December 2026.
+Review build. All 114 voice lines are in, from the recordings given on 1 January 2027, and everything on the screen is timed to them. `AUDIO_RECORDING_LIST.md` names six lines worth a listen before release.
